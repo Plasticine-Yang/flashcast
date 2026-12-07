@@ -4,6 +4,7 @@ import type { ClipboardItem } from '@shared/types'
 import { kindLabel, relativeTime } from '@shared/time'
 import { Highlight, Keycap } from '../components/ui'
 import { useFlipAnimation } from '../components/ui'
+import { GlassRefractionOverlay } from '../liquid-glass'
 import { mediaUrl, type ClipboardRowModel } from './helpers'
 
 export function ClipboardView({
@@ -215,6 +216,7 @@ export function ClipboardView({
         </div>
         {previewItem ? (
           <aside className="fc-preview" ref={previewRef} aria-label="剪切板预览">
+            <GlassRefractionOverlay bevel={14} intensity={0.85} />
             <div className="fc-preview-head">
               <span>{kindLabel(previewItem.kind)}</span>
             </div>

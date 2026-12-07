@@ -2,6 +2,7 @@ import { AlertTriangle, Check, ChevronDown, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { GitSyncState, PlatformId } from '@shared/types'
+import { GlassRefractionOverlay } from '../liquid-glass'
 
 export function Logo({ size = 28 }: { size?: number }): React.JSX.Element {
   return (
@@ -272,6 +273,7 @@ export function Modal({
         tabIndex={-1}
         ref={panelRef}
       >
+        <GlassRefractionOverlay bevel={16} intensity={0.95} />
         <div className="settings-modal-head">
           <div>
             <h2 className="settings-modal-title">{title}</h2>

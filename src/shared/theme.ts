@@ -297,40 +297,42 @@ export function buildThemeVariant(mode: ThemeMode, input: ThemeVariantInput): Th
   const generated: ThemeTokens = {
     window: alpha(palette.bg, dark ? 0.964 : 0.956),
     windowSolid: palette.bg,
-    glassOpaque: alpha(palette.bgElevated, 0.97),
-    frostOpacity: dark ? '0.066' : '0.046',
+    glassOpaque: alpha(palette.bgElevated, dark ? 0.94 : 0.96),
+    frostOpacity: dark ? '0.052' : '0.036',
     wallpaperOpacity: String(wallpaperOpacity),
-    wallpaperBlur: '112px',
+    wallpaperBlur: '96px',
     wallpaperSaturate: String(wallpaperSaturate),
-    glassSheen: `radial-gradient(120% 130% at 6% -24%, ${alpha(palette.accent, 0.2)}, transparent 58%), radial-gradient(90% 110% at 104% 112%, ${alpha(palette.accent, 0.12)}, transparent 62%)`,
+    glassSheen: dark
+      ? `radial-gradient(125% 95% at 14% -22%, rgba(255, 255, 255, 0.13), transparent 54%), radial-gradient(110% 120% at 8% -18%, ${alpha(palette.accent, 0.24)}, transparent 58%), radial-gradient(88% 105% at 96% 114%, ${alpha(palette.accent, 0.14)}, transparent 62%)`
+      : `radial-gradient(128% 92% at 14% -22%, rgba(255, 255, 255, 0.96), transparent 56%), radial-gradient(96% 108% at 100% 114%, ${alpha(palette.accent, 0.16)}, transparent 62%)`,
     surface1: alpha(palette.surface, dark ? 0.08 : 0.055),
-    surface2: alpha(palette.surface, dark ? 0.13 : 0.09),
-    surfaceHover: alpha(palette.surface, dark ? 0.1 : 0.07),
-    surfaceSelected: alpha(palette.accent, dark ? 0.2 : 0.1),
-    surfaceSelectedStrong: alpha(palette.accent, dark ? 0.3 : 0.16),
-    borderSubtle: alpha(palette.border, dark ? 0.16 : 0.14),
-    borderStrong: alpha(palette.border, dark ? 0.3 : 0.24),
+    surface2: alpha(palette.surface, dark ? 0.14 : 0.095),
+    surfaceHover: alpha(palette.surface, dark ? 0.115 : 0.075),
+    surfaceSelected: alpha(palette.accent, dark ? 0.22 : 0.11),
+    surfaceSelectedStrong: alpha(palette.accent, dark ? 0.32 : 0.18),
+    borderSubtle: dark ? 'rgba(255, 255, 255, 0.11)' : alpha(palette.border, 0.13),
+    borderStrong: dark ? 'rgba(255, 255, 255, 0.22)' : alpha(palette.border, 0.24),
     rowSelectedBg: dark
-      ? `linear-gradient(180deg, ${alpha(palette.accent, 0.22)}, ${alpha(palette.bgElevated, 0.62)})`
-      : `linear-gradient(180deg, ${mix('#ffffff', palette.accent, 0.06)}, ${mix('#ffffff', palette.accent, 0.12)})`,
-    rowSelectedRim: alpha(palette.accent, dark ? 0.4 : 0.22),
+      ? `linear-gradient(180deg, ${alpha(palette.accent, 0.28)}, ${alpha(palette.bgElevated, 0.56)})`
+      : `linear-gradient(180deg, rgba(255, 255, 255, 0.94), ${mix('#ffffff', palette.accent, 0.13)})`,
+    rowSelectedRim: dark ? alpha(palette.accent, 0.46) : alpha(palette.accent, 0.26),
     rowSelectedGlow: dark
-      ? `0 8px 24px -14px ${alpha(palette.accent, 0.55)}`
-      : `0 8px 22px -16px ${alpha(palette.accent, 0.38)}`,
-    glassBorder: dark ? alpha(palette.border, 0.22) : 'rgba(255,255,255,0.9)',
-    glassRimTop: dark ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.95)',
-    glassRimBottom: alpha(palette.accent, dark ? 0.08 : 0.25),
+      ? `0 10px 28px -12px ${alpha(palette.accent, 0.58)}, 0 1px 0 rgba(255, 255, 255, 0.08)`
+      : `0 10px 24px -14px ${alpha(palette.accent, 0.34)}, 0 1px 3px ${alpha(palette.border, 0.08)}`,
+    glassBorder: dark ? 'rgba(255, 255, 255, 0.19)' : 'rgba(255, 255, 255, 0.92)',
+    glassRimTop: dark ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.98)',
+    glassRimBottom: dark ? alpha(palette.accent, 0.22) : alpha(palette.accent, 0.28),
     glassFilter: dark
-      ? 'blur(83px) saturate(1.6) brightness(0.68)'
-      : 'blur(83px) saturate(1.5) brightness(1.03)',
+      ? 'blur(64px) saturate(1.85) brightness(0.76)'
+      : 'blur(64px) saturate(1.75) brightness(1.04)',
     glassFilterSoft: dark
-      ? 'blur(50px) saturate(1.5) brightness(0.84)'
-      : 'blur(50px) saturate(1.4) brightness(1.02)',
-    scrim: dark ? alpha(palette.bg, 0.58) : 'rgba(255,255,255,0.60)',
+      ? 'blur(36px) saturate(1.7) brightness(0.88)'
+      : 'blur(36px) saturate(1.55) brightness(1.03)',
+    scrim: dark ? alpha(palette.bg, 0.54) : 'rgba(255, 255, 255, 0.54)',
     previewBg: dark
-      ? alpha(palette.bgElevated, 0.95)
-      : `linear-gradient(180deg, rgba(255,255,255,0.97), ${alpha(palette.accent, 0.05)})`,
-    previewBorder: alpha(palette.border, dark ? 0.26 : 0.18),
+      ? `linear-gradient(165deg, ${alpha(palette.bgElevated, 0.9)}, ${alpha(palette.bg, 0.95)})`
+      : `linear-gradient(165deg, rgba(255, 255, 255, 0.95), ${alpha(palette.accent, 0.07)})`,
+    previewBorder: dark ? 'rgba(255, 255, 255, 0.18)' : alpha(palette.border, 0.18),
     textPrimary: palette.text,
     textSecondary: palette.textSecondary,
     textTertiary: palette.textTertiary,
@@ -338,36 +340,36 @@ export function buildThemeVariant(mode: ThemeMode, input: ThemeVariantInput): Th
     accentStrong: dark
       ? mix(palette.accent, '#ffffff', 0.25)
       : mix(palette.accent, '#000000', 0.18),
-    accentSoft: alpha(palette.accent, dark ? 0.18 : 0.1),
-    accentLine: alpha(palette.accent, dark ? 0.5 : 0.45),
+    accentSoft: alpha(palette.accent, dark ? 0.18 : 0.11),
+    accentLine: alpha(palette.accent, dark ? 0.52 : 0.44),
     accentFill,
     accentFillHover,
     accentFillDeep: mix(accentFill, '#000000', 0.24),
     accentFillHoverDeep: mix(accentFillHover, '#000000', 0.2),
     onAccent: palette.onAccent,
     success: palette.success,
-    successSoft: alpha(palette.success, dark ? 0.14 : 0.09),
+    successSoft: alpha(palette.success, dark ? 0.15 : 0.1),
     warning: palette.warning,
-    warningSoft: alpha(palette.warning, dark ? 0.14 : 0.09),
+    warningSoft: alpha(palette.warning, dark ? 0.15 : 0.1),
     danger: palette.danger,
-    dangerSoft: alpha(palette.danger, dark ? 0.14 : 0.09),
+    dangerSoft: alpha(palette.danger, dark ? 0.15 : 0.1),
     focusRing: palette.focus,
     shadowWindow: dark
-      ? `0 32px 90px ${alpha(palette.bg, 0.62)}, 0 6px 24px ${alpha(palette.bg, 0.36)}, 0 0 80px -24px ${alpha(palette.accent, 0.55)}, 0 0 0 1px ${alpha(palette.accent, 0.06)}`
-      : `0 30px 84px ${alpha(palette.border, 0.18)}, 0 6px 20px ${alpha(palette.border, 0.08)}, 0 0 70px -28px ${alpha(palette.accent, 0.35)}, 0 0 0 1px rgba(255,255,255,0.5)`,
+      ? `0 36px 96px -12px rgba(0, 0, 0, 0.66), 0 12px 32px -6px rgba(0, 0, 0, 0.42), 0 0 88px -22px ${alpha(palette.accent, 0.52)}, 0 0 0 0.5px rgba(255, 255, 255, 0.12)`
+      : `0 34px 88px -12px ${alpha(palette.border, 0.22)}, 0 10px 26px -6px ${alpha(palette.border, 0.12)}, 0 0 72px -24px ${alpha(palette.accent, 0.3)}, 0 0 0 0.5px ${alpha(palette.border, 0.14)}`,
     shadowPopover: dark
-      ? `0 22px 64px ${alpha(palette.bg, 0.58)}, 0 2px 10px ${alpha(palette.bg, 0.32)}`
-      : `0 22px 60px ${alpha(palette.border, 0.16)}, 0 2px 10px ${alpha(palette.border, 0.08)}`,
-    shadowAccent: `0 10px 26px -10px ${alpha(palette.accent, 0.65)}`,
+      ? `0 24px 64px -8px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.34), 0 0 0 0.5px rgba(255, 255, 255, 0.1)`
+      : `0 24px 60px -8px ${alpha(palette.border, 0.2)}, 0 4px 14px ${alpha(palette.border, 0.1)}, 0 0 0 0.5px ${alpha(palette.border, 0.1)}`,
+    shadowAccent: `0 10px 28px -8px ${alpha(palette.accent, 0.62)}`,
     highlightLine: dark
-      ? 'inset 0 1px 0 rgba(255,255,255,0.16)'
-      : 'inset 0 1px 0 rgba(255,255,255,0.9)',
+      ? 'inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)'
+      : 'inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -0.5px 0 rgba(255, 255, 255, 0.5)',
     aurora: dark
-      ? `radial-gradient(1100px 720px at 4% -14%, ${alpha(palette.accent, 0.32)}, transparent 62%), radial-gradient(900px 640px at 104% -8%, ${alpha(palette.accent, 0.16)}, transparent 58%), radial-gradient(1040px 720px at 82% 116%, ${alpha(palette.accent, 0.2)}, transparent 64%), linear-gradient(158deg, ${palette.bg} 0%, ${mix(palette.bg, '#000000', 0.16)} 52%, ${mix(palette.bg, '#000000', 0.3)} 100%)`
-      : `radial-gradient(1100px 720px at 4% -14%, ${alpha(palette.accent, 0.16)}, transparent 62%), radial-gradient(900px 640px at 104% -8%, ${alpha(palette.accent, 0.1)}, transparent 58%), radial-gradient(1040px 720px at 82% 116%, ${alpha(palette.accent, 0.14)}, transparent 64%), linear-gradient(158deg, ${palette.bg} 0%, ${mix(palette.bg, palette.accent, 0.05)} 52%, ${mix(palette.bg, palette.accent, 0.09)} 100%)`,
+      ? `radial-gradient(1100px 720px at 6% -14%, ${alpha(palette.accent, 0.34)}, transparent 60%), radial-gradient(860px 620px at 102% -6%, ${alpha(palette.accent, 0.18)}, transparent 56%), radial-gradient(1040px 720px at 80% 114%, ${alpha(palette.accent, 0.22)}, transparent 62%), linear-gradient(158deg, ${palette.bg} 0%, ${mix(palette.bg, '#000000', 0.16)} 52%, ${mix(palette.bg, '#000000', 0.3)} 100%)`
+      : `radial-gradient(1100px 720px at 6% -14%, ${alpha(palette.accent, 0.18)}, transparent 60%), radial-gradient(860px 620px at 102% -6%, ${alpha(palette.accent, 0.12)}, transparent 56%), radial-gradient(1040px 720px at 80% 114%, ${alpha(palette.accent, 0.15)}, transparent 62%), linear-gradient(158deg, ${palette.bg} 0%, ${mix(palette.bg, palette.accent, 0.05)} 52%, ${mix(palette.bg, palette.accent, 0.09)} 100%)`,
     scrollbarThumb: dark ? alpha(palette.border, 0.24) : alpha(palette.accent, 0.22),
-    scrollbarThumbHover: dark ? alpha(palette.border, 0.34) : alpha(palette.accent, 0.32),
-    keycapHighlight: dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.85)',
+    scrollbarThumbHover: dark ? alpha(palette.border, 0.36) : alpha(palette.accent, 0.34),
+    keycapHighlight: dark ? 'rgba(255, 255, 255, 0.13)' : 'rgba(255, 255, 255, 0.92)',
     checkerA: dark ? alpha(palette.text, 0.05) : alpha(palette.accent, 0.06),
     checkerB: 'transparent'
   }

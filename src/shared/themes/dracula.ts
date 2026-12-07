@@ -38,13 +38,16 @@ export const DRACULA_THEME = defineTheme({
       palette: DRACULA_DARK_PALETTE,
       overrides: {
         glassSheen:
-          'radial-gradient(120% 130% at 6% -24%, rgba(189, 147, 249, 0.22), transparent 58%), radial-gradient(90% 110% at 104% 112%, rgba(139, 233, 253, 0.10), transparent 62%)',
+          'radial-gradient(125% 95% at 14% -22%, rgba(255, 255, 255, 0.13), transparent 52%), radial-gradient(110% 120% at 8% -20%, rgba(189, 147, 249, 0.28), transparent 58%), radial-gradient(90% 110% at 100% 114%, rgba(139, 233, 253, 0.16), transparent 62%)',
         aurora:
-          'radial-gradient(1100px 720px at 4% -14%, rgba(189, 147, 249, 0.25), transparent 62%), radial-gradient(900px 640px at 104% -8%, rgba(139, 233, 253, 0.12), transparent 58%), radial-gradient(1040px 720px at 82% 116%, rgba(98, 114, 164, 0.28), transparent 64%), linear-gradient(158deg, #282a36 0%, #1f2030 52%, #15161f 100%)',
+          'radial-gradient(1100px 720px at 6% -14%, rgba(189, 147, 249, 0.30), transparent 60%), radial-gradient(880px 620px at 102% -8%, rgba(139, 233, 253, 0.16), transparent 56%), radial-gradient(1040px 720px at 82% 116%, rgba(98, 114, 164, 0.32), transparent 62%), linear-gradient(158deg, #282a36 0%, #1f2030 52%, #15161f 100%)',
         rowSelectedBg:
-          'linear-gradient(180deg, rgba(189, 147, 249, 0.24), rgba(68, 71, 90, 0.62))',
-        rowSelectedRim: 'rgba(189, 147, 249, 0.45)',
-        glassFilter: 'blur(83px) saturate(1.55) brightness(0.64)'
+          'linear-gradient(180deg, rgba(189, 147, 249, 0.30), rgba(68, 71, 90, 0.62))',
+        rowSelectedRim: 'rgba(212, 184, 255, 0.48)',
+        glassRimTop: 'rgba(242, 232, 255, 0.44)',
+        glassRimBottom: 'rgba(139, 233, 253, 0.24)',
+        glassFilter: 'blur(64px) saturate(1.85) brightness(0.72)',
+        glassFilterSoft: 'blur(38px) saturate(1.68) brightness(0.86)'
       },
       wallpaperOpacity: 0.18,
       wallpaperSaturate: 0.85

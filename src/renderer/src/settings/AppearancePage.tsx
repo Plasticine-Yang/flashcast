@@ -17,6 +17,7 @@ import type { ThemeDefinition, ThemeMode, ThemePreference } from '@shared/theme'
 import { supportedThemeModes } from '@shared/theme'
 import type { BootstrapData, ThemeInspection } from '@shared/types'
 import { api } from '../bridge'
+import { GlassLens, handleGlassCardPointerMove } from '../liquid-glass'
 import { InlineSpinner, Modal, PageHeader, Section, StatusChip } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -141,6 +142,7 @@ export function AppearancePage({
   const [uninstallTarget, setUninstallTarget] = useState<ThemeDefinition | null>(null)
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
   const modeRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const modePickerRef = useRef<HTMLDivElement>(null)
 
   const themes = data.themes ?? []
   const errors = data.themeErrors ?? []
@@ -451,6 +453,7 @@ export function AppearancePage({
                       aria-label={`${theme.name}，${modeDescription(theme)}`}
                       tabIndex={selected || (!hasSelection && index === 0) ? 0 : -1}
                       className={`settings-theme-card${selected ? ' is-active' : ''}`}
+                      onPointerMove={handleGlassCardPointerMove}
                       onClick={() => void selectTheme(theme)}
                     >
                       <ThemePreview theme={theme} />
@@ -553,12 +556,14 @@ export function AppearancePage({
           {dualMode ? (
             <>
               <div
+                ref={modePickerRef}
                 className="settings-mode-picker"
                 role="radiogroup"
                 aria-label="外观模式"
                 aria-busy={cardsDisabled}
                 onKeyDown={handleModeKeyDown}
               >
+                <GlassLens containerRef={modePickerRef} activeKey={data.prefs.theme} />
                 {MODE_OPTIONS.map((option) => {
                   const selected = data.prefs.theme === option.value
                   return (
@@ -572,6 +577,7 @@ export function AppearancePage({
                       aria-checked={selected}
                       aria-disabled={cardsDisabled}
                       tabIndex={selected ? 0 : -1}
+                      data-lens-active={selected ? 'true' : undefined}
                       className={`settings-mode-option${selected ? ' is-active' : ''}`}
                       onClick={() => {
                         if (selected || busy !== null) return

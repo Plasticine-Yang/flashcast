@@ -14,50 +14,50 @@
      desktop: what actually hides the content underneath is the panel's own
      alpha. It was raised from 0.92 (with a 44px blur) after the panel read as
      "see-through"; keep it high or the desktop text wins over the glass. */
-  --fc-window: rgba(10, 18, 34, 0.964);
+  --fc-window: rgba(10, 18, 34, 0.94);
   --fc-window-solid: #0a1222;
-  --fc-glass-opaque: rgba(16, 28, 50, 0.97);
+  --fc-glass-opaque: rgba(15, 26, 48, 0.94);
   /* Frosted grain: a very low-opacity monochrome noise that reads as the
      diffusion layer of frosted glass. */
   --fc-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  --fc-frost-opacity: 0.066;
+  --fc-frost-opacity: 0.052;
   /* Wallpaper-derived frosted backdrop. The blend keeps the panel's own
      luminance (contrast stays stable) and only takes the wallpaper's hue. */
-  --fc-wallpaper-opacity: 0.324;
-  --fc-wallpaper-blur: 112px;
-  --fc-wallpaper-saturate: 1.2;
+  --fc-wallpaper-opacity: 0.34;
+  --fc-wallpaper-blur: 92px;
+  --fc-wallpaper-saturate: 1.35;
   --fc-glass-sheen:
-    radial-gradient(120% 130% at 6% -24%, rgba(74, 141, 255, 0.24), transparent 58%),
-    radial-gradient(90% 110% at 104% 112%, rgba(56, 189, 248, 0.14), transparent 62%);
+    radial-gradient(125% 95% at 14% -22%, rgba(255, 255, 255, 0.14), transparent 52%),
+    radial-gradient(115% 125% at 8% -20%, rgba(74, 141, 255, 0.28), transparent 56%),
+    radial-gradient(90% 110% at 100% 114%, rgba(56, 189, 248, 0.16), transparent 62%);
 
   /* Translucent layers ----------------------------------------------------- */
-  --fc-surface-1: rgba(141, 180, 255, 0.07);
-  --fc-surface-2: rgba(146, 186, 255, 0.11);
-  --fc-surface-hover: rgba(141, 180, 255, 0.09);
-  --fc-surface-selected: rgba(96, 152, 255, 0.2);
-  --fc-surface-selected-strong: rgba(96, 152, 255, 0.3);
-  --fc-border-subtle: rgba(147, 190, 255, 0.14);
-  --fc-border-strong: rgba(160, 200, 255, 0.28);
+  --fc-surface-1: rgba(141, 180, 255, 0.075);
+  --fc-surface-2: rgba(156, 194, 255, 0.125);
+  --fc-surface-hover: rgba(146, 186, 255, 0.105);
+  --fc-surface-selected: rgba(96, 152, 255, 0.22);
+  --fc-surface-selected-strong: rgba(96, 152, 255, 0.34);
+  --fc-border-subtle: rgba(186, 214, 255, 0.14);
+  --fc-border-strong: rgba(200, 224, 255, 0.26);
 
-  /* Selected list row: a deep azure well with a lit rim. Dark-on-dark keeps
-     contrast stable even when a bright wallpaper shows through the glass. */
+  /* Selected list row: a luminous azure liquid-glass well with a crisp rim. */
   --fc-row-selected-bg: linear-gradient(
     180deg,
-    rgba(52, 108, 208, 0.46),
-    rgba(20, 46, 104, 0.54)
+    rgba(68, 126, 232, 0.44),
+    rgba(24, 56, 122, 0.56)
   );
-  --fc-row-selected-rim: rgba(150, 196, 255, 0.3);
-  --fc-row-selected-glow: 0 8px 24px -14px rgba(47, 107, 255, 0.7);
+  --fc-row-selected-rim: rgba(176, 214, 255, 0.38);
+  --fc-row-selected-glow: 0 10px 28px -12px rgba(47, 107, 255, 0.72), 0 1px 0 rgba(255, 255, 255, 0.09);
 
   /* Glass edges and light -------------------------------------------------- */
-  --fc-glass-border: rgba(150, 193, 255, 0.22);
-  --fc-glass-rim-top: rgba(216, 234, 255, 0.26);
-  --fc-glass-rim-bottom: rgba(120, 170, 255, 0.08);
-  --fc-glass-filter: blur(83px) saturate(1.7) brightness(0.66);
-  --fc-glass-filter-soft: blur(50px) saturate(1.55) brightness(0.84);
-  --fc-scrim: rgba(4, 10, 22, 0.58);
-  --fc-preview-bg: rgba(11, 20, 38, 0.95);
-  --fc-preview-border: rgba(160, 200, 255, 0.26);
+  --fc-glass-border: rgba(206, 228, 255, 0.24);
+  --fc-glass-rim-top: rgba(236, 246, 255, 0.44);
+  --fc-glass-rim-bottom: rgba(120, 178, 255, 0.2);
+  --fc-glass-filter: blur(64px) saturate(1.9) brightness(0.76);
+  --fc-glass-filter-soft: blur(38px) saturate(1.72) brightness(0.88);
+  --fc-scrim: rgba(4, 10, 22, 0.54);
+  --fc-preview-bg: linear-gradient(165deg, rgba(16, 28, 52, 0.9), rgba(10, 18, 34, 0.96));
+  --fc-preview-border: rgba(190, 218, 255, 0.24);
 
   /* Text ------------------------------------------------------------------- */
   --fc-text-primary: #f2f6ff;
@@ -92,22 +92,26 @@
     Menlo, monospace;
 
   /* Shape ------------------------------------------------------------------ */
-  --fc-radius-window: 20px;
-  --fc-radius-row: 10px;
-  --fc-radius-preview: 14px;
-  --fc-radius-button: 8px;
+  --fc-radius-window: 22px;
+  --fc-radius-row: 11px;
+  --fc-radius-preview: 16px;
+  --fc-radius-button: 10px;
   --fc-radius-keycap: 6px;
-  --fc-radius-icon: 9px;
+  --fc-radius-icon: 10px;
 
   /* Depth ------------------------------------------------------------------ */
   --fc-shadow-window:
-    0 32px 90px rgba(0, 6, 20, 0.62), 0 6px 24px rgba(0, 6, 20, 0.36),
-    0 0 80px -24px rgba(76, 141, 255, 0.55), 0 0 0 1px rgba(88, 140, 235, 0.06);
-  --fc-shadow-popover: 0 22px 64px rgba(0, 6, 20, 0.58), 0 2px 10px rgba(0, 6, 20, 0.32);
-  --fc-shadow-accent: 0 10px 26px -10px rgba(37, 99, 235, 0.65);
-  --fc-highlight-line: inset 0 1px 0 rgba(216, 234, 255, 0.16);
+    0 38px 98px -12px rgba(0, 6, 20, 0.68), 0 12px 32px -6px rgba(0, 6, 20, 0.42),
+    0 0 88px -22px rgba(76, 141, 255, 0.56), 0 0 0 0.5px rgba(180, 212, 255, 0.14);
+  --fc-shadow-popover:
+    0 24px 66px -8px rgba(0, 6, 20, 0.62), 0 4px 14px rgba(0, 6, 20, 0.34),
+    0 0 0 0.5px rgba(180, 212, 255, 0.12);
+  --fc-shadow-accent: 0 10px 28px -8px rgba(37, 99, 235, 0.68);
+  --fc-highlight-line:
+    inset 0 1px 0 rgba(236, 246, 255, 0.24),
+    inset 0 -0.5px 0 rgba(160, 204, 255, 0.08);
   /* Small white top-edge highlight on keycaps, buttons and inset rows. */
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.08);
+  --fc-keycap-highlight: rgba(255, 255, 255, 0.14);
 
   /* Scrollbars ------------------------------------------------------------- */
   --fc-scrollbar-thumb: rgba(150, 190, 255, 0.24);
@@ -143,38 +147,38 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --fc-window: rgba(236, 245, 255, 0.956);
+  --fc-window: rgba(238, 246, 255, 0.935);
   --fc-window-solid: #f2f7ff;
-  --fc-glass-opaque: rgba(250, 252, 255, 0.985);
-  --fc-frost-opacity: 0.046;
+  --fc-glass-opaque: rgba(250, 253, 255, 0.96);
+  --fc-frost-opacity: 0.036;
   --fc-wallpaper-opacity: 0.28;
   --fc-glass-sheen:
-    radial-gradient(120% 130% at 6% -24%, rgba(255, 255, 255, 0.94), transparent 62%),
-    radial-gradient(90% 110% at 104% 112%, rgba(147, 197, 253, 0.46), transparent 62%);
+    radial-gradient(128% 92% at 14% -22%, rgba(255, 255, 255, 0.98), transparent 58%),
+    radial-gradient(92% 110% at 100% 114%, rgba(147, 197, 253, 0.42), transparent 62%);
 
   --fc-surface-1: rgba(24, 60, 120, 0.055);
-  --fc-surface-2: rgba(20, 55, 115, 0.09);
-  --fc-surface-hover: rgba(24, 60, 120, 0.07);
-  --fc-surface-selected: rgba(37, 99, 235, 0.1);
-  --fc-surface-selected-strong: rgba(37, 99, 235, 0.16);
-  --fc-border-subtle: rgba(28, 63, 120, 0.14);
+  --fc-surface-2: rgba(20, 55, 115, 0.095);
+  --fc-surface-hover: rgba(24, 60, 120, 0.075);
+  --fc-surface-selected: rgba(37, 99, 235, 0.11);
+  --fc-surface-selected-strong: rgba(37, 99, 235, 0.18);
+  --fc-border-subtle: rgba(28, 63, 120, 0.13);
   --fc-border-strong: rgba(28, 63, 120, 0.24);
 
   --fc-row-selected-bg: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.95),
-    rgba(219, 235, 255, 0.9)
+    rgba(255, 255, 255, 0.96),
+    rgba(219, 236, 255, 0.9)
   );
-  --fc-row-selected-rim: rgba(37, 99, 235, 0.2);
-  --fc-row-selected-glow: 0 8px 22px -16px rgba(37, 99, 235, 0.45);
+  --fc-row-selected-rim: rgba(37, 99, 235, 0.24);
+  --fc-row-selected-glow: 0 10px 24px -14px rgba(37, 99, 235, 0.42), 0 1px 3px rgba(21, 48, 96, 0.08);
 
-  --fc-glass-border: rgba(255, 255, 255, 0.9);
-  --fc-glass-rim-top: rgba(255, 255, 255, 0.95);
-  --fc-glass-rim-bottom: rgba(147, 197, 253, 0.3);
-  --fc-glass-filter: blur(83px) saturate(1.55) brightness(1.03);
-  --fc-glass-filter-soft: blur(50px) saturate(1.4) brightness(1.02);
-  --fc-scrim: rgba(226, 238, 255, 0.6);
-  --fc-preview-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(228, 240, 255, 0.95));
+  --fc-glass-border: rgba(255, 255, 255, 0.94);
+  --fc-glass-rim-top: rgba(255, 255, 255, 0.99);
+  --fc-glass-rim-bottom: rgba(147, 197, 253, 0.34);
+  --fc-glass-filter: blur(64px) saturate(1.75) brightness(1.04);
+  --fc-glass-filter-soft: blur(38px) saturate(1.55) brightness(1.03);
+  --fc-scrim: rgba(226, 238, 255, 0.56);
+  --fc-preview-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(228, 240, 255, 0.92));
   --fc-preview-border: rgba(37, 99, 235, 0.18);
 
   --fc-text-primary: #0d1a2f;
@@ -200,12 +204,16 @@
   --fc-focus-ring: #1b4fc4;
 
   --fc-shadow-window:
-    0 30px 84px rgba(21, 48, 96, 0.18), 0 6px 20px rgba(21, 48, 96, 0.08),
-    0 0 70px -28px rgba(37, 99, 235, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.5);
-  --fc-shadow-popover: 0 22px 60px rgba(21, 48, 96, 0.16), 0 2px 10px rgba(21, 48, 96, 0.08);
-  --fc-shadow-accent: 0 10px 26px -10px rgba(37, 99, 235, 0.5);
-  --fc-highlight-line: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.85);
+    0 34px 88px -12px rgba(21, 48, 96, 0.22), 0 10px 26px -6px rgba(21, 48, 96, 0.11),
+    0 0 74px -24px rgba(37, 99, 235, 0.34), 0 0 0 0.5px rgba(21, 48, 96, 0.14);
+  --fc-shadow-popover:
+    0 24px 62px -8px rgba(21, 48, 96, 0.2), 0 4px 14px rgba(21, 48, 96, 0.1),
+    0 0 0 0.5px rgba(21, 48, 96, 0.1);
+  --fc-shadow-accent: 0 10px 28px -8px rgba(37, 99, 235, 0.52);
+  --fc-highlight-line:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.55);
+  --fc-keycap-highlight: rgba(255, 255, 255, 0.94);
 
   --fc-scrollbar-thumb: rgba(37, 99, 235, 0.22);
   --fc-scrollbar-thumb-hover: rgba(37, 99, 235, 0.32);

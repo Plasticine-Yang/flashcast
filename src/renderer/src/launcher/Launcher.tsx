@@ -24,6 +24,7 @@ import {
 import { api, isMock, previewWallpaper } from '../bridge'
 import { SkeletonRows, Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
+import { GlassRefractionOverlay, WallpaperRefractionFilter } from '../liquid-glass'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
 import { BookmarksView } from './BookmarksView'
 import { ClipboardView } from './ClipboardView'
@@ -1609,6 +1610,7 @@ export function Launcher(): React.JSX.Element {
         onClick={() => void closeLauncher(false)}
         aria-hidden="true"
       />
+      <WallpaperRefractionFilter />
       <div className="fc-panel-anchor">
         <section
           className="fc-panel"
@@ -1617,6 +1619,7 @@ export function Launcher(): React.JSX.Element {
           aria-modal="true"
           aria-label="Flashcast"
         >
+          <GlassRefractionOverlay bevel={20} intensity={1.05} />
           {failedWallpaper !== wallpaperUrl ? (
             <img
               key={wallpaperUrl}

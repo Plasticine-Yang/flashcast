@@ -230,11 +230,23 @@
   overflow: hidden;
   border-radius: var(--fc-radius-preview);
   border: 1px solid var(--fc-preview-border);
-  background: var(--fc-preview-bg);
+  background: var(--fc-glass-sheen), var(--fc-preview-bg);
   backdrop-filter: var(--fc-glass-filter-soft);
   -webkit-backdrop-filter: var(--fc-glass-filter-soft);
   box-shadow: var(--fc-shadow-popover), var(--fc-highlight-line);
   will-change: transform, opacity, clip-path;
+}
+
+.fc-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 var(--fc-glass-rim-top),
+    inset 0 -1px 0 var(--fc-glass-rim-bottom);
+  z-index: 12;
 }
 
 /* The unfold animation is driven by WAAPI in ClipboardView so the bead can

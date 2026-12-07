@@ -47,20 +47,20 @@
   will-change: height, opacity;
 }
 
-/* The wallpaper is blurred and color-blended into the glass. It is painted at
-   the final panel height from the start, so the entrance animation reveals it
-   instead of re-scaling a huge blur every frame. */
+/* The wallpaper is blurred, optically refracted via SVG displacement and
+   color-blended into the glass. It is painted at the final panel height from
+   the start, so the entrance animation reveals it smoothly. */
 .fc-wallpaper {
   position: absolute;
-  top: 0;
-  left: -15%;
-  width: 130%;
-  height: calc(var(--fc-panel-height) - 2px);
+  top: -4%;
+  left: -16%;
+  width: 132%;
+  height: calc(var(--fc-panel-height) + 20px);
   z-index: 0;
   object-fit: cover;
   pointer-events: none;
   opacity: 0;
-  filter: blur(var(--fc-wallpaper-blur)) saturate(var(--fc-wallpaper-saturate));
+  filter: url(#fc-liquid-refract) blur(var(--fc-wallpaper-blur)) saturate(var(--fc-wallpaper-saturate));
   mix-blend-mode: color;
   transition: opacity 480ms var(--fc-ease-out);
 }
@@ -106,9 +106,16 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
+  background: radial-gradient(
+    420px 260px at var(--fc-mx, 18%) var(--fc-my, 6%),
+    color-mix(in srgb, var(--fc-glass-rim-top) 22%, transparent),
+    transparent 65%
+  );
+  opacity: calc(0.55 + var(--fc-hover, 0) * 0.45);
   box-shadow:
     inset 0 1px 0 var(--fc-glass-rim-top),
     inset 0 -1px 0 var(--fc-glass-rim-bottom);
+  transition: opacity 260ms var(--fc-ease-out);
   z-index: 20;
 }
 
@@ -220,16 +227,38 @@
 }
 
 .fc-clear-button {
+  display: grid;
+  place-items: center;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   color: var(--fc-text-tertiary);
   background: var(--fc-surface-1);
+  border: 1px solid var(--fc-border-subtle);
+  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
+  animation: fc-droplet-in 240ms var(--fc-spring) both;
+  transition:
+    transform 180ms var(--fc-spring),
+    background var(--fc-dur-instant) ease,
+    color var(--fc-dur-instant) ease;
 }
 
 .fc-clear-button:hover {
   background: var(--fc-surface-2);
   color: var(--fc-text-primary);
+  transform: scale(1.08);
+}
+
+.fc-clear-button:active {
+  transform: scale(0.92);
+}
+
+@keyframes fc-droplet-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55) translateX(6px);
+    filter: blur(4px);
+  }
 }
 
 .fc-clear-button:focus-visible {
@@ -535,8 +564,9 @@
   text-align: left;
   color: var(--fc-text-primary);
   transition:
-    background var(--fc-dur-instant) ease,
-    box-shadow var(--fc-dur-instant) ease,
+    background 160ms var(--fc-ease-out),
+    box-shadow 180ms var(--fc-ease-out),
+    transform 180ms var(--fc-spring),
     color var(--fc-dur-instant) ease;
   will-change: transform;
 }
@@ -547,6 +577,18 @@
     inset 0 0 0 1px var(--fc-row-selected-rim),
     inset 0 1px 0 var(--fc-keycap-highlight),
     var(--fc-row-selected-glow);
+}
+
+.fc-row[aria-selected='true'] .fc-row-icon {
+  transform: scale(1.04);
+  box-shadow:
+    inset 0 0 0 1px var(--fc-row-selected-rim),
+    inset 0 1px 0 var(--fc-keycap-highlight),
+    0 4px 12px -6px rgba(0, 0, 0, 0.32);
+}
+
+.fc-row:active {
+  transform: scale(0.992);
 }
 
 .fc-row[aria-selected='true'] .fc-row-title {
@@ -565,9 +607,14 @@
   flex: none;
   border-radius: var(--fc-radius-icon);
   background: linear-gradient(155deg, var(--fc-surface-2), var(--fc-surface-1));
-  box-shadow: inset 0 0 0 1px var(--fc-border-subtle);
+  box-shadow:
+    inset 0 0 0 1px var(--fc-border-subtle),
+    inset 0 1px 0 var(--fc-keycap-highlight);
   color: var(--fc-text-secondary);
   overflow: hidden;
+  transition:
+    transform 220ms var(--fc-spring),
+    box-shadow 200ms var(--fc-ease-out);
 }
 
 .fc-row-icon img {
@@ -902,7 +949,8 @@
 @keyframes fc-help-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(10px) scale(0.965);
+    filter: blur(6px);
   }
 }
 
@@ -921,10 +969,10 @@
   align-items: center;
   gap: 8px;
   max-width: calc(100% - 48px);
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--fc-border-strong);
-  background: var(--fc-glass-opaque);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--fc-glass-border);
+  background: var(--fc-glass-sheen), var(--fc-glass-opaque);
   backdrop-filter: var(--fc-glass-filter-soft);
   -webkit-backdrop-filter: var(--fc-glass-filter-soft);
   box-shadow: var(--fc-shadow-popover), var(--fc-highlight-line);
@@ -932,7 +980,7 @@
   font-size: 12px;
   font-weight: 500;
   transform: translate(-50%, 0);
-  animation: fc-toast-in 200ms var(--fc-ease-out) both;
+  animation: fc-toast-in 260ms var(--fc-spring) both;
 }
 
 .fc-toast[data-tone='success'] {
@@ -967,7 +1015,8 @@
 @keyframes fc-toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 6px);
+    transform: translate(-50%, 10px) scale(0.94);
+    filter: blur(4px);
   }
 }
 

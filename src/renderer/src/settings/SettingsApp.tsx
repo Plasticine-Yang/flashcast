@@ -5,6 +5,7 @@ import { isUpdateActionable } from '@shared/update'
 import { api } from '../bridge'
 import { Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
+import { GlassLens } from '../liquid-glass'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
 import { AboutPage } from './AboutPage'
 import { AppearancePage } from './AppearancePage'
@@ -37,6 +38,7 @@ export function SettingsApp(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const scrollRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   const autoCheckedRef = useRef(false)
   const dataRef = useRef<BootstrapData | null>(null)
   const { toast, showToast, dismissToast } = useToast()
@@ -187,7 +189,8 @@ export function SettingsApp(): React.JSX.Element {
             <span className="settings-brand-version">v{data.version}</span>
           </div>
         </div>
-        <nav className="settings-nav" aria-label="设置导航">
+        <nav className="settings-nav" aria-label="设置导航" ref={navRef}>
+          <GlassLens containerRef={navRef} activeKey={page} />
           {NAV.map((item) => {
             const showUpdateDot = item.id === 'about' && isUpdateActionable(update?.phase ?? 'idle')
             return (
@@ -195,6 +198,7 @@ export function SettingsApp(): React.JSX.Element {
                 key={item.id}
                 type="button"
                 className={`settings-nav-item${page === item.id ? ' is-active' : ''}`}
+                data-lens-active={page === item.id ? 'true' : undefined}
                 aria-current={page === item.id ? 'page' : undefined}
                 aria-label={showUpdateDot ? `${item.label}（有可用更新）` : undefined}
                 onClick={() => setPage(item.id)}
