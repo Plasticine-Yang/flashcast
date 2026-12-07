@@ -105,7 +105,7 @@ export function Launcher(): React.JSX.Element {
   const panelGlass = useThemeCardOptics('panel')
 
   const inputRef = useRef<HTMLInputElement>(null)
-  const panelRef = useRef<HTMLElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const composingRef = useRef(false)
   const closingRef = useRef(false)
   const closeTokenRef = useRef(0)
@@ -1614,36 +1614,41 @@ export function Launcher(): React.JSX.Element {
         aria-hidden="true"
       />
       <div className="fc-panel-anchor">
-        {failedWallpaper !== wallpaperUrl ? (
-          <div className="fc-wallpaper-under" aria-hidden="true">
-            <img
-              key={wallpaperUrl}
-              className={`fc-wallpaper${loadedWallpaper === wallpaperUrl ? ' is-ready' : ''}`}
-              src={wallpaperUrl}
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              onLoad={() => setLoadedWallpaper(wallpaperUrl)}
-              onError={() => setFailedWallpaper(wallpaperUrl)}
-            />
+        <div className="fc-panel-shell" ref={panelRef}>
+          <div className="fc-panel-ambient" aria-hidden="true">
+            <div className="fc-panel-ambient-orb fc-panel-ambient-orb--a" />
+            <div className="fc-panel-ambient-orb fc-panel-ambient-orb--b" />
+            <div className="fc-panel-ambient-orb fc-panel-ambient-orb--c" />
+            <div className="fc-panel-ambient-ribbon" />
+            <div className="fc-panel-ambient-grid" />
+            {failedWallpaper !== wallpaperUrl ? (
+              <img
+                key={wallpaperUrl}
+                className={`fc-wallpaper${loadedWallpaper === wallpaperUrl ? ' is-ready' : ''}`}
+                src={wallpaperUrl}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                onLoad={() => setLoadedWallpaper(wallpaperUrl)}
+                onError={() => setFailedWallpaper(wallpaperUrl)}
+              />
+            ) : null}
           </div>
-        ) : null}
-        <section
-          className="fc-panel rounded-[28px]"
-          data-glass-host=""
-          ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Flashcast"
-        >
-          <GlassLayer
-            material="clear"
-            tint={panelGlass.tint}
-            blur={panelGlass.blur}
-            swell={false}
-            optics={panelGlass.optics}
-          />
-          <div className="fc-panel-inner">
+          <section
+            className="fc-panel rounded-[28px]"
+            data-glass-host=""
+            role="dialog"
+            aria-modal="true"
+            aria-label="Flashcast"
+          >
+            <GlassLayer
+              material="clear"
+              tint={panelGlass.tint}
+              blur={panelGlass.blur}
+              swell={false}
+              optics={panelGlass.optics}
+            />
+            <div className="fc-panel-inner">
             <SearchBar
               inputRef={inputRef}
               value={query}
@@ -1759,7 +1764,8 @@ export function Launcher(): React.JSX.Element {
 
             <Toast toast={toast} />
           </div>
-        </section>
+          </section>
+        </div>
       </div>
     </div>
   )
