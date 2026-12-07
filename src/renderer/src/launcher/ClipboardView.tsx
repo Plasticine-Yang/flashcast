@@ -4,7 +4,8 @@ import type { ClipboardItem } from '@shared/types'
 import { kindLabel, relativeTime } from '@shared/time'
 import { Highlight, Keycap } from '../components/ui'
 import { useFlipAnimation } from '../components/ui'
-import { GlassRefractionOverlay } from '../liquid-glass'
+import { GlassLayer } from '../components/liquid-glass'
+import { useThemeCardOptics } from '../components/LiquidThemeBridge'
 import { mediaUrl, type ClipboardRowModel } from './helpers'
 
 export function ClipboardView({
@@ -33,6 +34,7 @@ export function ClipboardView({
   const { containerRef: scrollRef } = useFlipAnimation(rows)
   const previewRef = useRef<HTMLElement>(null)
   const previewContentRef = useRef<HTMLDivElement>(null)
+  const previewGlass = useThemeCardOptics('card')
   const previewWasOpenRef = useRef(false)
 
   const selectedIndexRef = useRef(selectedIndex)
@@ -215,8 +217,14 @@ export function ClipboardView({
           )}
         </div>
         {previewItem ? (
-          <aside className="fc-preview" ref={previewRef} aria-label="剪切板预览">
-            <GlassRefractionOverlay bevel={14} intensity={0.85} />
+          <aside className="fc-preview rounded-[20px]" data-glass-host="" ref={previewRef} aria-label="剪切板预览">
+            <GlassLayer
+              material="clear"
+              tint={previewGlass.tint}
+              blur={previewGlass.blur}
+              swell={false}
+              optics={previewGlass.optics}
+            />
             <div className="fc-preview-head">
               <span>{kindLabel(previewItem.kind)}</span>
             </div>

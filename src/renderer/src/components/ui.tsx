@@ -25,6 +25,8 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { highlightSegments } from '@shared/fuzzy'
 import type { ClipboardKind, PlatformId } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
+import { Switch as LiquidSwitch } from './liquid-glass/controls/Switch'
+import { useThemeGlassColors } from './LiquidThemeBridge'
 
 export function Keycap({ children }: { children: ReactNode }): React.JSX.Element {
   return <kbd className="fc-keycap">{children}</kbd>
@@ -172,15 +174,17 @@ export function Switch({
   onChange: (next: boolean) => void
   label: string
 }): React.JSX.Element {
+  const { mode, accentFill } = useThemeGlassColors()
   return (
-    <button
-      type="button"
-      className="fc-switch"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-    />
+    <span className="fc-liquid-switch-wrap" aria-label={label}>
+      <LiquidSwitch
+        checked={checked}
+        onChange={onChange}
+        theme={mode}
+        color={accentFill}
+        size="sm"
+      />
+    </span>
   )
 }
 

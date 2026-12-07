@@ -3,7 +3,8 @@ import { useEffect, useRef } from 'react'
 import type { PlatformId } from '@shared/types'
 import { clearAllAccelerator, keycapParts, vimKeycap } from '@shared/shortcuts'
 import { AcceleratorKeys, IconButton, Keycaps } from '../components/ui'
-import { GlassRefractionOverlay } from '../liquid-glass'
+import { GlassLayer } from '../components/liquid-glass'
+import { useThemeCardOptics } from '../components/LiquidThemeBridge'
 
 interface ShortcutRow {
   label: string
@@ -33,6 +34,7 @@ export function HelpOverlay({
   settingsActive: boolean
 }): React.JSX.Element | null {
   const panelRef = useRef<HTMLDivElement>(null)
+  const modalGlass = useThemeCardOptics('modal')
 
   useEffect(() => {
     if (!open) return
@@ -83,8 +85,14 @@ export function HelpOverlay({
   return (
     <div className="fc-help-layer" role="dialog" aria-modal="true" aria-label="键盘快捷键">
       <div className="fc-help-backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="fc-help-panel" ref={panelRef} tabIndex={-1}>
-        <GlassRefractionOverlay bevel={15} intensity={0.9} />
+      <div className="fc-help-panel rounded-[24px]" data-glass-host="" ref={panelRef} tabIndex={-1}>
+        <GlassLayer
+          material="clear"
+          tint={modalGlass.tint}
+          blur={modalGlass.blur}
+          swell={false}
+          optics={modalGlass.optics}
+        />
         <div className="fc-help-head">
           <div className="fc-help-title">键盘快捷键</div>
           <span className="fc-help-subtitle">任意时刻按 esc 关闭</span>

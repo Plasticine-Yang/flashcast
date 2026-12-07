@@ -3,49 +3,18 @@
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: var(--fc-sidebar-width) minmax(0, 1fr);
+  grid-template-columns: calc(var(--fc-sidebar-width) + 18px) minmax(0, 1fr);
   overflow: hidden;
-  background: var(--fc-aurora);
+  background: transparent;
   color: var(--fc-text-primary);
   font-family: var(--fc-font-ui);
   font-feature-settings: 'cv11', 'ss01';
   isolation: isolate;
 }
 
-/* A soft light source in the top-left corner: the same blue the launcher uses. */
-.settings-root::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      640px 420px at 0% 0%,
-      color-mix(in srgb, var(--fc-accent) 14%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      520px 380px at 100% 100%,
-      color-mix(in srgb, var(--fc-accent) 8%, transparent),
-      transparent 60%
-    );
-  z-index: 0;
-}
-
-.settings-root > * {
+.settings-root > :not(.fc-liquid-stage) {
   position: relative;
   z-index: 1;
-}
-
-.settings-root::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: var(--fc-frost);
-  background-size: 180px 180px;
-  opacity: calc(var(--fc-frost-opacity) * 0.7);
 }
 
 .settings-root--message {
@@ -77,16 +46,18 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-height: 0;
-  padding: 18px 12px 12px;
-  border-right: 1px solid var(--fc-border-subtle);
+  margin: 12px 0 12px 12px;
+  padding: 16px 12px 12px;
+  border-radius: 24px;
+  border: 1px solid var(--fc-glass-border);
   background:
     linear-gradient(180deg, var(--fc-surface-1), transparent 160px),
-    color-mix(in srgb, var(--fc-window) 80%, transparent);
+    color-mix(in srgb, var(--fc-window) 66%, transparent);
   backdrop-filter: var(--fc-glass-filter-soft);
   -webkit-backdrop-filter: var(--fc-glass-filter-soft);
-  box-shadow: inset -1px 0 0 var(--fc-keycap-highlight);
+  box-shadow: var(--fc-shadow-popover), var(--fc-highlight-line);
 }
 
 .settings-brand {
@@ -117,54 +88,75 @@
 
 .settings-nav {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .settings-nav-item {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  width: 100%;
   height: 42px;
   padding: 0 11px;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--fc-text-secondary);
   font-size: 13px;
   font-weight: 500;
   text-align: left;
-  transition:
-    transform 180ms var(--fc-spring),
-    background var(--fc-dur-instant) ease,
-    color var(--fc-dur-instant) ease;
+  transition: color var(--fc-dur-instant) ease;
+}
+
+.settings-nav-item-inner {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.settings-nav-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fc-accent) 24%, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    inset 0 0 0 1px var(--fc-accent-line),
+    inset 0 1px 0 var(--fc-keycap-highlight);
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .settings-nav-highlight {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 0 0 1px var(--fc-accent-line),
+    0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+[data-glass-moving] .settings-nav-highlight {
+  opacity: 0;
 }
 
 .settings-nav-item svg {
   color: var(--fc-text-tertiary);
-  transition:
-    color var(--fc-dur-instant) ease,
-    transform 220ms var(--fc-spring);
+  transition: color var(--fc-dur-instant) ease;
 }
 
-.settings-nav-item:hover {
-  background: var(--fc-surface-hover);
+.settings-nav-item:hover:not(.is-active) {
   color: var(--fc-text-primary);
-}
-
-.settings-nav-item:active {
-  transform: scale(0.985);
 }
 
 .settings-nav-item.is-active {
-  background: transparent;
   color: var(--fc-text-primary);
+  font-weight: 600;
 }
 
 .settings-nav-item.is-active svg {
   color: var(--fc-accent);
-  transform: scale(1.06);
 }
 
 .settings-nav-count {
@@ -237,11 +229,7 @@
   min-width: 0;
   min-height: 0;
   position: relative;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--fc-window) 42%, transparent),
-    transparent 220px
-  );
+  background: transparent;
 }
 
 .settings-main-scroll {
@@ -550,6 +538,7 @@
   width: 100%;
   height: 32px;
   appearance: none;
+  -webkit-appearance: none;
   padding: 0 28px 0 10px;
   border-radius: 8px;
   border: 1px solid var(--fc-border-subtle);

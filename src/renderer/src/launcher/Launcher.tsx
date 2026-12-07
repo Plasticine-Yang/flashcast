@@ -22,9 +22,10 @@ import {
   primaryActionModifier
 } from '@shared/shortcuts'
 import { api, isMock, previewWallpaper } from '../bridge'
+import { GlassLayer } from '../components/liquid-glass'
+import { LiquidBackdropStage, useThemeCardOptics } from '../components/LiquidThemeBridge'
 import { SkeletonRows, Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
-import { GlassRefractionOverlay, WallpaperRefractionFilter } from '../liquid-glass'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
 import { BookmarksView } from './BookmarksView'
 import { ClipboardView } from './ClipboardView'
@@ -101,6 +102,7 @@ export function Launcher(): React.JSX.Element {
   const [failedWallpaper, setFailedWallpaper] = useState<string | null>(null)
   const { toast, showToast, dismissToast } = useToast()
   const { update: updateState } = useUpdateState()
+  const panelGlass = useThemeCardOptics('panel')
 
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLElement>(null)
@@ -1605,22 +1607,15 @@ export function Launcher(): React.JSX.Element {
       data-closing={closing || undefined}
       aria-busy={!bootstrap}
     >
+      {isMock ? <LiquidBackdropStage variant="launcher" /> : null}
       <div
         className="fc-dismiss-layer"
         onClick={() => void closeLauncher(false)}
         aria-hidden="true"
       />
-      <WallpaperRefractionFilter />
       <div className="fc-panel-anchor">
-        <section
-          className="fc-panel"
-          ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Flashcast"
-        >
-          <GlassRefractionOverlay bevel={20} intensity={1.05} />
-          {failedWallpaper !== wallpaperUrl ? (
+        {failedWallpaper !== wallpaperUrl ? (
+          <div className="fc-wallpaper-under" aria-hidden="true">
             <img
               key={wallpaperUrl}
               className={`fc-wallpaper${loadedWallpaper === wallpaperUrl ? ' is-ready' : ''}`}
@@ -1631,7 +1626,23 @@ export function Launcher(): React.JSX.Element {
               onLoad={() => setLoadedWallpaper(wallpaperUrl)}
               onError={() => setFailedWallpaper(wallpaperUrl)}
             />
-          ) : null}
+          </div>
+        ) : null}
+        <section
+          className="fc-panel rounded-[28px]"
+          data-glass-host=""
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Flashcast"
+        >
+          <GlassLayer
+            material="clear"
+            tint={panelGlass.tint}
+            blur={panelGlass.blur}
+            swell={false}
+            optics={panelGlass.optics}
+          />
           <div className="fc-panel-inner">
             <SearchBar
               inputRef={inputRef}

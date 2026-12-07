@@ -176,6 +176,7 @@ export function applyTheme(
 ): void {
   const root = document.documentElement
   root.dataset.theme = mode
+  root.classList.toggle('dark', mode === 'dark')
   root.dataset.themeId = definition?.id ?? DEFAULT_THEME_ID
   root.style.colorScheme = mode
   if (platform) root.dataset.platform = platform
@@ -201,6 +202,7 @@ export function applyTheme(
   }
 
   root.dataset.theme = effectiveMode
+  root.classList.toggle('dark', effectiveMode === 'dark')
   root.style.colorScheme = effectiveMode
   injectStylesheet(buildStylesheet(definition, variant))
   writeCache(definition, effectiveMode)
@@ -226,6 +228,7 @@ export function applyBootTheme(): void {
   }
 
   root.dataset.theme = mode
+  root.classList.toggle('dark', mode === 'dark')
   root.dataset.themeId = themeId
   root.style.colorScheme = mode
   removeStylesheet()

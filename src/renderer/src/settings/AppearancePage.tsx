@@ -17,7 +17,8 @@ import type { ThemeDefinition, ThemeMode, ThemePreference } from '@shared/theme'
 import { supportedThemeModes } from '@shared/theme'
 import type { BootstrapData, ThemeInspection } from '@shared/types'
 import { api } from '../bridge'
-import { GlassLens, handleGlassCardPointerMove } from '../liquid-glass'
+import { GlassButton, GlassLayer, GlassTabs } from '../components/liquid-glass'
+import { useThemeCardOptics } from '../components/LiquidThemeBridge'
 import { InlineSpinner, Modal, PageHeader, Section, StatusChip } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -141,8 +142,7 @@ export function AppearancePage({
   const [installError, setInstallError] = useState<string | null>(null)
   const [uninstallTarget, setUninstallTarget] = useState<ThemeDefinition | null>(null)
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
-  const modeRefs = useRef<Record<string, HTMLButtonElement | null>>({})
-  const modePickerRef = useRef<HTMLDivElement>(null)
+  const cardGlass = useThemeCardOptics('card')
 
   const themes = data.themes ?? []
   const errors = data.themeErrors ?? []
@@ -216,38 +216,6 @@ export function AppearancePage({
     if (!next) return
     cardRefs.current.get(next.id)?.focus()
     void selectTheme(next)
-  }
-
-  const handleModeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (busy !== null) return
-    const selectedIndex = MODE_OPTIONS.findIndex((option) => option.value === data.prefs.theme)
-    const base = selectedIndex >= 0 ? selectedIndex : 0
-    let nextIndex: number
-    switch (event.key) {
-      case 'ArrowRight':
-      case 'ArrowDown':
-        nextIndex = (base + 1) % MODE_OPTIONS.length
-        break
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        nextIndex = (base - 1 + MODE_OPTIONS.length) % MODE_OPTIONS.length
-        break
-      case 'Home':
-        nextIndex = 0
-        break
-      case 'End':
-        nextIndex = MODE_OPTIONS.length - 1
-        break
-      default:
-        return
-    }
-    event.preventDefault()
-    const option = MODE_OPTIONS[nextIndex]
-    if (!option) return
-    modeRefs.current[option.value]?.focus()
-    if (option.value !== data.prefs.theme) {
-      void updatePrefs({ theme: option.value }, `外观模式已切换为${option.label}`)
-    }
   }
 
   const reloadThemes = async (): Promise<void> => {
@@ -405,28 +373,33 @@ export function AppearancePage({
           description="主题决定启动器与设置窗口的颜色、材质与对比度。"
           actions={
             <div className="settings-theme-actions">
-              <button
-                type="button"
-                className="settings-ghost-button"
+              <GlassButton
+                material="clear"
+                size="sm"
+                icon={
+                  busy === 'reload' ? (
+                    <span className="fc-spinner" aria-hidden="true" />
+                  ) : (
+                    <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
+                  )
+                }
+                iconPosition="start"
                 onClick={() => void reloadThemes()}
                 disabled={busy !== null}
               >
-                {busy === 'reload' ? (
-                  <span className="fc-spinner" aria-hidden="true" />
-                ) : (
-                  <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
-                )}
                 重新加载
-              </button>
-              <button
-                type="button"
-                className="settings-primary-button"
+              </GlassButton>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                icon={<Plus size={14} strokeWidth={2} aria-hidden="true" />}
+                iconPosition="start"
                 onClick={openInstall}
                 disabled={busy !== null}
               >
-                <Plus size={14} strokeWidth={2} aria-hidden="true" />
                 安装主题
-              </button>
+              </GlassButton>
             </div>
           }
         >
@@ -452,10 +425,16 @@ export function AppearancePage({
                       aria-disabled={cardsDisabled}
                       aria-label={`${theme.name}，${modeDescription(theme)}`}
                       tabIndex={selected || (!hasSelection && index === 0) ? 0 : -1}
-                      className={`settings-theme-card${selected ? ' is-active' : ''}`}
-                      onPointerMove={handleGlassCardPointerMove}
+                      data-glass-host=""
+                      className={`settings-theme-card rounded-[20px]${selected ? ' is-active' : ''}`}
                       onClick={() => void selectTheme(theme)}
                     >
+                      <GlassLayer
+                        material="clear"
+                        tint={cardGlass.tint}
+                        blur={cardGlass.blur}
+                        optics={cardGlass.optics}
+                      />
                       <ThemePreview theme={theme} />
                       <span className="settings-theme-card-meta">
                         <span className="settings-theme-name-line">
@@ -555,44 +534,24 @@ export function AppearancePage({
         <Section title="外观模式" description="选择主题使用深色还是浅色变体。">
           {dualMode ? (
             <>
-              <div
-                ref={modePickerRef}
-                className="settings-mode-picker"
-                role="radiogroup"
+              <GlassTabs
                 aria-label="外观模式"
-                aria-busy={cardsDisabled}
-                onKeyDown={handleModeKeyDown}
-              >
-                <GlassLens containerRef={modePickerRef} activeKey={data.prefs.theme} />
-                {MODE_OPTIONS.map((option) => {
-                  const selected = data.prefs.theme === option.value
-                  return (
-                    <button
-                      key={option.value}
-                      ref={(node) => {
-                        modeRefs.current[option.value] = node
-                      }}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      aria-disabled={cardsDisabled}
-                      tabIndex={selected ? 0 : -1}
-                      data-lens-active={selected ? 'true' : undefined}
-                      className={`settings-mode-option${selected ? ' is-active' : ''}`}
-                      onClick={() => {
-                        if (selected || busy !== null) return
-                        void updatePrefs(
-                          { theme: option.value },
-                          `外观模式已切换为${option.label}`
-                        )
-                      }}
-                    >
-                      {option.icon}
-                      {option.label}
-                    </button>
+                value={data.prefs.theme}
+                size="md"
+                className="fc-mode-glass-tabs"
+                options={MODE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                  icon: option.icon
+                }))}
+                onValueChange={(nextValue) => {
+                  if (nextValue === data.prefs.theme || busy !== null) return
+                  void updatePrefs(
+                    { theme: nextValue },
+                    `外观模式已切换为${MODE_LABELS[nextValue]}`
                   )
-                })}
-              </div>
+                }}
+              />
               <p className="settings-hint">
                 跟随系统时使用系统当前模式，当前为{data.theme === 'dark' ? '深色' : '浅色'}。
               </p>

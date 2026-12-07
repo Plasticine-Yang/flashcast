@@ -2,7 +2,8 @@ import { AlertTriangle, Check, ChevronDown, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { GitSyncState, PlatformId } from '@shared/types'
-import { GlassRefractionOverlay } from '../liquid-glass'
+import { GlassLayer } from '../components/liquid-glass'
+import { useThemeCardOptics } from '../components/LiquidThemeBridge'
 
 export function Logo({ size = 28 }: { size?: number }): React.JSX.Element {
   return (
@@ -88,8 +89,19 @@ export function Row({
   children: ReactNode
   vertical?: boolean
 }): React.JSX.Element {
+  const cardGlass = useThemeCardOptics('card')
   return (
-    <div className={`settings-row${vertical ? ' settings-row--vertical' : ''}`}>
+    <div
+      data-glass-host=""
+      className={`settings-row rounded-[18px]${vertical ? ' settings-row--vertical' : ''}`}
+    >
+      <GlassLayer
+        material="clear"
+        tint={cardGlass.tint}
+        blur={cardGlass.blur}
+        swell={false}
+        optics={cardGlass.optics}
+      />
       <div className="settings-row-copy">
         <div className="settings-row-label">{label}</div>
         {description ? <div className="settings-row-description">{description}</div> : null}
@@ -207,6 +219,7 @@ export function Modal({
   danger?: boolean
 }): React.JSX.Element | null {
   const panelRef = useRef<HTMLDivElement>(null)
+  const modalGlass = useThemeCardOptics('modal')
 
   useEffect(() => {
     if (!open) return
@@ -265,7 +278,8 @@ export function Modal({
     <div className="settings-modal-layer">
       <div className="settings-modal-backdrop" onClick={onClose} aria-hidden="true" />
       <div
-        className={`settings-modal${danger ? ' settings-modal--danger' : ''}`}
+        data-glass-host=""
+        className={`settings-modal rounded-[26px]${danger ? ' settings-modal--danger' : ''}`}
         style={{ width }}
         role="dialog"
         aria-modal="true"
@@ -273,7 +287,13 @@ export function Modal({
         tabIndex={-1}
         ref={panelRef}
       >
-        <GlassRefractionOverlay bevel={16} intensity={0.95} />
+        <GlassLayer
+          material="clear"
+          tint={modalGlass.tint}
+          blur={modalGlass.blur}
+          swell={false}
+          optics={modalGlass.optics}
+        />
         <div className="settings-modal-head">
           <div>
             <h2 className="settings-modal-title">{title}</h2>

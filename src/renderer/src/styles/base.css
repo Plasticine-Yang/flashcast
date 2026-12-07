@@ -1,65 +1,67 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
 
-html {
-  background: transparent;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+  html {
+    background: transparent;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-body {
-  overflow: hidden;
-  font-family: var(--fc-font-ui);
-  font-feature-settings: 'cv11', 'ss01';
-  font-size: 14px;
-  color: var(--fc-text-primary);
-  background: transparent;
-  user-select: none;
-}
+  body {
+    overflow: hidden;
+    font-family: var(--fc-font-ui);
+    font-feature-settings: 'cv11', 'ss01';
+    font-size: 14px;
+    color: var(--fc-text-primary);
+    background: transparent;
+    user-select: none;
+  }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 
-button {
-  cursor: default;
-  border: none;
-  background: none;
-  padding: 0;
-}
+  button {
+    cursor: default;
+    border: none;
+    background: none;
+    padding: 0;
+  }
 
-input,
-textarea {
-  user-select: text;
-}
+  input,
+  textarea {
+    user-select: text;
+  }
 
-a {
-  color: var(--fc-accent);
-  text-decoration: none;
-}
+  a {
+    color: var(--fc-accent);
+    text-decoration: none;
+  }
 
-p,
-h1,
-h2,
-h3,
-h4 {
-  margin: 0;
+  p,
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+  }
 }
 
 :focus {
@@ -120,77 +122,117 @@ h4 {
   white-space: nowrap;
 }
 
-/* Liquid Glass shared optical rim canvas & sliding lens ------------------- */
+/* Liquid Glass ambient refractive stage & component styling --------------- */
 
-.fc-glass-rim-canvas {
+.fc-liquid-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--fc-aurora);
+}
+
+.fc-liquid-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.fc-liquid-orb--a {
+  width: 620px;
+  height: 620px;
+  top: -140px;
+  left: -80px;
+  background: radial-gradient(
+    circle at 40% 40%,
+    color-mix(in srgb, var(--fc-accent) 68%, transparent),
+    color-mix(in srgb, var(--fc-accent-fill) 34%, transparent) 44%,
+    transparent 72%
+  );
+}
+
+.fc-liquid-orb--b {
+  width: 540px;
+  height: 540px;
+  right: -60px;
+  top: 12%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--fc-accent-strong) 56%, transparent),
+    color-mix(in srgb, var(--fc-accent) 24%, transparent) 48%,
+    transparent 74%
+  );
+}
+
+.fc-liquid-orb--c {
+  width: 680px;
+  height: 480px;
+  left: 24%;
+  bottom: -140px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--fc-accent-fill) 52%, transparent),
+    color-mix(in srgb, var(--fc-accent) 22%, transparent) 52%,
+    transparent 76%
+  );
+}
+
+.fc-liquid-ribbon {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 25;
-}
-
-.fc-glass-lens {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 0;
-  border-radius: 9px;
   background:
-    radial-gradient(
-      120% 90% at 24% -10%,
-      rgba(255, 255, 255, 0.24),
-      transparent 60%
-    ),
     linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--fc-accent) 24%, transparent),
-      var(--fc-accent-soft)
-    );
-  box-shadow:
-    inset 0 0 0 1px var(--fc-accent-line),
-    inset 0 1px 0 var(--fc-keycap-highlight),
-    0 6px 18px -10px color-mix(in srgb, var(--fc-accent) 55%, transparent);
-  backdrop-filter: blur(14px) saturate(1.65);
-  -webkit-backdrop-filter: blur(14px) saturate(1.65);
-  will-change: transform, width, height;
-  opacity: 0;
-}
-
-:root[data-theme='light'] .fc-glass-lens {
-  background:
-    radial-gradient(
-      120% 90% at 24% -10%,
-      rgba(255, 255, 255, 0.96),
+      128deg,
+      transparent 18%,
+      color-mix(in srgb, var(--fc-accent) 18%, transparent) 36%,
+      color-mix(in srgb, var(--fc-text-primary) 10%, transparent) 44%,
       transparent 62%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.92),
-      color-mix(in srgb, var(--fc-accent) 11%, rgba(255, 255, 255, 0.78))
     );
-  box-shadow:
-    inset 0 0 0 1px var(--fc-accent-line),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 6px 18px -10px color-mix(in srgb, var(--fc-accent) 34%, transparent),
-    0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.fc-liquid-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--fc-text-primary) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--fc-text-primary) 8%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+:root[data-theme='light'] .fc-liquid-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--fc-accent) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--fc-accent) 10%, transparent) 1px, transparent 1px);
+}
+
+.fc-glass-btn-primary {
+  background-color: var(--fc-accent-fill);
+  color: var(--fc-on-accent);
+}
+
+.fc-liquid-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.fc-mode-glass-tabs {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fc-mode-glass-tabs > [role='radio'] {
+  justify-content: center;
+  width: 100%;
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .fc-glass-rim-canvas {
+  .fc-liquid-grid,
+  .fc-liquid-ribbon {
     display: none;
   }
-  .fc-glass-lens {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-:root[data-contrast='more'] .fc-glass-rim-canvas {
-  display: none;
 }
 
 .fc-keycaps {

@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { BootstrapData } from '@shared/types'
 import { isUpdateActionable } from '@shared/update'
 import { api } from '../bridge'
+import { GlassLayer, GlassLens } from '../components/liquid-glass'
+import { LiquidBackdropStage, useThemeCardOptics } from '../components/LiquidThemeBridge'
 import { Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
-import { GlassLens } from '../liquid-glass'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
 import { AboutPage } from './AboutPage'
 import { AppearancePage } from './AppearancePage'
@@ -38,11 +39,11 @@ export function SettingsApp(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const navRef = useRef<HTMLElement>(null)
   const autoCheckedRef = useRef(false)
   const dataRef = useRef<BootstrapData | null>(null)
   const { toast, showToast, dismissToast } = useToast()
   const { update, loaded: updateLoaded } = useUpdateState()
+  const sidebarGlass = useThemeCardOptics('sidebar')
 
   dataRef.current = data
 
@@ -180,8 +181,16 @@ export function SettingsApp(): React.JSX.Element {
 
   return (
     <div className="settings-root" data-platform={data.platform} data-theme={theme}>
+      <LiquidBackdropStage variant="settings" />
       <div className="settings-titlebar" aria-hidden="true" />
-      <aside className="settings-sidebar">
+      <aside className="settings-sidebar rounded-[24px]" data-glass-host="">
+        <GlassLayer
+          material="clear"
+          tint={sidebarGlass.tint}
+          blur={sidebarGlass.blur}
+          swell={false}
+          optics={sidebarGlass.optics}
+        />
         <div className="settings-brand">
           <Logo size={30} />
           <div className="settings-brand-copy">
@@ -189,36 +198,43 @@ export function SettingsApp(): React.JSX.Element {
             <span className="settings-brand-version">v{data.version}</span>
           </div>
         </div>
-        <nav className="settings-nav" aria-label="设置导航" ref={navRef}>
-          <GlassLens containerRef={navRef} activeKey={page} />
+        <nav className="settings-nav" role="tablist" aria-orientation="vertical" aria-label="设置导航" data-glass-host="">
+          <GlassLens value={page} />
           {NAV.map((item) => {
+            const active = page === item.id
             const showUpdateDot = item.id === 'about' && isUpdateActionable(update?.phase ?? 'idle')
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`settings-nav-item${page === item.id ? ' is-active' : ''}`}
-                data-lens-active={page === item.id ? 'true' : undefined}
-                aria-current={page === item.id ? 'page' : undefined}
+                role="tab"
+                aria-selected={active}
+                className={`settings-nav-item${active ? ' is-active' : ''}`}
+                aria-current={active ? 'page' : undefined}
                 aria-label={showUpdateDot ? `${item.label}（有可用更新）` : undefined}
                 onClick={() => setPage(item.id)}
               >
-                {item.icon}
-                <span>{item.label}</span>
-                {item.id === 'plugins' ? (
-                  <span className="settings-nav-count">{data.plugins.length}</span>
-                ) : null}
-                {showUpdateDot ? <span className="settings-nav-dot" aria-hidden="true" /> : null}
+                {active ? <span data-glass-highlight="" className="settings-nav-highlight rounded-[12px]" /> : null}
+                <span className="settings-nav-item-inner">
+                  {item.icon}
+                  <span>{item.label}</span>
+                  {item.id === 'plugins' ? (
+                    <span className="settings-nav-count">{data.plugins.length}</span>
+                  ) : null}
+                  {showUpdateDot ? <span className="settings-nav-dot" aria-hidden="true" /> : null}
+                </span>
               </button>
             )
           })}
         </nav>
         <button
           type="button"
-          className="settings-sidebar-workspace"
+          data-glass-host=""
+          className="settings-sidebar-workspace rounded-[16px]"
           onClick={() => setPage('workspace')}
           title={data.workspace.path}
         >
+          <GlassLayer material="clear" />
           <div className="settings-sidebar-workspace-head">
             <span>工作区</span>
             <SyncChip state={data.workspace.syncState} />
