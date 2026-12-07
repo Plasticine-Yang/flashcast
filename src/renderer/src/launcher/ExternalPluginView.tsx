@@ -1,7 +1,9 @@
 import { Puzzle, SearchX } from 'lucide-react'
+import { useRef } from 'react'
 import type { ExternalPluginPage } from '@shared/types'
 import { ErrorCard, Glyph, Highlight, Keycap, SkeletonRows, VirtualList } from '../components/ui'
 import type { ExternalRowModel } from './helpers'
+import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function ExternalPluginView({
   page,
@@ -20,6 +22,7 @@ export function ExternalPluginView({
   onHover: (index: number) => void
   onActivate: (index: number) => void
 }): React.JSX.Element {
+  const scrollRef = useRef<HTMLDivElement>(null)
   const showVirtual = rows.length > 60
   return (
     <div className="fc-plugin">
@@ -66,7 +69,12 @@ export function ExternalPluginView({
             )}
           />
         ) : (
-          <div className="fc-plugin-scroll fc-scroll" role="listbox" id="fc-results" aria-label={page.title}>
+          <div className="fc-plugin-scroll fc-scroll" ref={scrollRef} role="listbox" id="fc-results" aria-label={page.title}>
+            <LauncherGlassSelection
+              containerRef={scrollRef}
+              selectedIndex={rows.length > 0 ? selectedIndex : -1}
+              itemCount={rows.length}
+            />
             {rows.map((row, index) => (
               <ExternalRow
                 key={row.id}

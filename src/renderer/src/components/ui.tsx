@@ -27,6 +27,7 @@ import type { ClipboardKind, PlatformId } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
 import { Switch as LiquidSwitch } from './liquid-glass/controls/Switch'
 import { useThemeGlassColors } from './LiquidThemeBridge'
+import { LauncherGlassSelection } from '../launcher/LauncherGlassSelection'
 
 export function Keycap({ children }: { children: ReactNode }): React.JSX.Element {
   return <kbd className="fc-keycap">{children}</kbd>
@@ -402,6 +403,11 @@ export function VirtualList<T>({
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
       <div className="fc-virtual-canvas" style={{ height: items.length * rowHeight }}>
+        <LauncherGlassSelection
+          containerRef={containerRef}
+          selectedIndex={items.length > 0 ? activeIndex : -1}
+          itemCount={items.length}
+        />
         <div className="fc-virtual-window" style={{ transform: `translateY(${start * rowHeight}px)` }}>
           {visible.map((item, index) => renderRow(item, start + index))}
         </div>

@@ -4,6 +4,7 @@ import { relativeTime } from '@shared/time'
 import type { EditorVariant, VscodeLikeWorkspacePluginPage } from '@shared/types'
 import { Glyph, Highlight, Keycap, SkeletonRows, VirtualList, scrollRowIntoView } from '../components/ui'
 import { editorSubtitle, type EditorRowModel, type WorkspaceRowModel } from './helpers'
+import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function VscodeLikeWorkspaceView({
   page,
@@ -166,6 +167,11 @@ export function VscodeLikeWorkspaceView({
             id="fc-results"
             aria-label={title}
           >
+            <LauncherGlassSelection
+              containerRef={scrollRef}
+              selectedIndex={rowsCount > 0 ? selectedIndex : -1}
+              itemCount={rowsCount}
+            />
             {mode === 'picker'
               ? editorRows.map((row, index) => (
                   <EditorRow

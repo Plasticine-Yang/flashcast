@@ -528,9 +528,19 @@
 }
 
 .fc-global-scroll {
+  position: relative;
   flex: 1;
   min-height: 0;
   padding: 8px 12px 10px;
+}
+
+.fc-row-lens-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 140ms ease;
 }
 
 .fc-stagger {
@@ -564,13 +574,14 @@
 
 .fc-row {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   height: 48px;
   padding: 0 12px;
-  border-radius: var(--fc-radius-row);
+  border-radius: 13px;
   text-align: left;
   color: var(--fc-text-primary);
   transition:
@@ -587,6 +598,13 @@
     inset 0 0 0 1px var(--fc-row-selected-rim),
     inset 0 1px 0 var(--fc-keycap-highlight),
     var(--fc-row-selected-glow);
+}
+
+/* Once the live WebGL2 fluid glass pill is active, let the shader own the
+   active item's glass surface, bevel refraction, and specular highlight. */
+[data-row-lens-ready] .fc-row[aria-selected='true'] {
+  background: transparent;
+  box-shadow: none;
 }
 
 .fc-row[aria-selected='true'] .fc-row-icon {
