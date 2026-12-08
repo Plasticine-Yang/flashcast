@@ -166,7 +166,7 @@ export function VscodeLikeWorkspaceView({
         ) : showVirtual ? (
           <VirtualList
             items={workspaceRows}
-            rowHeight={44}
+            rowHeight={48}
             activeIndex={selectedIndex}
             className="fc-plugin-scroll"
             renderRow={(row, index) => (

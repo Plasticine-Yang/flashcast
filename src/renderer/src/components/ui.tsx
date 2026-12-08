@@ -486,12 +486,12 @@ export function VirtualList<T>({
       role="listbox"
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
+      <LauncherGlassSelection
+        containerRef={containerRef}
+        selectedIndex={items.length > 0 ? activeIndex : -1}
+        itemCount={items.length}
+      />
       <div className="fc-virtual-canvas" style={{ height: items.length * rowHeight }}>
-        <LauncherGlassSelection
-          containerRef={containerRef}
-          selectedIndex={items.length > 0 ? activeIndex : -1}
-          itemCount={items.length}
-        />
         <div className="fc-virtual-window" style={{ transform: `translateY(${start * rowHeight}px)` }}>
           {visible.map((item, index) => renderRow(item, start + index))}
         </div>

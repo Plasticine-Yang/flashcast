@@ -142,7 +142,7 @@ export function BookmarksView({
         ) : showVirtual ? (
           <VirtualList
             items={rows}
-            rowHeight={44}
+            rowHeight={48}
             activeIndex={selectedIndex}
             className="fc-plugin-scroll"
             renderRow={(row, index) => (
