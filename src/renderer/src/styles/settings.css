@@ -1322,8 +1322,8 @@
 }
 
 .settings-modal:focus-visible {
-  outline: 2px solid var(--fc-focus-ring);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fc-focus-ring);
 }
 
 .settings-modal {
