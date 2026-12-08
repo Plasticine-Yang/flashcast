@@ -1,4 +1,4 @@
-import { systemPreferences } from 'electron'
+import { app, systemPreferences } from 'electron'
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -24,6 +24,8 @@ export interface PasteTarget {
 export interface NativePasteAddon {
   frontmost(): { pid: number; name: string } | null
   activate(pid: number): boolean
+  isActive?(pid: number): boolean
+  postPaste?(): boolean
   paste(pid: number): boolean
   bundleId(): string
   accessibilityTrusted(): boolean
@@ -232,6 +234,75 @@ function accessibilityTrusted(): boolean {
   }
 }
 
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function hideAppIfNeeded(): boolean {
+  try {
+    if (app && typeof app.hide === 'function' && (!app.isHidden || !app.isHidden())) {
+      app.hide()
+      return true
+    }
+  } catch {
+    // Best effort: continue with activation/fallback.
+  }
+  return false
+}
+
+export interface NativePasteFlowOptions {
+  timeoutMs?: number
+  intervalMs?: number
+  settleMs?: number
+  nudgeAfterMs?: number
+  hideApp?: () => void
+}
+
+/**
+ * Activates the target pid and waits for macOS to finish transferring focus
+ * WITHOUT blocking the main NSRunLoop. Polling across JS timer ticks allows
+ * AppKit to process resignActive and LaunchServices activation notifications
+ * normally (typically within 8–25ms), avoiding the old 250ms main-thread
+ * deadlock and AppleScript fallback.
+ */
+export async function pasteViaNativeAddon(
+  addon: NativePasteAddon,
+  pid: number,
+  options: NativePasteFlowOptions = {}
+): Promise<boolean> {
+  if (typeof addon.isActive !== 'function' || typeof addon.postPaste !== 'function') {
+    return addon.paste(pid)
+  }
+
+  const timeoutMs = options.timeoutMs ?? 220
+  const intervalMs = options.intervalMs ?? 8
+  const settleMs = options.settleMs ?? 10
+  const nudgeAfterMs = options.nudgeAfterMs ?? 72
+  const hideApp = options.hideApp ?? hideAppIfNeeded
+
+  if (!addon.isActive(pid)) {
+    addon.activate(pid)
+    const startedAt = Date.now()
+    let nudged = false
+
+    while (!addon.isActive(pid)) {
+      const elapsed = Date.now() - startedAt
+      if (elapsed >= timeoutMs) return false
+      // If cooperative activation alone did not release LSUIElement focus,
+      // hide Flashcast once so macOS immediately hands frontmost back.
+      if (!nudged && elapsed >= nudgeAfterMs) {
+        nudged = true
+        hideApp()
+        addon.activate(pid)
+      }
+      await delay(intervalMs)
+    }
+  }
+
+  if (settleMs > 0) await delay(settleMs)
+  return addon.postPaste()
+}
+
 /**
  * Synthesises a paste keystroke in the previously focused app. There is no
  * portable Electron API for this, so the host relies on small platform helpers:
@@ -249,16 +320,36 @@ export async function pasteIntoActiveApp(
         return { ok: false, error: MAC_ACCESSIBILITY_HINT, settings: 'accessibility' }
       }
       const addon = nativePaste()
+      let hidBeforeFallback = false
+      const hideOnce = (): void => {
+        if (hidBeforeFallback) return
+        hidBeforeFallback = hideAppIfNeeded()
+      }
+
       if (addon && target.pid) {
+        let postEventAllowed = true
         try {
-          if (addon.paste(target.pid)) {
-            log.info('pasted via native backend:', target.appName ?? target.pid)
-            return { ok: true }
-          }
-          log.warn('native paste returned false; falling back to AppleScript')
-        } catch (error) {
-          log.warn('native paste failed:', (error as Error).message)
+          postEventAllowed = addon.postEventTrusted()
+        } catch {
+          postEventAllowed = true
         }
+        if (postEventAllowed) {
+          try {
+            if (await pasteViaNativeAddon(addon, target.pid, { hideApp: hideOnce })) {
+              log.info('pasted via native backend:', target.appName ?? target.pid)
+              return { ok: true }
+            }
+            log.warn('native paste returned false; falling back to AppleScript')
+          } catch (error) {
+            log.warn('native paste failed:', (error as Error).message)
+          }
+        } else {
+          log.warn('postEvent not trusted; falling back to AppleScript')
+        }
+      }
+      if (target.appName) {
+        hideOnce()
+        if (hidBeforeFallback) await delay(50)
       }
       log.info('pasting into:', target.appName ?? '(unspecified)')
       await run('osascript', ['-e', pasteScript(target.appName)])

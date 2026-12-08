@@ -4,6 +4,7 @@ import type { SnippetInput, SnippetItem } from '@shared/types'
 import { SNIPPETS_DEFAULTS, SNIPPETS_MANIFEST } from './builtins/manifests'
 import type { ClipboardService } from './clipboard-service'
 import type { ConfigStore } from './config-store'
+import { log } from './logger'
 
 function isValidSnippet(value: unknown): value is SnippetItem {
   if (!value || typeof value !== 'object') return false
@@ -31,6 +32,8 @@ function sortSnippets(items: SnippetItem[]): SnippetItem[] {
 
 export class SnippetsService extends EventEmitter {
   private items: SnippetItem[] = []
+  private persistQueue: Promise<void> = Promise.resolve()
+  private deferredEmitTimer: NodeJS.Timeout | null = null
 
   constructor(
     private readonly config: ConfigStore,
@@ -83,7 +86,7 @@ export class SnippetsService extends EventEmitter {
       : [saved, ...this.items]
 
     this.items = sortSnippets(next)
-    await this.persist()
+    await this.enqueuePersist(true)
     this.emitChanged()
     return { item: { ...saved }, items: this.getItems() }
   }
@@ -94,12 +97,12 @@ export class SnippetsService extends EventEmitter {
     if (this.items.length === before) {
       return { ok: false, items: this.getItems() }
     }
-    await this.persist()
+    await this.enqueuePersist(true)
     this.emitChanged()
     return { ok: true, items: this.getItems() }
   }
 
-  async activate(id: string): Promise<{ ok: boolean; error?: string }> {
+  async activate(id: string, paste = false): Promise<{ ok: boolean; error?: string }> {
     const item = this.items.find((entry) => entry.id === id)
     if (!item) return { ok: false, error: '快速片段不存在' }
     await this.clipboard.copyText(item.content)
@@ -111,9 +114,36 @@ export class SnippetsService extends EventEmitter {
           : entry
       )
     )
-    await this.persist()
-    this.emitChanged()
+    // 写完剪贴板即可返回；使用次数落盘与列表广播放到后台，避免阻塞退场与粘贴。
+    void this.enqueuePersist(false)
+    if (paste) {
+      this.scheduleEmitChanged(260)
+    } else {
+      this.emitChanged()
+    }
     return { ok: true }
+  }
+
+  private enqueuePersist(rethrow: boolean): Promise<void> {
+    const run = this.persistQueue.then(async () => {
+      try {
+        await this.persist()
+      } catch (error) {
+        if (rethrow) throw error
+        log.warn('snippets background persist failed:', (error as Error).message)
+      }
+    })
+    this.persistQueue = run.catch(() => {})
+    return run
+  }
+
+  private scheduleEmitChanged(delayMs: number): void {
+    if (this.deferredEmitTimer) clearTimeout(this.deferredEmitTimer)
+    this.deferredEmitTimer = setTimeout(() => {
+      this.deferredEmitTimer = null
+      this.emitChanged()
+    }, delayMs)
+    this.deferredEmitTimer.unref?.()
   }
 
   private async load(): Promise<void> {

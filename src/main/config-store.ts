@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { EventEmitter } from 'node:events'
 import type { AppPrefs, GlobalHotkeys, PlatformId, ThemeSetting } from '@shared/types'
 import { DEFAULT_THEME_ID } from '@shared/theme'
@@ -134,9 +134,7 @@ export class ConfigStore extends EventEmitter {
     const stored = await readJson<Record<string, unknown>>(path, {})
     const merged = { ...defaults, ...stored } as T
     await ensureDir(this.layout.pluginDir(pluginId))
-    try {
-      await readFile(path, 'utf8')
-    } catch {
+    if (!existsSync(path)) {
       await writeJsonAtomic(path, merged)
     }
     return merged

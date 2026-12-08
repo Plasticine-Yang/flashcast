@@ -66,6 +66,8 @@ export class ClipboardService extends EventEmitter {
   private polling = false
   private selfWriteUntil = 0
   private started = false
+  private persistQueue: Promise<void> = Promise.resolve()
+  private deferredEmitTimer: NodeJS.Timeout | null = null
 
   constructor(
     private readonly config: ConfigStore,
@@ -167,8 +169,13 @@ export class ClipboardService extends EventEmitter {
         { ...item, createdAt: Date.now() },
         ...this.items.filter((entry) => entry.id !== id)
       ]
-      await this.persist()
-      this.emitChanged()
+      // 系统剪贴板已就绪，历史落盘与列表广播移出粘贴关键路径，避免阻塞退场与粘贴。
+      void this.enqueuePersist()
+      if (paste) {
+        this.scheduleEmitChanged(260)
+      } else {
+        this.emitChanged()
+      }
       return { ok: true }
     } catch (error) {
       log.warn('clipboard activation failed:', error)
@@ -243,6 +250,10 @@ export class ClipboardService extends EventEmitter {
 
   stop(): void {
     this.stopPolling()
+    if (this.deferredEmitTimer) {
+      clearTimeout(this.deferredEmitTimer)
+      this.deferredEmitTimer = null
+    }
   }
 
   private async poll(): Promise<void> {
@@ -500,6 +511,27 @@ export class ClipboardService extends EventEmitter {
         // ignore missing files
       }
     }
+  }
+
+  private enqueuePersist(): Promise<void> {
+    const run = this.persistQueue.then(async () => {
+      try {
+        await this.persist()
+      } catch (error) {
+        log.warn('clipboard background persist failed:', (error as Error).message)
+      }
+    })
+    this.persistQueue = run
+    return run
+  }
+
+  private scheduleEmitChanged(delayMs: number): void {
+    if (this.deferredEmitTimer) clearTimeout(this.deferredEmitTimer)
+    this.deferredEmitTimer = setTimeout(() => {
+      this.deferredEmitTimer = null
+      this.emitChanged()
+    }, delayMs)
+    this.deferredEmitTimer.unref?.()
   }
 
   private async persist(): Promise<void> {

@@ -10,7 +10,6 @@ import {
   activatePreviousApp,
   frontmostApplication,
   MAC_SETTINGS_URL,
-  nativePaste,
   type PasteSettingsPane,
   type PasteTarget
 } from './native-paste'
@@ -307,14 +306,7 @@ export class WindowManager extends EventEmitter {
   }
 
   private async runPasteAfterHide(target: PasteTarget): Promise<void> {
-    // The native backend activates the target itself. The AppleScript fallback
-    // cannot move focus reliably while Flashcast is still the active app, so
-    // step aside first and give the window server a moment.
-    const addon = nativePaste()
-    if (this.platform === 'darwin' && !(addon && target.pid) && this.previousAppName) {
-      app.hide()
-      await delay(50)
-    } else if (this.platform !== 'darwin') {
+    if (this.platform !== 'darwin') {
       // Windows/Linux have no in-process query: give the window manager a beat
       // to hand focus back before the platform helper sends its keystroke.
       await delay(40)

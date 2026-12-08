@@ -471,26 +471,29 @@ export function Launcher(): React.JSX.Element {
 
   /* ------------------------------- actions ------------------------------- */
 
+  const ensurePastePermission = async (): Promise<boolean> => {
+    // 窗口呼出时已刷新过权限；已授权时直接放行，避免每次粘贴前多等一次串行 IPC。
+    if (permissionStatus?.accessibility === true) return true
+    const status = await api.getPermissionStatus().catch(() => null)
+    if (!status) return true
+    setPermissionStatus(status)
+    // PostEvent can fall back to AppleScript; only a missing Accessibility
+    // grant makes the paste impossible.
+    return status.accessibility
+  }
+
   const runClipboardActivation = async (itemId: string, paste: boolean): Promise<void> => {
-    if (paste) {
+    if (paste && !(await ensurePastePermission())) {
       // Fail before closing: an ad-hoc update orphans the old Accessibility
       // grant, and the user should see the repair UI while the palette is up.
-      const status = await api.getPermissionStatus().catch(() => null)
-      if (status) {
-        setPermissionStatus(status)
-        // PostEvent can fall back to AppleScript; only a missing Accessibility
-        // grant makes the paste impossible.
-        if (!status.accessibility) {
-          pendingPasteRef.current = { kind: 'clipboard', id: itemId }
-          const copied = await api.activateClipboard(itemId, { paste: false })
-          if (!copied.ok) {
-            showToast({ message: copied.error ?? '无法活跃剪切板项', tone: 'danger' })
-            return
-          }
-          setPermissionOpen(true)
-          return
-        }
+      pendingPasteRef.current = { kind: 'clipboard', id: itemId }
+      const copied = await api.activateClipboard(itemId, { paste: false })
+      if (!copied.ok) {
+        showToast({ message: copied.error ?? '无法活跃剪切板项', tone: 'danger' })
+        return
       }
+      setPermissionOpen(true)
+      return
     }
     const result = await api.activateClipboard(itemId, { paste })
     if (!result.ok) {
@@ -501,21 +504,15 @@ export function Launcher(): React.JSX.Element {
   }
 
   const runSnippetActivation = async (snippetId: string, paste: boolean): Promise<void> => {
-    if (paste) {
-      const status = await api.getPermissionStatus().catch(() => null)
-      if (status) {
-        setPermissionStatus(status)
-        if (!status.accessibility) {
-          pendingPasteRef.current = { kind: 'snippet', id: snippetId }
-          const copied = await api.activateSnippet(snippetId, { paste: false })
-          if (!copied.ok) {
-            showToast({ message: copied.error ?? '无法输入快速片段', tone: 'danger' })
-            return
-          }
-          setPermissionOpen(true)
-          return
-        }
+    if (paste && !(await ensurePastePermission())) {
+      pendingPasteRef.current = { kind: 'snippet', id: snippetId }
+      const copied = await api.activateSnippet(snippetId, { paste: false })
+      if (!copied.ok) {
+        showToast({ message: copied.error ?? '无法输入快速片段', tone: 'danger' })
+        return
       }
+      setPermissionOpen(true)
+      return
     }
     const result = await api.activateSnippet(snippetId, { paste })
     if (!result.ok) {

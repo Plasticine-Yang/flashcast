@@ -73,10 +73,63 @@ bool ActivatePid(pid_t pid) {
       [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
   if (application == nil) return false;
 
+  if (@available(macOS 14.0, *)) {
+    if (NSApp != nil) {
+      [NSApp yieldActivationToApplication:application];
+    }
+    return [application activateWithOptions:0];
+  }
+
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
   return [application activateWithOptions:NSApplicationActivateIgnoringOtherApps];
 #pragma clang diagnostic pop
+}
+
+bool IsPidActive(pid_t pid) {
+  if (pid <= 0) return false;
+  NSRunningApplication* target =
+      [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
+  if (target != nil && [target isActive]) return true;
+  NSRunningApplication* front = [[NSWorkspace sharedWorkspace] frontmostApplication];
+  return front != nil && front.processIdentifier == pid;
+}
+
+/**
+ * Posts ⌘V directly via CGEvent.
+ *
+ * The key code is kVK_ANSI_V (9). Flags mirror Maccy: the command mask plus
+ * 0x8 (the device-dependent left-Command bit) so apps that track modifier key
+ * sides see the same event as a physical left-Command press.
+ */
+bool PostCommandV() {
+  if (!AXIsProcessTrustedWithOptions(nullptr)) return false;
+
+  CGEventSourceRef source = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
+  if (source != nullptr) {
+    // Swallow the Return / Option key-up of the launcher while posting, the
+    // same way Maccy prevents the still-held keys from polluting ⌘V.
+    CGEventSourceSetLocalEventsFilterDuringSuppressionState(
+        source,
+        kCGEventFilterMaskPermitLocalMouseEvents | kCGEventFilterMaskPermitSystemDefinedEvents,
+        kCGEventSuppressionStateSuppressionInterval);
+  }
+
+  const CGEventFlags flags =
+      static_cast<CGEventFlags>(kCGEventFlagMaskCommand | 0x000008);
+  CGEventRef down = CGEventCreateKeyboardEvent(source, static_cast<CGKeyCode>(9), true);
+  CGEventRef up = CGEventCreateKeyboardEvent(source, static_cast<CGKeyCode>(9), false);
+  bool ok = down != nullptr && up != nullptr;
+  if (ok) {
+    CGEventSetFlags(down, flags);
+    CGEventSetFlags(up, flags);
+    CGEventPost(kCGSessionEventTap, down);
+    CGEventPost(kCGSessionEventTap, up);
+  }
+  if (down != nullptr) CFRelease(down);
+  if (up != nullptr) CFRelease(up);
+  if (source != nullptr) CFRelease(source);
+  return ok;
 }
 
 /** Brings the previous app forward without pressing anything. */
@@ -88,62 +141,31 @@ napi_value Activate(napi_env env, napi_callback_info info) {
   }
 }
 
-/**
- * Activates the target (if needed) and posts ⌘V.
- *
- * The key code is kVK_ANSI_V (9). Flags mirror Maccy: the command mask plus
- * 0x8 (the device-dependent left-Command bit) so apps that track modifier key
- * sides see the same event as a physical left-Command press.
- */
+/** Non-blocking check for whether the target pid is currently active. */
+napi_value IsActive(napi_env env, napi_callback_info info) {
+  pid_t pid = 0;
+  if (!ReadPid(env, info, &pid)) return BoolValue(env, false);
+  @autoreleasepool {
+    return BoolValue(env, IsPidActive(pid));
+  }
+}
+
+/** Posts ⌘V without blocking the main NSRunLoop. */
+napi_value PostPaste(napi_env env, napi_callback_info /*info*/) {
+  @autoreleasepool {
+    return BoolValue(env, PostCommandV());
+  }
+}
+
+/** Legacy combined entry point: activates target (if needed) and posts ⌘V without sleeping. */
 napi_value Paste(napi_env env, napi_callback_info info) {
   pid_t pid = 0;
   if (!ReadPid(env, info, &pid)) return BoolValue(env, false);
-
-  if (!AXIsProcessTrustedWithOptions(nullptr)) return BoolValue(env, false);
-
   @autoreleasepool {
-    if (pid > 0) {
-      NSRunningApplication* target =
-          [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
-      if (target != nil && ![target isActive]) {
-        ActivatePid(pid);
-        // NSRunningApplication reports activation asynchronously; give the
-        // window server a short window to move focus before posting ⌘V.
-        NSDate* deadline = [NSDate dateWithTimeIntervalSinceNow:0.25];
-        while (![target isActive] && [deadline timeIntervalSinceNow] > 0) {
-          [NSThread sleepForTimeInterval:0.002];
-        }
-        // Do not paste into whatever happens to be frontmost when the target
-        // never came forward; the caller falls back to AppleScript instead.
-        if (![target isActive]) return BoolValue(env, false);
-      }
+    if (pid > 0 && !IsPidActive(pid)) {
+      ActivatePid(pid);
     }
-
-    CGEventSourceRef source = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
-    if (source != nullptr) {
-      // Swallow the Return / Option key-up of the launcher while posting, the
-      // same way Maccy prevents the still-held keys from polluting ⌘V.
-      CGEventSourceSetLocalEventsFilterDuringSuppressionState(
-          source,
-          kCGEventFilterMaskPermitLocalMouseEvents | kCGEventFilterMaskPermitSystemDefinedEvents,
-          kCGEventSuppressionStateSuppressionInterval);
-    }
-
-    const CGEventFlags flags =
-        static_cast<CGEventFlags>(kCGEventFlagMaskCommand | 0x000008);
-    CGEventRef down = CGEventCreateKeyboardEvent(source, static_cast<CGKeyCode>(9), true);
-    CGEventRef up = CGEventCreateKeyboardEvent(source, static_cast<CGKeyCode>(9), false);
-    bool ok = down != nullptr && up != nullptr;
-    if (ok) {
-      CGEventSetFlags(down, flags);
-      CGEventSetFlags(up, flags);
-      CGEventPost(kCGSessionEventTap, down);
-      CGEventPost(kCGSessionEventTap, up);
-    }
-    if (down != nullptr) CFRelease(down);
-    if (up != nullptr) CFRelease(up);
-    if (source != nullptr) CFRelease(source);
-    return BoolValue(env, ok);
+    return BoolValue(env, PostCommandV());
   }
 }
 
@@ -152,12 +174,16 @@ napi_value Paste(napi_env env, napi_callback_info info) {
 NAPI_MODULE_INIT(/* napi_env env, napi_value exports */) {
   napi_value frontmost = nullptr;
   napi_value activate = nullptr;
+  napi_value isActive = nullptr;
+  napi_value postPaste = nullptr;
   napi_value paste = nullptr;
   napi_value bundleId = nullptr;
   napi_value accessibilityTrusted = nullptr;
   napi_value postEventTrusted = nullptr;
   napi_create_function(env, "frontmost", NAPI_AUTO_LENGTH, Frontmost, nullptr, &frontmost);
   napi_create_function(env, "activate", NAPI_AUTO_LENGTH, Activate, nullptr, &activate);
+  napi_create_function(env, "isActive", NAPI_AUTO_LENGTH, IsActive, nullptr, &isActive);
+  napi_create_function(env, "postPaste", NAPI_AUTO_LENGTH, PostPaste, nullptr, &postPaste);
   napi_create_function(env, "paste", NAPI_AUTO_LENGTH, Paste, nullptr, &paste);
   napi_create_function(env, "bundleId", NAPI_AUTO_LENGTH, BundleId, nullptr, &bundleId);
   napi_create_function(env, "accessibilityTrusted", NAPI_AUTO_LENGTH, AccessibilityTrusted,
@@ -166,6 +192,8 @@ NAPI_MODULE_INIT(/* napi_env env, napi_value exports */) {
                        &postEventTrusted);
   napi_set_named_property(env, exports, "frontmost", frontmost);
   napi_set_named_property(env, exports, "activate", activate);
+  napi_set_named_property(env, exports, "isActive", isActive);
+  napi_set_named_property(env, exports, "postPaste", postPaste);
   napi_set_named_property(env, exports, "paste", paste);
   napi_set_named_property(env, exports, "bundleId", bundleId);
   napi_set_named_property(env, exports, "accessibilityTrusted", accessibilityTrusted);

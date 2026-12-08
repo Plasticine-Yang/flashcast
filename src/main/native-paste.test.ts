@@ -14,7 +14,8 @@ const {
   nativePaste,
   pasteFailureMessage,
   pasteIntoActiveApp,
-  pasteScript
+  pasteScript,
+  pasteViaNativeAddon
 } = await import('./native-paste')
 
 describe('paste helpers', () => {
@@ -73,5 +74,62 @@ describe('paste helpers', () => {
     expect(result).toEqual({ ok: false, error: MAC_ACCESSIBILITY_HINT, settings: 'accessibility' })
     // Registered the app in the pane so the user only has to flip the switch.
     expect(systemPreferences.isTrustedAccessibilityClient).toHaveBeenCalledWith(true)
+  })
+
+  it('activates and posts paste asynchronously once the target becomes active', async () => {
+    let activeChecks = 0
+    const hideApp = vi.fn()
+    const addon = {
+      frontmost: vi.fn(() => null),
+      activate: vi.fn(() => true),
+      isActive: vi.fn(() => {
+        activeChecks += 1
+        return activeChecks >= 3
+      }),
+      postPaste: vi.fn(() => true),
+      paste: vi.fn(() => true),
+      bundleId: vi.fn(() => 'com.flashcast.app'),
+      accessibilityTrusted: vi.fn(() => true),
+      postEventTrusted: vi.fn(() => true)
+    }
+
+    const ok = await pasteViaNativeAddon(addon, 4242, {
+      intervalMs: 1,
+      settleMs: 1,
+      timeoutMs: 100,
+      nudgeAfterMs: 50,
+      hideApp
+    })
+
+    expect(ok).toBe(true)
+    expect(addon.activate).toHaveBeenCalledWith(4242)
+    expect(addon.postPaste).toHaveBeenCalledTimes(1)
+    expect(hideApp).not.toHaveBeenCalled()
+  })
+
+  it('nudges focus with hideApp and times out cleanly without posting to the wrong app', async () => {
+    const hideApp = vi.fn()
+    const addon = {
+      frontmost: vi.fn(() => null),
+      activate: vi.fn(() => true),
+      isActive: vi.fn(() => false),
+      postPaste: vi.fn(() => true),
+      paste: vi.fn(() => true),
+      bundleId: vi.fn(() => 'com.flashcast.app'),
+      accessibilityTrusted: vi.fn(() => true),
+      postEventTrusted: vi.fn(() => true)
+    }
+
+    const ok = await pasteViaNativeAddon(addon, 4242, {
+      intervalMs: 2,
+      settleMs: 1,
+      timeoutMs: 20,
+      nudgeAfterMs: 5,
+      hideApp
+    })
+
+    expect(ok).toBe(false)
+    expect(hideApp).toHaveBeenCalledTimes(1)
+    expect(addon.postPaste).not.toHaveBeenCalled()
   })
 })

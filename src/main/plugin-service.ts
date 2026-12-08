@@ -318,7 +318,7 @@ export class PluginService {
   }
 
   async activateSnippet(id: string, paste: boolean): Promise<ActionResult> {
-    const result = await this.snippets.activate(id)
+    const result = await this.snippets.activate(id, paste)
     return result.ok
       ? { ok: true, close: true, paste }
       : { ok: false, error: result.error }
