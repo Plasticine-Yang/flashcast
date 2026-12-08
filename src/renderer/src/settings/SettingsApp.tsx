@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { BootstrapData } from '@shared/types'
 import { isUpdateActionable } from '@shared/update'
 import { api } from '../bridge'
+import { FluidSelectionPill } from '../components/FluidSelectionPill'
 import { Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
@@ -37,6 +38,7 @@ export function SettingsApp(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const scrollRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   const autoCheckedRef = useRef(false)
   const dataRef = useRef<BootstrapData | null>(null)
   const { toast, showToast, dismissToast } = useToast()
@@ -187,7 +189,13 @@ export function SettingsApp(): React.JSX.Element {
             <span className="settings-brand-version">v{data.version}</span>
           </div>
         </div>
-        <nav className="settings-nav" role="tablist" aria-orientation="vertical" aria-label="设置导航">
+        <nav className="settings-nav" ref={navRef} role="tablist" aria-orientation="vertical" aria-label="设置导航">
+          <FluidSelectionPill
+            containerRef={navRef}
+            activeSelector=".settings-nav-item.is-active"
+            activeKey={page}
+            variant="nav"
+          />
           {NAV.map((item) => {
             const active = page === item.id
             const showUpdateDot = item.id === 'about' && isUpdateActionable(update?.phase ?? 'idle')

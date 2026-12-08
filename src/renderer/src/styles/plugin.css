@@ -258,12 +258,13 @@
   min-height: 0;
   padding: 12px;
   overflow: auto;
-  animation: fc-preview-content-in 120ms ease both;
+  animation: fc-preview-content-in 170ms var(--fc-ease-out) both;
 }
 
 @keyframes fc-preview-content-in {
   from {
     opacity: 0;
+    transform: translateY(4px);
   }
 }
 

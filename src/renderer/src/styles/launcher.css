@@ -42,7 +42,39 @@
   overflow: clip;
   border-radius: var(--fc-radius-window);
   border: 1px solid var(--fc-glass-border);
-  background: var(--fc-window);
+  background: var(--fc-glass-sheen), var(--fc-window);
+  backdrop-filter: var(--fc-glass-filter);
+  -webkit-backdrop-filter: var(--fc-glass-filter);
+  box-shadow: var(--fc-highlight-line);
+}
+
+/* One-shot crystalline rim glint on summon */
+.fc-panel-glint {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(255, 255, 255, 0.03) 56%,
+    transparent 74%
+  );
+  transform: translateX(-110%);
+  animation: fc-glint-sweep 560ms var(--fc-ease-out) 40ms both;
+}
+
+@keyframes fc-glint-sweep {
+  from {
+    transform: translateX(-110%);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(110%);
+    opacity: 0;
+  }
 }
 
 .fc-panel-inner {
@@ -165,18 +197,33 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid var(--fc-accent-line);
   background: var(--fc-accent-soft);
+  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
   color: var(--fc-accent);
+  animation: fc-badge-pop 240ms var(--fc-spring) both;
   transition:
+    transform 180ms var(--fc-spring),
     background var(--fc-dur-instant) ease,
     border-color var(--fc-dur-instant) ease;
 }
 
 .fc-plugin-badge:hover {
+  transform: scale(1.06);
   background: color-mix(in srgb, var(--fc-accent) 22%, transparent);
   border-color: var(--fc-accent);
+}
+
+@keyframes fc-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .fc-plugin-badge img {
@@ -307,38 +354,41 @@
 }
 
 .fc-global-view {
-  transition: opacity var(--fc-dur-fast) var(--fc-ease-out);
+  transition:
+    opacity 180ms var(--fc-ease-out),
+    transform 200ms var(--fc-ease-out);
 }
 
 .fc-global-view.is-obscured {
   opacity: 0;
+  transform: scale(0.975) translateY(-4px);
   pointer-events: none;
 }
 
 .fc-plugin-view {
-  animation: fc-view-in var(--fc-dur-fast) var(--fc-ease-out) both;
+  animation: fc-view-in 240ms var(--fc-ease-out) both;
 }
 
 .fc-plugin-view.is-leaving {
-  animation: fc-view-out 100ms var(--fc-ease-in) both;
+  animation: fc-view-out 130ms var(--fc-ease-in) both;
   pointer-events: none;
 }
 
 @keyframes fc-view-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes fc-view-out {
   to {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateY(6px) scale(0.988);
   }
 }
 
@@ -377,10 +427,11 @@
   font-weight: 500;
 }
 
-/* Result rows: compact 44px, crisp selection bar, zero WebGL -------------- */
+/* Result rows: compact 44px, fluid Liquid Glass selection pill ------------ */
 
 .fc-row {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -390,11 +441,26 @@
   border-radius: var(--fc-radius-row);
   text-align: left;
   color: var(--fc-text-primary);
-  transition: background var(--fc-dur-instant) ease;
+  transition:
+    background var(--fc-dur-instant) ease,
+    transform 160ms var(--fc-spring);
+}
+
+.fc-row:active {
+  transform: scale(0.992);
 }
 
 .fc-row[aria-selected='true'] {
   background: var(--fc-row-selected-bg);
+}
+
+/* When the fluid spring glass pill is active, let it own the background */
+[data-fluid-lens='ready'] .fc-row[aria-selected='true'] {
+  background: transparent;
+}
+
+[data-fluid-lens='ready'] .fc-row[aria-selected='true']::before {
+  display: none;
 }
 
 .fc-row[aria-selected='true']::before {
@@ -408,12 +474,32 @@
   background: var(--fc-accent);
 }
 
+.fc-row[aria-selected='true'] .fc-row-icon {
+  transform: scale(1.06);
+}
+
 .fc-row[aria-selected='true'] .fc-row-title {
   font-weight: 600;
 }
 
 .fc-row[aria-selected='true'] .fc-row-enter {
   opacity: 1;
+}
+
+.fc-enter .fc-row {
+  animation: fc-row-cascade 220ms var(--fc-ease-out) both;
+  animation-delay: calc(35ms + min(var(--row-index, 0), 6) * 18ms);
+}
+
+@keyframes fc-row-cascade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .fc-row-icon {
@@ -424,8 +510,10 @@
   flex: none;
   border-radius: var(--fc-radius-icon);
   background: var(--fc-surface-2);
+  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
   color: var(--fc-text-secondary);
   overflow: hidden;
+  transition: transform 200ms var(--fc-spring);
 }
 
 .fc-row-icon img {
@@ -799,8 +887,15 @@
 @media (prefers-reduced-motion: reduce) {
   .fc-plugin-view,
   .fc-help-panel,
-  .fc-toast {
+  .fc-toast,
+  .fc-panel-glint,
+  .fc-enter .fc-row,
+  .fc-plugin-badge {
     animation: none;
+  }
+
+  .fc-panel-glint {
+    display: none;
   }
 }
 

@@ -53,9 +53,9 @@ import {
 
 const GLOBAL_PLACEHOLDER = '搜索应用、插件或命令'
 const ANIMATION = {
-  openPanel: 130,
-  closePanel: 100,
-  closeHide: 105
+  openPanel: 280,
+  closePanel: 140,
+  closeHide: 145
 }
 
 interface PageError {
@@ -376,7 +376,7 @@ export function Launcher(): React.JSX.Element {
       setActiveScope(null)
       setSelectedEditorId(null)
       focusInput()
-    }, 120)
+    }, 150)
   }
 
   const exitPluginRef = useRef(exitPlugin)
@@ -689,18 +689,25 @@ export function Launcher(): React.JSX.Element {
     const keyframes = reduced
       ? [{ opacity: 0 }, { opacity: 1 }]
       : [
-          { opacity: 0, transform: 'translateY(-4px) scale(0.992)' },
-          { opacity: 1, transform: 'translateY(0) scale(1)' }
+          { opacity: 0, transform: 'translateY(-10px) scale(0.95)', filter: 'blur(6px)' },
+          {
+            opacity: 1,
+            transform: 'translateY(1px) scale(1.006)',
+            filter: 'blur(0px)',
+            offset: 0.72
+          },
+          { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' }
         ]
 
     const entrance = panel.animate(keyframes, {
-      duration: reduced ? 90 : ANIMATION.openPanel,
-      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      duration: reduced ? 100 : ANIMATION.openPanel,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'both'
     })
     entrance.onfinish = () => {
       panel.style.opacity = '1'
       panel.style.transform = ''
+      panel.style.filter = ''
       entrance.cancel()
     }
     setShowNonce((value) => value + 1)
@@ -750,11 +757,11 @@ export function Launcher(): React.JSX.Element {
       const keyframes = reduced
         ? [{ opacity: startOpacity }, { opacity: 0 }]
         : [
-            { opacity: startOpacity, transform: 'translateY(0) scale(1)' },
-            { opacity: 0, transform: 'translateY(-3px) scale(0.992)' }
+            { opacity: startOpacity, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
+            { opacity: 0, transform: 'translateY(-6px) scale(0.965)', filter: 'blur(4px)' }
           ]
       panel.animate(keyframes, {
-        duration: reduced ? 80 : ANIMATION.closePanel,
+        duration: reduced ? 90 : ANIMATION.closePanel,
         easing: 'cubic-bezier(0.4, 0, 1, 1)',
         fill: 'both'
       })
@@ -1538,7 +1545,15 @@ export function Launcher(): React.JSX.Element {
             role="dialog"
             aria-modal="true"
             aria-label="Flashcast"
+            onPointerMove={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect()
+              const x = ((event.clientX - rect.left) / rect.width) * 100
+              const y = ((event.clientY - rect.top) / rect.height) * 100
+              event.currentTarget.style.setProperty('--fc-gx', `${x.toFixed(1)}%`)
+              event.currentTarget.style.setProperty('--fc-gy', `${y.toFixed(1)}%`)
+            }}
           >
+            <div className="fc-panel-glint" key={showNonce} aria-hidden="true" />
             <div className="fc-panel-inner">
             <SearchBar
               inputRef={inputRef}

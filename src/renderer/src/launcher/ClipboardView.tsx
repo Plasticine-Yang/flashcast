@@ -2,6 +2,7 @@ import { Clipboard as ClipboardIcon, Image as ImageIcon, Music2, Play, SearchX }
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ClipboardItem } from '@shared/types'
 import { kindLabel, relativeTime } from '@shared/time'
+import { FluidSelectionPill } from '../components/FluidSelectionPill'
 import { Highlight, Keycap, scrollRowIntoView, useFlipAnimation } from '../components/ui'
 import { mediaUrl, type ClipboardRowModel } from './helpers'
 
@@ -72,6 +73,11 @@ export function ClipboardView({
               id="fc-results"
               aria-label="剪切板记录"
             >
+              <FluidSelectionPill
+                containerRef={scrollRef}
+                activeSelector={rows.length > 0 ? `[data-index="${selectedIndex}"]` : null}
+                activeKey={rows.length > 0 ? `${selectedIndex}-${rows.length}` : null}
+              />
               {rows.map((row, index) => {
                 const selected = index === selectedIndex
                 const item = row.item
@@ -143,7 +149,7 @@ export function ClipboardView({
               <span>{kindLabel(previewItem.kind)}</span>
             </div>
             <div className="fc-preview-divider" />
-            <div className="fc-preview-content" ref={previewContentRef}>
+            <div className="fc-preview-content" ref={previewContentRef} key={previewItem.id}>
               <PreviewBody item={previewItem} />
             </div>
           </aside>

@@ -1,69 +1,79 @@
 /* ----------------------------------------------------------------------------
-   Flashcast design tokens — Precision Slate (operate mode)
-   Driven by DESIGN.md (--pd-color-* OKLCH tokens) while keeping full
-   compatibility with Flashcast's theme-pack contract (--fc-* custom properties).
+   Flashcast design tokens — Liquid Slate (operate mode, motion 7)
+   Driven by DESIGN.md (--pd-color-* OKLCH tokens) with true translucent
+   Liquid Glass optics, crisp specular rims, and full --fc-* theme compatibility.
    -------------------------------------------------------------------------- */
 
 :root {
   color-scheme: dark;
 
-  /* Window & Surfaces ------------------------------------------------------ */
-  --fc-window: color-mix(in oklch, var(--pd-color-bg) 97%, transparent);
+  /* Liquid Glass Window & Surfaces ----------------------------------------- */
+  --fc-window: color-mix(in oklch, var(--pd-color-bg) 82%, transparent);
   --fc-window-solid: var(--pd-color-bg);
-  --fc-glass-opaque: var(--pd-color-surface);
+  --fc-glass-opaque: color-mix(in oklch, var(--pd-color-surface) 92%, transparent);
   --fc-frost: none;
   --fc-frost-opacity: 0;
   --fc-wallpaper-opacity: 0;
   --fc-wallpaper-blur: 0px;
   --fc-wallpaper-saturate: 1;
-  --fc-glass-sheen: none;
+  --fc-glass-sheen:
+    radial-gradient(
+      460px 260px at var(--fc-gx, 50%) var(--fc-gy, 0%),
+      rgba(255, 255, 255, 0.085),
+      transparent 68%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 28%);
 
-  --fc-surface-1: var(--pd-color-surface);
-  --fc-surface-2: var(--pd-color-surface-raised);
-  --fc-surface-hover: color-mix(in oklch, var(--pd-color-ink) 6%, transparent);
-  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 15%, var(--pd-color-surface));
-  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 24%, var(--pd-color-surface));
-  --fc-border-subtle: color-mix(in oklch, var(--pd-color-border) 75%, transparent);
-  --fc-border-strong: var(--pd-color-border);
+  --fc-surface-1: color-mix(in oklch, var(--pd-color-surface) 78%, transparent);
+  --fc-surface-2: color-mix(in oklch, var(--pd-color-surface-raised) 82%, transparent);
+  --fc-surface-hover: rgba(255, 255, 255, 0.06);
+  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 18%, rgba(255, 255, 255, 0.06));
+  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 26%, rgba(255, 255, 255, 0.08));
+  --fc-border-subtle: rgba(255, 255, 255, 0.11);
+  --fc-border-strong: rgba(255, 255, 255, 0.2);
 
-  /* Selected list row: crisp, high-contrast surface lift (no neon glow) ---- */
-  --fc-row-selected-bg: var(--fc-surface-selected);
-  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 34%, transparent);
-  --fc-row-selected-glow: none;
+  /* Selected row / Liquid Glass pill tokens -------------------------------- */
+  --fc-row-selected-bg: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--pd-color-accent) 24%, rgba(255, 255, 255, 0.11)),
+    color-mix(in oklch, var(--pd-color-accent) 13%, rgba(255, 255, 255, 0.04))
+  );
+  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 42%, rgba(255, 255, 255, 0.22));
+  --fc-row-selected-glow: 0 8px 24px -10px color-mix(in oklch, var(--pd-color-accent) 52%, transparent);
 
-  /* Edges & Popovers ------------------------------------------------------- */
-  --fc-glass-border: var(--pd-color-border);
-  --fc-glass-rim-top: transparent;
-  --fc-glass-rim-bottom: transparent;
-  --fc-glass-filter: none;
-  --fc-glass-filter-soft: none;
-  --fc-scrim: oklch(0.08 0.01 250 / 0.58);
-  --fc-preview-bg: var(--pd-color-surface);
+  /* Glass Edges & Optical Blur --------------------------------------------- */
+  --fc-glass-border: rgba(255, 255, 255, 0.18);
+  --fc-glass-rim-top: rgba(255, 255, 255, 0.34);
+  --fc-glass-rim-bottom: color-mix(in oklch, var(--pd-color-accent) 24%, rgba(255, 255, 255, 0.06));
+  --fc-glass-filter: blur(44px) saturate(1.85);
+  --fc-glass-filter-soft: blur(24px) saturate(1.6);
+  --fc-scrim: oklch(0.08 0.012 250 / 0.56);
+  --fc-preview-bg: color-mix(in oklch, var(--pd-color-surface) 58%, transparent);
   --fc-preview-border: var(--fc-border-subtle);
 
   /* Text ------------------------------------------------------------------- */
   --fc-text-primary: var(--pd-color-ink);
-  --fc-text-secondary: color-mix(in oklch, var(--pd-color-ink) 80%, var(--pd-color-bg));
+  --fc-text-secondary: color-mix(in oklch, var(--pd-color-ink) 82%, var(--pd-color-bg));
   --fc-text-tertiary: var(--pd-color-ink-muted);
 
   /* Single Accent ---------------------------------------------------------- */
   --fc-accent: var(--pd-color-accent);
   --fc-accent-strong: color-mix(in oklch, var(--pd-color-accent) 85%, white);
-  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 14%, transparent);
-  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 40%, transparent);
-  --fc-accent-fill: oklch(0.54 0.16 255);
-  --fc-accent-fill-hover: oklch(0.49 0.16 255);
-  --fc-accent-fill-deep: oklch(0.46 0.15 255);
-  --fc-accent-fill-hover-deep: oklch(0.42 0.15 255);
-  --fc-on-accent: oklch(0.99 0.002 255);
+  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 16%, transparent);
+  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 44%, transparent);
+  --fc-accent-fill: oklch(0.55 0.17 252);
+  --fc-accent-fill-hover: oklch(0.50 0.17 252);
+  --fc-accent-fill-deep: oklch(0.45 0.16 252);
+  --fc-accent-fill-hover-deep: oklch(0.41 0.16 252);
+  --fc-on-accent: oklch(0.99 0.002 252);
 
   /* Semantic Feedback ------------------------------------------------------ */
   --fc-success: var(--pd-color-success);
   --fc-warning: var(--pd-color-warning);
   --fc-danger: var(--pd-color-danger);
-  --fc-danger-soft: color-mix(in oklch, var(--pd-color-danger) 14%, transparent);
-  --fc-success-soft: color-mix(in oklch, var(--pd-color-success) 14%, transparent);
-  --fc-warning-soft: color-mix(in oklch, var(--pd-color-warning) 14%, transparent);
+  --fc-danger-soft: color-mix(in oklch, var(--pd-color-danger) 16%, transparent);
+  --fc-success-soft: color-mix(in oklch, var(--pd-color-success) 16%, transparent);
+  --fc-warning-soft: color-mix(in oklch, var(--pd-color-warning) 16%, transparent);
   --fc-focus-ring: var(--pd-color-accent);
 
   /* Typography ------------------------------------------------------------- */
@@ -72,44 +82,49 @@
 
   /* Shape (from DESIGN.md radius scale) ------------------------------------ */
   --fc-radius-window: var(--pd-radius-lg);
-  --fc-radius-row: 8px;
+  --fc-radius-row: 10px;
   --fc-radius-preview: var(--pd-radius-md);
   --fc-radius-button: 8px;
   --fc-radius-keycap: 5px;
   --fc-radius-icon: 8px;
 
-  /* Depth (crisp neutral shadows, no colored neon aura) -------------------- */
+  /* Depth ------------------------------------------------------------------ */
   --fc-shadow-window:
-    0 24px 56px -12px rgba(0, 0, 0, 0.54),
-    0 6px 18px -4px rgba(0, 0, 0, 0.34);
+    0 28px 68px -12px rgba(0, 0, 0, 0.58),
+    0 10px 24px -6px rgba(0, 0, 0, 0.36),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12);
   --fc-shadow-popover:
-    0 16px 40px -8px rgba(0, 0, 0, 0.48),
-    0 4px 12px -2px rgba(0, 0, 0, 0.28);
-  --fc-shadow-accent: none;
-  --fc-highlight-line: none;
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.06);
+    0 18px 46px -8px rgba(0, 0, 0, 0.52),
+    0 4px 14px -2px rgba(0, 0, 0, 0.3);
+  --fc-shadow-accent: 0 6px 18px -6px color-mix(in oklch, var(--pd-color-accent) 55%, transparent);
+  --fc-highlight-line:
+    inset 0 1px 0 var(--fc-glass-rim-top),
+    inset 0 -0.5px 0 var(--fc-glass-rim-bottom);
+  --fc-keycap-highlight: rgba(255, 255, 255, 0.14);
 
   /* Scrollbars ------------------------------------------------------------- */
-  --fc-scrollbar-thumb: color-mix(in oklch, var(--pd-color-ink) 18%, transparent);
-  --fc-scrollbar-thumb-hover: color-mix(in oklch, var(--pd-color-ink) 30%, transparent);
+  --fc-scrollbar-thumb: rgba(255, 255, 255, 0.18);
+  --fc-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
 
   /* Checkerboard behind transparent images --------------------------------- */
-  --fc-checker-a: color-mix(in oklch, var(--pd-color-ink) 6%, transparent);
+  --fc-checker-a: rgba(255, 255, 255, 0.06);
   --fc-checker-b: transparent;
 
-  /* Motion (operate mode: fast, crisp, zero bounce) ------------------------ */
-  --fc-dur-instant: 100ms;
+  /* Motion (motion: 7 — springy, responsive, fluid) ------------------------ */
+  --fc-dur-instant: 110ms;
   --fc-dur-fast: var(--pd-motion-fast);
   --fc-dur-base: var(--pd-motion-base);
-  --fc-dur-slow: 200ms;
-  --fc-dur-slower: 260ms;
+  --fc-dur-slow: 280ms;
+  --fc-dur-slower: 360ms;
   --fc-ease-out: var(--pd-motion-ease);
   --fc-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --fc-ease-soft: var(--pd-motion-ease);
-  --fc-spring: var(--pd-motion-ease);
+  --fc-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --fc-spring: cubic-bezier(0.22, 1.3, 0.36, 1);
 
-  /* Settings background (flat neutral, no aurora blobs) -------------------- */
-  --fc-aurora: var(--pd-color-bg);
+  /* Settings background: subtle atmospheric radial depth (clean, no orbs) -- */
+  --fc-aurora:
+    radial-gradient(920px 520px at 14% -8%, color-mix(in oklch, var(--pd-color-accent) 12%, transparent), transparent 64%),
+    var(--pd-color-bg);
 
   /* Layout ----------------------------------------------------------------- */
   --fc-sidebar-width: 204px;
@@ -119,24 +134,38 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --fc-window: color-mix(in oklch, var(--pd-color-surface-raised) 98%, transparent);
+  --fc-window: color-mix(in oklch, var(--pd-color-surface-raised) 84%, transparent);
   --fc-window-solid: var(--pd-color-bg);
-  --fc-glass-opaque: var(--pd-color-surface-raised);
-  --fc-surface-1: var(--pd-color-surface);
-  --fc-surface-2: color-mix(in oklch, var(--pd-color-surface) 90%, var(--pd-color-ink));
-  --fc-surface-hover: color-mix(in oklch, var(--pd-color-ink) 4%, transparent);
-  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 11%, var(--pd-color-surface-raised));
-  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 18%, var(--pd-color-surface-raised));
-  --fc-border-subtle: color-mix(in oklch, var(--pd-color-border) 82%, transparent);
-  --fc-border-strong: var(--pd-color-border);
+  --fc-glass-opaque: color-mix(in oklch, var(--pd-color-surface-raised) 94%, transparent);
+  --fc-glass-sheen:
+    radial-gradient(
+      460px 260px at var(--fc-gx, 50%) var(--fc-gy, 0%),
+      rgba(255, 255, 255, 0.65),
+      transparent 68%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, transparent 32%);
 
-  --fc-row-selected-bg: var(--fc-surface-selected);
-  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 26%, transparent);
-  --fc-row-selected-glow: none;
+  --fc-surface-1: color-mix(in oklch, var(--pd-color-surface) 82%, transparent);
+  --fc-surface-2: color-mix(in oklch, var(--pd-color-surface) 92%, var(--pd-color-ink));
+  --fc-surface-hover: rgba(15, 23, 42, 0.045);
+  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 12%, rgba(255, 255, 255, 0.85));
+  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 18%, rgba(255, 255, 255, 0.9));
+  --fc-border-subtle: rgba(15, 23, 42, 0.1);
+  --fc-border-strong: rgba(15, 23, 42, 0.18);
 
-  --fc-glass-border: var(--pd-color-border);
+  --fc-row-selected-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92),
+    color-mix(in oklch, var(--pd-color-accent) 12%, rgba(255, 255, 255, 0.8))
+  );
+  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 32%, rgba(255, 255, 255, 0.9));
+  --fc-row-selected-glow: 0 8px 20px -10px color-mix(in oklch, var(--pd-color-accent) 34%, transparent);
+
+  --fc-glass-border: rgba(255, 255, 255, 0.78);
+  --fc-glass-rim-top: rgba(255, 255, 255, 0.96);
+  --fc-glass-rim-bottom: color-mix(in oklch, var(--pd-color-accent) 20%, rgba(15, 23, 42, 0.06));
   --fc-scrim: oklch(0.18 0.015 245 / 0.28);
-  --fc-preview-bg: var(--pd-color-surface);
+  --fc-preview-bg: color-mix(in oklch, var(--pd-color-surface) 64%, transparent);
   --fc-preview-border: var(--fc-border-subtle);
 
   --fc-text-primary: var(--pd-color-ink);
@@ -145,8 +174,8 @@
 
   --fc-accent: var(--pd-color-accent);
   --fc-accent-strong: color-mix(in oklch, var(--pd-color-accent) 82%, black);
-  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 10%, transparent);
-  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 32%, transparent);
+  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 11%, transparent);
+  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 34%, transparent);
   --fc-accent-fill: var(--pd-color-accent);
   --fc-accent-fill-hover: color-mix(in oklch, var(--pd-color-accent) 88%, black);
   --fc-accent-fill-deep: color-mix(in oklch, var(--pd-color-accent) 80%, black);
@@ -158,36 +187,56 @@
   --fc-warning-soft: color-mix(in oklch, var(--pd-color-warning) 10%, transparent);
 
   --fc-shadow-window:
-    0 20px 48px -12px rgba(15, 23, 42, 0.16),
-    0 4px 14px -2px rgba(15, 23, 42, 0.08);
+    0 24px 60px -12px rgba(15, 23, 42, 0.18),
+    0 6px 18px -4px rgba(15, 23, 42, 0.08),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08);
   --fc-shadow-popover:
-    0 14px 36px -8px rgba(15, 23, 42, 0.14),
-    0 3px 10px -2px rgba(15, 23, 42, 0.06);
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.7);
+    0 16px 40px -8px rgba(15, 23, 42, 0.15),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --fc-keycap-highlight: rgba(255, 255, 255, 0.88);
 
-  --fc-scrollbar-thumb: color-mix(in oklch, var(--pd-color-ink) 16%, transparent);
-  --fc-scrollbar-thumb-hover: color-mix(in oklch, var(--pd-color-ink) 28%, transparent);
-  --fc-checker-a: color-mix(in oklch, var(--pd-color-ink) 5%, transparent);
-  --fc-aurora: var(--pd-color-bg);
+  --fc-scrollbar-thumb: rgba(15, 23, 42, 0.16);
+  --fc-scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
+  --fc-checker-a: rgba(15, 23, 42, 0.05);
+  --fc-aurora:
+    radial-gradient(920px 520px at 14% -8%, color-mix(in oklch, var(--pd-color-accent) 10%, transparent), transparent 64%),
+    var(--pd-color-bg);
 }
 
-/* High-contrast mode ------------------------------------------------------- */
+/* Reduced transparency & high-contrast fallbacks --------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --fc-window: var(--pd-color-bg);
+    --fc-glass-opaque: var(--pd-color-surface);
+    --fc-glass-filter: none;
+    --fc-glass-filter-soft: none;
+    --fc-glass-sheen: none;
+  }
+}
+
 :root[data-contrast='more'] {
   --fc-window: var(--pd-color-bg);
+  --fc-glass-filter: none;
   --fc-border-subtle: var(--pd-color-border);
   --fc-border-strong: color-mix(in oklch, var(--pd-color-ink) 45%, transparent);
   --fc-text-secondary: var(--pd-color-ink);
   --fc-text-tertiary: color-mix(in oklch, var(--pd-color-ink) 82%, var(--pd-color-bg));
 }
 
-/* Browser-only preview backdrop: quiet neutral desk so the floating launcher
-   reads clearly without decorative gradients or grids. */
+/* Browser-only preview backdrop: clean twilight gradient so Liquid Glass
+   translucency can be reviewed cleanly without Electron. */
 :root[data-preview='true'] {
-  background: oklch(0.11 0.008 250);
+  background:
+    radial-gradient(760px 460px at 22% 18%, oklch(0.28 0.08 252 / 0.42), transparent 65%),
+    radial-gradient(640px 420px at 78% 82%, oklch(0.24 0.06 210 / 0.35), transparent 65%),
+    oklch(0.11 0.01 250);
 }
 
 :root[data-preview='true'][data-theme='light'] {
-  background: oklch(0.92 0.006 245);
+  background:
+    radial-gradient(760px 460px at 22% 18%, oklch(0.84 0.06 250 / 0.55), transparent 65%),
+    radial-gradient(640px 420px at 78% 82%, oklch(0.88 0.05 205 / 0.45), transparent 65%),
+    oklch(0.93 0.008 245);
 }
 
 @media (prefers-reduced-motion: reduce) {

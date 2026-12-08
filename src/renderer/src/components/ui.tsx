@@ -25,6 +25,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { highlightSegments } from '@shared/fuzzy'
 import type { ClipboardKind, PlatformId } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
+import { FluidSelectionPill } from './FluidSelectionPill'
 
 export function Keycap({ children }: { children: ReactNode }): React.JSX.Element {
   return <kbd className="fc-keycap">{children}</kbd>
@@ -398,6 +399,11 @@ export function VirtualList<T>({
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
       <div className="fc-virtual-canvas" style={{ height: items.length * rowHeight }}>
+        <FluidSelectionPill
+          containerRef={containerRef}
+          activeSelector={items.length > 0 ? `[data-index="${activeIndex}"]` : null}
+          activeKey={items.length > 0 ? `${activeIndex}-${items.length}` : null}
+        />
         <div className="fc-virtual-window" style={{ transform: `translateY(${start * rowHeight}px)` }}>
           {visible.map((item, index) => renderRow(item, start + index))}
         </div>

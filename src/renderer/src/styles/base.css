@@ -96,7 +96,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Keycaps: compact, crisp, flat utility styling */
+/* Keycaps: tactile crystal keycap with subtle top catch-light */
 .fc-keycap {
   display: inline-flex;
   align-items: center;
@@ -106,13 +106,59 @@
   padding: 0 5px;
   border-radius: var(--fc-radius-keycap);
   border: 1px solid var(--fc-border-subtle);
-  background: var(--fc-surface-1);
+  background: linear-gradient(180deg, var(--fc-surface-2), var(--fc-surface-1));
+  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
   color: var(--fc-text-tertiary);
   font-family: var(--fc-font-ui);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+}
+
+/* Fluid Liquid Glass Selection Pill (spring-physics GPU layer) ------------ */
+.fc-fluid-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: var(--fc-radius-row);
+  background:
+    radial-gradient(
+      80% 130% at 50% var(--fc-pill-sheen, 50%),
+      rgba(255, 255, 255, 0.16),
+      transparent 70%
+    ),
+    var(--fc-row-selected-bg);
+  box-shadow:
+    inset 0 1px 0 var(--fc-glass-rim-top),
+    inset 0 0 0 1px var(--fc-row-selected-rim),
+    var(--fc-row-selected-glow);
+  transform-origin: center center;
+  will-change: transform, width, height;
+  transition: opacity 120ms ease;
+}
+
+.fc-fluid-pill--row::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 9px;
+  bottom: 9px;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--fc-accent);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--fc-accent) 70%, transparent);
+}
+
+.fc-fluid-pill--nav {
+  border-radius: 9px;
+}
+
+.fc-fluid-pill--segment {
+  border-radius: 7px;
 }
 
 .fc-keycaps {
@@ -267,7 +313,7 @@
   background: var(--fc-danger-soft);
 }
 
-/* Buttons: crisp, flat-tactile desktop utility controls */
+/* Buttons: tactile Liquid Glass micro-interactions */
 .fc-btn {
   display: inline-flex;
   align-items: center;
@@ -277,23 +323,27 @@
   padding: 0 12px;
   border-radius: var(--fc-radius-button);
   border: 1px solid var(--fc-border-subtle);
-  background: var(--fc-surface-1);
+  background: linear-gradient(180deg, var(--fc-surface-2), var(--fc-surface-1));
+  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
   color: var(--fc-text-primary);
   font-size: 12px;
   font-weight: 500;
   transition:
+    transform 180ms var(--fc-spring),
     background var(--fc-dur-instant) ease,
     border-color var(--fc-dur-instant) ease,
+    box-shadow var(--fc-dur-fast) ease,
     opacity var(--fc-dur-instant) ease;
 }
 
 .fc-btn:hover {
   background: var(--fc-surface-2);
   border-color: var(--fc-border-strong);
+  transform: translateY(-0.5px);
 }
 
 .fc-btn:active {
-  opacity: 0.88;
+  transform: scale(0.965);
 }
 
 .fc-btn:disabled {
@@ -302,14 +352,17 @@
 }
 
 .fc-btn--primary {
-  background: var(--fc-accent-fill);
-  border-color: transparent;
+  background: linear-gradient(180deg, var(--fc-accent-fill), var(--fc-accent-fill-deep));
+  border-color: color-mix(in srgb, var(--fc-on-accent) 18%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fc-on-accent) 32%, transparent),
+    var(--fc-shadow-accent);
   color: var(--fc-on-accent);
 }
 
 .fc-btn--primary:hover {
-  background: var(--fc-accent-fill-hover);
-  border-color: transparent;
+  background: linear-gradient(180deg, var(--fc-accent-fill-hover), var(--fc-accent-fill-hover-deep));
+  border-color: color-mix(in srgb, var(--fc-on-accent) 26%, transparent);
 }
 
 .fc-btn--ghost {
@@ -358,18 +411,20 @@
   color: var(--fc-accent);
 }
 
-/* Native accessible switch: crisp, zero WebGL */
+/* Tactile Liquid Glass switch: stretches smoothly on press, springs across */
 .fc-switch {
   position: relative;
-  width: 36px;
-  height: 20px;
+  width: 38px;
+  height: 22px;
   flex: none;
   border-radius: 999px;
   border: 1px solid var(--fc-border-strong);
   background: var(--fc-surface-2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
   transition:
-    background var(--fc-dur-fast) var(--fc-ease-out),
-    border-color var(--fc-dur-fast) var(--fc-ease-out);
+    background 200ms var(--fc-ease-out),
+    border-color 200ms var(--fc-ease-out),
+    box-shadow 200ms var(--fc-ease-out);
 }
 
 .fc-switch::after {
@@ -377,23 +432,43 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
-  background: var(--fc-text-secondary);
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), transparent 65%),
+    var(--fc-text-secondary);
+  box-shadow:
+    0 1.5px 4px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transition:
-    transform var(--fc-dur-fast) var(--fc-ease-out),
-    background var(--fc-dur-fast) ease;
+    transform 260ms var(--fc-spring),
+    width 160ms var(--fc-ease-out),
+    background 180ms ease;
+}
+
+.fc-switch:active::after {
+  width: 20px;
 }
 
 .fc-switch[aria-checked='true'] {
-  background: var(--fc-accent-fill);
-  border-color: var(--fc-accent-fill);
+  background: linear-gradient(180deg, var(--fc-accent-fill), var(--fc-accent-fill-deep));
+  border-color: color-mix(in srgb, var(--fc-on-accent) 20%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--fc-on-accent) 28%, transparent),
+    var(--fc-shadow-accent);
 }
 
 .fc-switch[aria-checked='true']::after {
   transform: translateX(16px);
-  background: var(--fc-on-accent);
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.88) 70%),
+    var(--fc-on-accent);
+}
+
+.fc-switch[aria-checked='true']:active::after {
+  width: 20px;
+  transform: translateX(12px);
 }
 
 .fc-spinner {

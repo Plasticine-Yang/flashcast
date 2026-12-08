@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: var(--fc-sidebar-width) minmax(0, 1fr);
   overflow: hidden;
-  background: var(--fc-window-solid);
+  background: var(--fc-aurora);
   color: var(--fc-text-primary);
   font-family: var(--fc-font-ui);
   font-feature-settings: 'cv11', 'ss01';
@@ -74,6 +74,7 @@
 }
 
 .settings-nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -81,12 +82,13 @@
 
 .settings-nav-item {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   width: 100%;
   height: 36px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--fc-text-secondary);
   font-size: 13px;
   font-weight: 500;
@@ -117,6 +119,10 @@
   background: var(--fc-surface-selected);
   color: var(--fc-text-primary);
   font-weight: 600;
+}
+
+[data-fluid-lens='ready'] .settings-nav-item.is-active {
+  background: transparent;
 }
 
 .settings-nav-item.is-active svg {
@@ -831,22 +837,25 @@
 }
 
 .settings-segmented {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid var(--fc-border-subtle);
   background: var(--fc-surface-1);
 }
 
 .settings-segmented-item {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 30px;
-  border-radius: 6px;
+  height: 32px;
+  border-radius: 7px;
   color: var(--fc-text-secondary);
   font-size: 12px;
   font-weight: 500;
@@ -857,13 +866,16 @@
 
 .settings-segmented-item:hover:not(.is-active) {
   color: var(--fc-text-primary);
-  background: var(--fc-surface-hover);
 }
 
 .settings-segmented-item.is-active {
   background: var(--fc-surface-selected);
   color: var(--fc-text-primary);
   font-weight: 600;
+}
+
+[data-fluid-lens='ready'] .settings-segmented-item.is-active {
+  background: transparent;
 }
 
 .settings-mode-picker {

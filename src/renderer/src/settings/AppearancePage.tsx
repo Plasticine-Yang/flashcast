@@ -17,6 +17,7 @@ import type { ThemeDefinition, ThemeMode, ThemePreference } from '@shared/theme'
 import { supportedThemeModes } from '@shared/theme'
 import type { BootstrapData, ThemeInspection } from '@shared/types'
 import { api } from '../bridge'
+import { FluidSelectionPill } from '../components/FluidSelectionPill'
 import { InlineSpinner, Modal, PageHeader, Section, StatusChip } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -140,6 +141,7 @@ export function AppearancePage({
   const [installError, setInstallError] = useState<string | null>(null)
   const [uninstallTarget, setUninstallTarget] = useState<ThemeDefinition | null>(null)
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
+  const segmentedRef = useRef<HTMLDivElement>(null)
 
   const themes = data.themes ?? []
   const errors = data.themeErrors ?? []
@@ -519,7 +521,14 @@ export function AppearancePage({
         <Section title="外观模式" description="选择主题使用深色还是浅色变体。">
           {dualMode ? (
             <>
-              <div className="settings-segmented" role="radiogroup" aria-label="外观模式">
+              <div className="settings-segmented" ref={segmentedRef} role="radiogroup" aria-label="外观模式">
+                <FluidSelectionPill
+                  containerRef={segmentedRef}
+                  activeSelector=".settings-segmented-item.is-active"
+                  activeKey={data.prefs.theme}
+                  axis="x"
+                  variant="segment"
+                />
                 {MODE_OPTIONS.map((option) => {
                   const active = data.prefs.theme === option.value
                   return (
