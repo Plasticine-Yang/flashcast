@@ -1303,7 +1303,9 @@
     box-shadow var(--fc-dur-fast) var(--fc-ease-out);
 }
 
-.fc-snippet-textarea:focus {
+.fc-snippet-textarea:focus,
+.fc-snippet-textarea:focus-visible {
+  outline: none;
   border-color: var(--fc-accent);
   box-shadow: 0 0 0 2px var(--fc-accent-soft);
 }

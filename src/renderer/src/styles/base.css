@@ -63,11 +63,11 @@
   h4 {
     margin: 0;
   }
-}
 
-:focus-visible {
-  outline: 2px solid var(--fc-focus-ring);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--fc-focus-ring);
+  }
 }
 
 ::selection {
@@ -162,6 +162,20 @@
   display: inline-flex;
   align-items: center;
   flex: none;
+}
+
+/* Composite Liquid Glass inputs: hide inner native focus box, glow the pill */
+[data-glass-host] input:focus,
+[data-glass-host] input:focus-visible,
+[data-glass-host] textarea:focus,
+[data-glass-host] textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+[data-glass-host]:has(input:focus-visible),
+[data-glass-host]:has(textarea:focus-visible) {
+  box-shadow: 0 0 0 2px var(--fc-focus-ring);
 }
 
 .fc-mode-glass-tabs {
