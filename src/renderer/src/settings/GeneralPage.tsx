@@ -70,35 +70,37 @@ export function GeneralPage({
       <PageHeader title="通用" description="启动行为与语言。所有设置都会保存到当前工作区。" />
       <div className="settings-stack">
         <Section title="启动">
-          <Row
-            label="开机自启"
-            description={
-              data.platform === 'linux'
-                ? '登录桌面后自动启动并常驻，快捷键随时唤起。'
-                : '登录系统后自动启动并常驻菜单栏 / 托盘。'
-            }
-          >
-            <Switch
-              checked={data.prefs.launchAtLogin}
-              disabled={busy}
+          <div className="settings-group">
+            <Row
               label="开机自启"
-              onChange={(next) => void update({ launchAtLogin: next })}
-            />
-          </Row>
-          <Row
-            label="全局快捷键"
-            description={`${keycapParts(data.prefs.hotkeys.launcher, data.platform).join(' ')} 唤起启动器，可在快捷键页单独调整。`}
-          >
-            <GlassButton
-              material="clear"
-              size="sm"
-              icon={<Keyboard size={14} strokeWidth={1.5} aria-hidden="true" />}
-              iconPosition="start"
-              onClick={() => onNavigate('shortcuts')}
+              description={
+                data.platform === 'linux'
+                  ? '登录桌面后自动启动并常驻，快捷键随时唤起。'
+                  : '登录系统后自动启动并常驻菜单栏 / 托盘。'
+              }
             >
-              管理快捷键
-            </GlassButton>
-          </Row>
+              <Switch
+                checked={data.prefs.launchAtLogin}
+                disabled={busy}
+                label="开机自启"
+                onChange={(next) => void update({ launchAtLogin: next })}
+              />
+            </Row>
+            <Row
+              label="全局快捷键"
+              description={`${keycapParts(data.prefs.hotkeys.launcher, data.platform).join(' ')} 唤起启动器，可在快捷键页单独调整。`}
+            >
+              <GlassButton
+                material="clear"
+                size="sm"
+                icon={<Keyboard size={14} strokeWidth={1.5} aria-hidden="true" />}
+                iconPosition="start"
+                onClick={() => onNavigate('shortcuts')}
+              >
+                管理快捷键
+              </GlassButton>
+            </Row>
+          </div>
         </Section>
 
         {data.platform === 'darwin' ? (

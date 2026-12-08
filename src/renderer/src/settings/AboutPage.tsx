@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { BootstrapData, UpdateState } from '@shared/types'
 import { api } from '../bridge'
 import { GlassButton } from '../components/liquid-glass'
-import { Modal, PageHeader, PlatformName, Section, Logo, StatusChip } from './components'
+import { Modal, PageHeader, PlatformName, Section, Logo } from './components'
 import { UpdateCard } from './UpdateCard'
 
 const THEME_LICENSE_NOTE = '内置主题；调色板针对 Flashcast 玻璃材质调整'
@@ -46,16 +46,11 @@ export function AboutPage({
           <div className="settings-about-copy">
             <div className="settings-about-name">
               Flashcast
-              <StatusChip tone="accent">v{data.version}</StatusChip>
+              <span className="settings-about-version mono">v{data.version}</span>
             </div>
             <p className="settings-about-tagline">
-              键盘优先、插件驱动、动画流畅的跨平台启动器。像一道闪电一样打开你的工作流。
+              键盘优先、插件驱动的跨平台桌面启动器，数据与配置全部本地优先。
             </p>
-            <div className="settings-about-tags">
-              <span>{PlatformName({ platform: data.platform })}</span>
-              <span>{data.plugins.filter((plugin) => plugin.builtin).length} 个内置插件</span>
-              <span>本地优先</span>
-            </div>
           </div>
         </div>
 
@@ -64,21 +59,23 @@ export function AboutPage({
         </Section>
 
         <Section title="应用信息">
-          <div className="settings-kv settings-kv--card">
-            <span>版本</span>
-            <code>v{data.version}</code>
-          </div>
-          <div className="settings-kv settings-kv--card">
-            <span>运行平台</span>
-            <span>{PlatformName({ platform: data.platform })}</span>
-          </div>
-          <div className="settings-kv settings-kv--card">
-            <span>数据目录</span>
-            <code>{data.dataDir}</code>
-          </div>
-          <div className="settings-kv settings-kv--card">
-            <span>构建类型</span>
-            <span>{data.isDev ? '开发构建' : '稳定构建'}</span>
+          <div className="settings-group">
+            <div className="settings-kv settings-kv--grouped">
+              <span>版本</span>
+              <code>v{data.version}</code>
+            </div>
+            <div className="settings-kv settings-kv--grouped">
+              <span>运行平台</span>
+              <span>{PlatformName({ platform: data.platform })}</span>
+            </div>
+            <div className="settings-kv settings-kv--grouped">
+              <span>数据目录</span>
+              <code>{data.dataDir}</code>
+            </div>
+            <div className="settings-kv settings-kv--grouped">
+              <span>构建类型</span>
+              <span>{data.isDev ? '开发构建' : '稳定构建'}</span>
+            </div>
           </div>
         </Section>
 
@@ -104,9 +101,9 @@ export function AboutPage({
 
         <div className="settings-about-footer">
           <GlassButton
-            material="tinted"
+            material="clear"
             size="sm"
-            className="fc-glass-btn-danger"
+            className="fc-glass-btn-danger-ghost"
             icon={<Power size={13} strokeWidth={1.75} aria-hidden="true" />}
             iconPosition="start"
             disabled={quitBusy}

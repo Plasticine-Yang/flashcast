@@ -35,8 +35,10 @@ function readRowGlassPalette(): {
   const root = document.documentElement
   const dark = root.dataset.theme !== 'light'
   const style = getComputedStyle(root)
-  const accentCss = style.getPropertyValue('--fc-accent').trim() || '#3291ff'
-  const bgCss = style.getPropertyValue('--fc-window-solid').trim() || (dark ? '#0a1222' : '#f2f7ff')
+  const accentCss = style.getPropertyValue('--fc-accent').trim() || 'oklch(0.72 0.15 250)'
+  const bgCss =
+    style.getPropertyValue('--fc-window-solid').trim() ||
+    (dark ? 'oklch(0.15 0.014 250)' : 'oklch(0.975 0.006 245)')
 
   if (!engine) {
     return {

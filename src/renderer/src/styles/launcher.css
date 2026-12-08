@@ -232,7 +232,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--pd-radius-sm);
   border: 1px solid var(--fc-accent-line);
   background: var(--fc-accent-soft);
   box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
@@ -273,7 +273,7 @@
   width: 28px;
   height: 28px;
   flex: none;
-  border-radius: 7px;
+  border-radius: var(--pd-radius-sm);
   color: var(--fc-text-tertiary);
   transition:
     background var(--fc-dur-instant) ease,
@@ -508,7 +508,7 @@
   top: 8px;
   bottom: 8px;
   width: 2.5px;
-  border-radius: 0 2px 2px 0;
+  border-radius: 999px;
   background: var(--fc-accent);
 }
 
@@ -636,7 +636,7 @@
   width: 44px;
   height: 44px;
   margin-bottom: 2px;
-  border-radius: 12px;
+  border-radius: var(--pd-radius-md);
   background: var(--fc-surface-1);
   border: 1px solid var(--fc-border-subtle);
   color: var(--fc-text-tertiary);
@@ -657,7 +657,7 @@
 .fc-no-results kbd {
   display: inline-flex;
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--pd-radius-sm);
   background: var(--fc-surface-2);
   color: var(--fc-text-secondary);
   font-family: var(--fc-font-mono);
@@ -696,10 +696,11 @@
   align-items: center;
   gap: 5px;
   flex: none;
+  min-height: 28px;
   color: var(--fc-text-tertiary);
   font-size: 11px;
-  border-radius: 5px;
-  padding: 2px 4px;
+  border-radius: var(--pd-radius-sm);
+  padding: 2px 6px;
   transition: color var(--fc-dur-instant) ease;
 }
 
@@ -865,7 +866,7 @@
   gap: 8px;
   max-width: calc(100% - 48px);
   padding: 7px 12px;
-  border-radius: 8px;
+  border-radius: var(--pd-radius-md);
   border: 1px solid var(--fc-border-strong);
   background: var(--fc-glass-opaque);
   box-shadow: var(--fc-shadow-popover);
@@ -956,7 +957,7 @@
   flex: none;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--pd-radius-sm);
   background: var(--fc-accent-soft);
   color: var(--fc-accent);
 }
@@ -999,7 +1000,7 @@
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--fc-border-subtle);
-  border-radius: 8px;
+  border-radius: var(--pd-radius-md);
   background: var(--fc-surface-1);
   color: var(--fc-text-secondary);
   font-size: 11.5px;

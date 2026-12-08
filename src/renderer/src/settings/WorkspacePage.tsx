@@ -123,7 +123,9 @@ export function WorkspacePage({
                 {workspace.lastCommit ? (
                   <>
                     <GitCommitHorizontal size={12} strokeWidth={1.75} aria-hidden="true" />
-                    {workspace.lastCommit.message}
+                    <span className="fc-truncate" title={workspace.lastCommit.message}>
+                      {workspace.lastCommit.message}
+                    </span>
                   </>
                 ) : (
                   '尚无提交'
@@ -237,15 +239,17 @@ export function WorkspacePage({
           title="工作区文件"
           description="state/ 是机器本地目录并已被忽略；themes/ 与 extensions/ 会纳入版本控制并自动提交。"
         >
-          <div className="settings-kv settings-kv--card">
-            <span>数据目录</span>
-            <code>{data.dataDir}</code>
-          </div>
-          <div className="settings-kv settings-kv--card">
-            <span>最近同步</span>
-            <span>
-              {workspace.lastCommit ? formatDateTime(workspace.lastCommit.date) : '尚未同步'}
-            </span>
+          <div className="settings-group">
+            <div className="settings-kv settings-kv--grouped">
+              <span>数据目录</span>
+              <code>{data.dataDir}</code>
+            </div>
+            <div className="settings-kv settings-kv--grouped">
+              <span>最近同步</span>
+              <span className="tnum">
+                {workspace.lastCommit ? formatDateTime(workspace.lastCommit.date) : '尚未同步'}
+              </span>
+            </div>
           </div>
           <p className="settings-hint">
             删除或移动工作区前请先关闭 Flashcast。重新关联后，主题与插件会从仓库中恢复，快捷键等设置会从新工作区加载。

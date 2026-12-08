@@ -49,11 +49,13 @@
   input,
   textarea {
     user-select: text;
+    caret-color: var(--fc-accent);
   }
 
   a {
     color: var(--fc-accent);
     text-decoration: none;
+    text-underline-offset: 3px;
   }
 
   p,
@@ -125,6 +127,10 @@
 .fc-glass-btn-danger {
   background-color: var(--fc-danger);
   color: var(--fc-on-accent);
+}
+
+.fc-glass-btn-danger-ghost {
+  color: var(--fc-danger) !important;
 }
 
 .fc-liquid-switch-wrap {
@@ -422,7 +428,7 @@
   width: 28px;
   height: 28px;
   flex: none;
-  border-radius: 7px;
+  border-radius: var(--pd-radius-sm);
   color: var(--fc-text-tertiary);
   transition:
     background var(--fc-dur-instant) ease,
@@ -531,7 +537,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--pd-radius-md);
   background: var(--fc-surface-1);
   border: 1px solid var(--fc-border-subtle);
   color: var(--fc-text-tertiary);
@@ -589,7 +595,7 @@
 .fc-skeleton-row .fc-skeleton:first-child {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--pd-radius-sm);
   flex: none;
 }
 

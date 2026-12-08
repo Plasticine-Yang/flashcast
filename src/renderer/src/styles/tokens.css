@@ -82,11 +82,11 @@
 
   /* Shape (from DESIGN.md radius scale) ------------------------------------ */
   --fc-radius-window: var(--pd-radius-lg);
-  --fc-radius-row: 10px;
+  --fc-radius-row: var(--pd-radius-md);
   --fc-radius-preview: var(--pd-radius-md);
-  --fc-radius-button: 8px;
-  --fc-radius-keycap: 5px;
-  --fc-radius-icon: 8px;
+  --fc-radius-button: var(--pd-radius-sm);
+  --fc-radius-keycap: var(--pd-radius-sm);
+  --fc-radius-icon: var(--pd-radius-sm);
 
   /* Depth ------------------------------------------------------------------ */
   --fc-shadow-window:
@@ -118,8 +118,8 @@
   --fc-dur-slower: 360ms;
   --fc-ease-out: var(--pd-motion-ease);
   --fc-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --fc-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --fc-spring: cubic-bezier(0.22, 1.3, 0.36, 1);
+  --fc-ease-soft: var(--pd-motion-ease);
+  --fc-spring: var(--pd-motion-ease);
 
   /* Settings background: subtle atmospheric radial depth (clean, no orbs) -- */
   --fc-aurora:
@@ -223,20 +223,13 @@
   --fc-text-tertiary: color-mix(in oklch, var(--pd-color-ink) 82%, var(--pd-color-bg));
 }
 
-/* Browser-only preview backdrop: clean twilight gradient so Liquid Glass
-   translucency can be reviewed cleanly without Electron. */
+/* Browser-only preview backdrop: clean twilight tone (no decorative orbs) */
 :root[data-preview='true'] {
-  background:
-    radial-gradient(760px 460px at 22% 18%, oklch(0.28 0.08 252 / 0.42), transparent 65%),
-    radial-gradient(640px 420px at 78% 82%, oklch(0.24 0.06 210 / 0.35), transparent 65%),
-    oklch(0.11 0.01 250);
+  background: linear-gradient(155deg, oklch(0.14 0.018 250) 0%, oklch(0.10 0.012 250) 100%);
 }
 
 :root[data-preview='true'][data-theme='light'] {
-  background:
-    radial-gradient(760px 460px at 22% 18%, oklch(0.84 0.06 250 / 0.55), transparent 65%),
-    radial-gradient(640px 420px at 78% 82%, oklch(0.88 0.05 205 / 0.45), transparent 65%),
-    oklch(0.93 0.008 245);
+  background: linear-gradient(155deg, oklch(0.95 0.01 245) 0%, oklch(0.91 0.012 245) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

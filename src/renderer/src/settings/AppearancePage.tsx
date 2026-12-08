@@ -440,13 +440,8 @@ export function AppearancePage({
                             />
                           ) : null}
                         </span>
-                        <span className="settings-theme-badges">
-                          <StatusChip tone={selected ? 'accent' : 'default'}>
-                            {modeBadge(theme)}
-                          </StatusChip>
-                          <StatusChip tone="default">
-                            {theme.source === 'builtin' ? '内置' : '工作区'}
-                          </StatusChip>
+                        <span className="settings-theme-meta-line">
+                          {modeBadge(theme)} · {theme.source === 'builtin' ? '内置' : '工作区'}
                         </span>
                       </span>
                     </button>

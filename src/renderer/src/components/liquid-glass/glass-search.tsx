@@ -577,7 +577,7 @@ export function GlassSearch({
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="search"
-                className="relative h-full w-full bg-transparent font-medium outline-none placeholder:text-transparent"
+                className="relative h-full w-full bg-transparent font-medium placeholder:text-transparent"
               />
               {/* The placeholder, drawn here: still while it fits, flowing without end (two copies, sliding by one) while it does not. */}
               {placeholder && (

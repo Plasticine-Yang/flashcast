@@ -175,9 +175,7 @@ export function ShortcutsPage({
                   </div>
                   <div className="settings-shortcut-actions">
                     <AcceleratorKeys accelerator={shortcut.accelerator} platform={platform} />
-                    {isDefault ? (
-                      <span className="settings-chip">默认</span>
-                    ) : (
+                    {isDefault ? null : (
                       <button
                         type="button"
                         className="settings-link-button"

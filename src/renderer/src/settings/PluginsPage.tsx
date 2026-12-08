@@ -171,7 +171,6 @@ export function PluginsPage({
           <div className="settings-plugin-list">
             {data.plugins.map((plugin) => {
               const external = !plugin.builtin
-              const statusTone = plugin.status === 'error' ? 'danger' : plugin.enabled ? 'success' : 'default'
               return (
                 <div className={`settings-plugin-row${plugin.enabled ? '' : ' is-disabled'}`} key={plugin.id}>
                   <div className="settings-plugin-icon">
@@ -181,8 +180,11 @@ export function PluginsPage({
                     <div className="settings-plugin-name-line">
                       <span className="settings-plugin-name">{plugin.name}</span>
                       <span className="settings-plugin-version">v{plugin.version}</span>
-                      <span className="settings-plugin-tag">{plugin.builtin ? '内置' : '外部'}</span>
-                      {plugin.source === 'git' ? <span className="settings-plugin-tag">Git</span> : null}
+                      {external ? (
+                        <span className="settings-plugin-tag">
+                          {plugin.source === 'git' ? 'Git' : '本地'}
+                        </span>
+                      ) : null}
                     </div>
                     <div className="settings-plugin-description">
                       {plugin.description || '没有提供描述'}
@@ -201,9 +203,7 @@ export function PluginsPage({
                     ) : null}
                   </div>
                   <div className="settings-plugin-actions">
-                    <StatusChip tone={statusTone}>
-                      {plugin.status === 'error' ? '加载失败' : plugin.enabled ? '已启用' : '已停用'}
-                    </StatusChip>
+                    {plugin.status === 'error' ? <StatusChip tone="danger">加载失败</StatusChip> : null}
                     <Switch
                       checked={plugin.enabled}
                       disabled={togglingId === plugin.id}

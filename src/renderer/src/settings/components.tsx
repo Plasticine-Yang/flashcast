@@ -9,22 +9,22 @@ export function Logo({ size = 28 }: { size?: number }): React.JSX.Element {
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id="fc-logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1b2c4d" />
-          <stop offset="1" stopColor="#09101f" />
+          <stop offset="0" stopColor="oklch(0.30 0.065 256)" />
+          <stop offset="1" stopColor="oklch(0.17 0.036 258)" />
         </linearGradient>
         <radialGradient id="fc-logo-glow" cx="0.5" cy="0.35" r="0.6">
-          <stop offset="0" stopColor="#4c8dff" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#4c8dff" stopOpacity="0" />
+          <stop offset="0" stopColor="oklch(0.66 0.17 256)" stopOpacity="0.45" />
+          <stop offset="1" stopColor="oklch(0.66 0.17 256)" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="fc-logo-bolt" x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0" stopColor="#d9ecff" />
-          <stop offset="0.5" stopColor="#6fa8ff" />
-          <stop offset="1" stopColor="#2563eb" />
+          <stop offset="0" stopColor="oklch(0.94 0.03 245)" />
+          <stop offset="0.5" stopColor="oklch(0.73 0.14 254)" />
+          <stop offset="1" stopColor="oklch(0.55 0.21 262)" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="url(#fc-logo-bg)" />
       <rect width="64" height="64" rx="16" fill="url(#fc-logo-glow)" />
-      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="#d8eaff" strokeOpacity="0.16" />
+      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="oklch(0.93 0.03 248)" strokeOpacity="0.16" />
       <path d="M36 8 L19 35 H30 L25 56 L46 27 H34 L41 8 Z" fill="url(#fc-logo-bolt)" />
     </svg>
   )
@@ -163,7 +163,12 @@ const SYNC_LABELS: Record<GitSyncState, { label: string; tone: string }> = {
 
 export function SyncChip({ state }: { state: GitSyncState }): React.JSX.Element {
   const info = SYNC_LABELS[state]
-  return <span className={`settings-chip settings-chip--${info.tone}`}>{info.label}</span>
+  return (
+    <span className={`settings-sync-status settings-sync-status--${info.tone}`}>
+      <span className="settings-sync-dot" aria-hidden="true" />
+      <span>{info.label}</span>
+    </span>
+  )
 }
 
 export function StatusChip({

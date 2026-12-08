@@ -352,9 +352,9 @@ export function SnippetsView({
                     编辑
                   </GlassButton>
                   <GlassButton
-                    material="tinted"
+                    material="clear"
                     size="sm"
-                    className="fc-glass-btn-danger"
+                    className="fc-glass-btn-danger-ghost"
                     icon={<Trash2 size={12} strokeWidth={1.75} aria-hidden="true" />}
                     iconPosition="start"
                     onClick={() => onDelete(previewItem)}

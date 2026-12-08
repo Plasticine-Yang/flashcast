@@ -204,7 +204,7 @@ export function SettingsApp(): React.JSX.Element {
                 aria-label={showUpdateDot ? `${item.label}（有可用更新）` : undefined}
                 onClick={() => setPage(item.id)}
               >
-                {active ? <span data-glass-highlight="" className="settings-nav-highlight rounded-[9px]" /> : null}
+                {active ? <span data-glass-highlight="" className="settings-nav-highlight rounded-[10px]" /> : null}
                 <span className="settings-nav-item-inner">
                   {item.icon}
                   <span>{item.label}</span>
