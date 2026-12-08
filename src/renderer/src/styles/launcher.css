@@ -1,7 +1,7 @@
 .fc-root {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   font-family: var(--fc-font-ui);
   color: var(--fc-text-primary);
@@ -10,20 +10,15 @@
 .fc-dismiss-layer {
   position: absolute;
   inset: 0;
-  /* Invisible click target only: no full-screen dimming. Clicking outside the
-     panel still closes the launcher without darkening the desktop. */
   background: transparent;
 }
 
 .fc-panel-anchor {
   --fc-panel-height: min(480px, calc(100vh - 48px));
   position: absolute;
-  /* The anchor is the full-size panel box (720×480); centering it centers the
-     open panel on the active display. The shell keeps growing from the anchor's
-     top edge, so the search bar does not move during the entrance animation. */
   top: 50%;
   left: 50%;
-  width: min(720px, calc(100vw - 40px));
+  width: min(700px, calc(100vw - 32px));
   height: var(--fc-panel-height);
   transform: translate(-50%, -50%);
 }
@@ -31,219 +26,53 @@
 .fc-panel-shell {
   position: relative;
   width: 100%;
-  /* Idle surface is only the search bar. The entrance WAAPI grows this element
-     to 100%; the inner layout never reflows because it keeps the final height. */
-  height: 62px;
-  opacity: 0;
-  border-radius: 28px;
-  overflow: hidden;
+  height: 100%;
+  border-radius: var(--fc-radius-window);
+  overflow: clip;
   box-shadow: var(--fc-shadow-window);
-  will-change: height, opacity;
-}
-
-/* Always-present theme-colored ambient backdrop inside the floating panel shell.
-   In transparent Electron windows (especially on macOS where desktop wallpaper
-   reading is unavailable), this gives the WebGL2 GlassLayer and active-row
-   LauncherGlassSelection real luminous geometry & theme aurora to refract,
-   instead of sampling transparent black (0,0,0,0). */
-.fc-panel-ambient {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: 28px;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--fc-aurora);
-}
-
-.fc-panel-ambient-orb {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.fc-panel-ambient-orb--a {
-  width: 440px;
-  height: 440px;
-  top: -170px;
-  left: -90px;
-  background: radial-gradient(
-    circle at 45% 45%,
-    color-mix(in srgb, var(--fc-accent) 72%, transparent),
-    color-mix(in srgb, var(--fc-accent-fill) 36%, transparent) 46%,
-    transparent 74%
-  );
-}
-
-.fc-panel-ambient-orb--b {
-  width: 380px;
-  height: 380px;
-  right: -110px;
-  top: -60px;
-  background: radial-gradient(
-    circle at 50% 50%,
-    color-mix(in srgb, var(--fc-accent-strong) 56%, transparent),
-    color-mix(in srgb, var(--fc-accent) 26%, transparent) 48%,
-    transparent 74%
-  );
-}
-
-.fc-panel-ambient-orb--c {
-  width: 480px;
-  height: 320px;
-  left: 18%;
-  bottom: -150px;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    color-mix(in srgb, var(--fc-accent-fill) 58%, transparent),
-    color-mix(in srgb, var(--fc-accent) 24%, transparent) 52%,
-    transparent 76%
-  );
-}
-
-.fc-panel-ambient-ribbon {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    132deg,
-    transparent 12%,
-    color-mix(in srgb, var(--fc-accent) 24%, transparent) 38%,
-    color-mix(in srgb, var(--fc-text-primary) 14%, transparent) 48%,
-    transparent 70%
-  );
-}
-
-.fc-panel-ambient-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--fc-text-primary) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--fc-text-primary) 9%, transparent) 1px, transparent 1px);
-  background-size: 36px 36px;
-}
-
-:root[data-theme='light'] .fc-panel-ambient-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--fc-accent) 11%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--fc-accent) 11%, transparent) 1px, transparent 1px);
+  will-change: transform, opacity;
 }
 
 .fc-panel {
   position: relative;
-  z-index: 2;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border-radius: 28px;
+  overflow: clip;
+  border-radius: var(--fc-radius-window);
   border: 1px solid var(--fc-glass-border);
-  box-shadow: var(--fc-highlight-line);
-  background: var(--fc-glass-sheen), var(--fc-window);
-  backdrop-filter: var(--fc-glass-filter);
-  -webkit-backdrop-filter: var(--fc-glass-filter);
-}
-
-.fc-wallpaper {
-  position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  object-fit: cover;
-  pointer-events: none;
-  opacity: 0;
-  filter: blur(18px) saturate(1.45);
-  mix-blend-mode: soft-light;
-  transition: opacity 420ms var(--fc-ease-out);
-}
-
-.fc-wallpaper.is-ready {
-  opacity: 0.6;
-}
-
-:root[data-preview='true'] .fc-wallpaper {
-  display: none;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .fc-wallpaper {
-    display: none;
-  }
-}
-
-:root[data-contrast='more'] .fc-wallpaper {
-  display: none;
+  background: var(--fc-window);
 }
 
 .fc-panel-inner {
   position: relative;
-  z-index: 1;
   width: 100%;
-  /* Panel height includes its 1px top/bottom border; the inner layout must fit
-     the border box exactly, otherwise the footer loses its last 2px. */
-  height: calc(var(--fc-panel-height) - 2px);
-  flex: none;
+  height: 100%;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: clip;
 }
 
-/* Fallback: without backdrop-filter support the tinted glass still reads
-   correctly because every surface is translucent on its own. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .fc-panel {
-    background: var(--fc-window-solid);
-  }
-}
-
-/* When the WebGL2 Liquid Glass engine is active on `.fc-panel`, let the shader
-   own the rim and diffusion without stacking opaque pseudo-elements on top. */
-.fc-panel[data-glass-ready]::before,
-.fc-panel[data-glass-ready]::after {
-  display: none;
-}
-
-.fc-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow:
-    inset 0 1px 0 var(--fc-glass-rim-top),
-    inset 0 -1px 0 var(--fc-glass-rim-bottom);
-  z-index: 20;
-}
-
-/* Frosted diffusion: fine grain behind the content so the glass reads as a
-   physical pane instead of a flat translucent sheet. */
-.fc-panel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image: var(--fc-frost);
-  background-size: 180px 180px;
-  opacity: var(--fc-frost-opacity);
-}
+/* Search bar (single visual anchor) --------------------------------------- */
 
 .fc-searchbar {
   position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 60px;
+  gap: 10px;
+  height: 52px;
   flex: none;
-  padding: 0 12px;
+  padding: 0 14px;
   border-bottom: 1px solid var(--fc-border-subtle);
 }
 
 .fc-searchbar-icon {
   flex: none;
   color: var(--fc-text-tertiary);
+  transition: color var(--fc-dur-instant) ease;
 }
 
 .fc-search-input-wrap {
@@ -263,7 +92,7 @@
   background: transparent;
   color: var(--fc-text-primary);
   font-family: var(--fc-font-ui);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.4;
@@ -274,9 +103,8 @@
   color: transparent;
 }
 
-.fc-search-input:focus,
 .fc-search-input:focus-visible {
-  outline: none;
+  outline: 1px solid transparent;
 }
 
 .fc-searchbar:focus-within .fc-searchbar-icon {
@@ -296,23 +124,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--fc-text-tertiary);
   pointer-events: none;
-  animation: fc-placeholder-in 160ms var(--fc-ease-out) both;
-}
-
-@keyframes fc-placeholder-in {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-50% + 3px));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(-50%);
-  }
 }
 
 .fc-search-actions {
@@ -327,14 +143,10 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: 6px;
   color: var(--fc-text-tertiary);
   background: var(--fc-surface-1);
-  border: 1px solid var(--fc-border-subtle);
-  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
-  animation: fc-droplet-in 240ms var(--fc-spring) both;
   transition:
-    transform 180ms var(--fc-spring),
     background var(--fc-dur-instant) ease,
     color var(--fc-dur-instant) ease;
 }
@@ -342,19 +154,6 @@
 .fc-clear-button:hover {
   background: var(--fc-surface-2);
   color: var(--fc-text-primary);
-  transform: scale(1.08);
-}
-
-.fc-clear-button:active {
-  transform: scale(0.92);
-}
-
-@keyframes fc-droplet-in {
-  from {
-    opacity: 0;
-    transform: scale(0.55) translateX(6px);
-    filter: blur(4px);
-  }
 }
 
 .fc-clear-button:focus-visible {
@@ -366,49 +165,25 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: 7px;
   border: 1px solid var(--fc-accent-line);
-  background:
-    radial-gradient(
-      120% 120% at 30% 0%,
-      color-mix(in srgb, var(--fc-text-primary) 22%, transparent),
-      transparent 70%
-    ),
-    var(--fc-accent-soft);
+  background: var(--fc-accent-soft);
   color: var(--fc-accent);
-  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
-  animation: fc-badge-spring 260ms var(--fc-spring) both;
   transition:
-    transform var(--fc-dur-instant) ease,
     background var(--fc-dur-instant) ease,
     border-color var(--fc-dur-instant) ease;
 }
 
 .fc-plugin-badge:hover {
-  transform: scale(1.05);
-  background: color-mix(in srgb, var(--fc-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--fc-accent) 22%, transparent);
   border-color: var(--fc-accent);
 }
 
 .fc-plugin-badge img {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
 }
-
-@keyframes fc-badge-spring {
-  from {
-    opacity: 0;
-    transform: scale(0.78);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-
-/* Settings entry ---------------------------------------------------------- */
 
 .fc-settings-button {
   display: grid;
@@ -416,21 +191,16 @@
   width: 28px;
   height: 28px;
   flex: none;
-  border-radius: 9px;
+  border-radius: 7px;
   color: var(--fc-text-tertiary);
   transition:
     background var(--fc-dur-instant) ease,
-    color var(--fc-dur-instant) ease,
-    transform var(--fc-dur-instant) ease;
+    color var(--fc-dur-instant) ease;
 }
 
 .fc-settings-button:hover {
-  background: var(--fc-surface-2);
+  background: var(--fc-surface-hover);
   color: var(--fc-text-primary);
-}
-
-.fc-settings-button:active {
-  transform: scale(0.96);
 }
 
 .fc-settings-button:focus-visible {
@@ -439,36 +209,30 @@
 
 /* Update chip ------------------------------------------------------------- */
 
-/* Only rendered while an update is actionable, so the idle top bar keeps its
-   original rhythm. Progress is a scaled bar, never an animated width. */
 .fc-update-chip {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 26px;
-  max-width: 168px;
+  height: 24px;
+  max-width: 160px;
   flex: none;
-  padding: 0 9px;
-  border-radius: 8px;
+  padding: 0 8px;
+  border-radius: 6px;
   border: 1px solid var(--fc-accent-line);
-  background: color-mix(in srgb, var(--fc-accent) 16%, transparent);
-  color: var(--fc-accent-strong);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  background: var(--fc-accent-soft);
+  color: var(--fc-accent);
+  font-size: 11px;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
-  animation: fc-chip-in 220ms var(--fc-ease-out) both;
   transition:
     background var(--fc-dur-instant) ease,
-    border-color var(--fc-dur-instant) ease,
-    color var(--fc-dur-instant) ease;
+    border-color var(--fc-dur-instant) ease;
 }
 
 .fc-update-chip:hover {
-  background: color-mix(in srgb, var(--fc-accent) 24%, transparent);
-  border-color: var(--fc-accent);
+  background: color-mix(in srgb, var(--fc-accent) 22%, transparent);
 }
 
 .fc-update-chip:focus-visible {
@@ -484,27 +248,13 @@
 }
 
 .fc-update-chip[data-phase='ready'] {
-  border-color: color-mix(in srgb, var(--fc-success) 42%, transparent);
+  border-color: color-mix(in srgb, var(--fc-success) 40%, transparent);
   background: var(--fc-success-soft);
   color: var(--fc-success);
 }
 
-.fc-update-chip[data-phase='ready']:hover {
-  background: color-mix(in srgb, var(--fc-success) 20%, transparent);
-  border-color: var(--fc-success);
-}
-
-.fc-update-chip[data-phase='installing'] {
-  opacity: 0.86;
-}
-
 .fc-update-chip[aria-disabled='true'] {
   cursor: default;
-}
-
-.fc-update-chip[aria-disabled='true']:hover {
-  border-color: var(--fc-border-subtle);
-  background: var(--fc-surface-1);
 }
 
 .fc-update-chip-icon {
@@ -534,26 +284,17 @@
   position: absolute;
   inset: 0;
   transform-origin: left center;
-  background: linear-gradient(90deg, var(--fc-accent-strong), var(--fc-accent));
-  transition: transform 200ms linear;
+  background: var(--fc-accent);
+  transition: transform 180ms linear;
 }
 
-@keyframes fc-chip-in {
-  from {
-    opacity: 0;
-    transform: translateY(2px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
+/* Views ------------------------------------------------------------------- */
 
 .fc-views {
   position: relative;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .fc-global-view,
@@ -566,50 +307,38 @@
 }
 
 .fc-global-view {
-  transition:
-    opacity 220ms var(--fc-ease-out),
-    transform 220ms var(--fc-ease-out),
-    filter 220ms var(--fc-ease-out);
+  transition: opacity var(--fc-dur-fast) var(--fc-ease-out);
 }
 
 .fc-global-view.is-obscured {
   opacity: 0;
-  transform: scale(0.99) translateY(-4px);
-  filter: blur(4px);
   pointer-events: none;
-  transition:
-    opacity 140ms var(--fc-ease-in),
-    transform 140ms var(--fc-ease-in),
-    filter 140ms var(--fc-ease-in);
 }
 
 .fc-plugin-view {
-  animation: fc-plugin-in 380ms var(--fc-ease-out) 60ms both;
+  animation: fc-view-in var(--fc-dur-fast) var(--fc-ease-out) both;
 }
 
 .fc-plugin-view.is-leaving {
-  animation: fc-plugin-out 140ms var(--fc-ease-in) both;
+  animation: fc-view-out 100ms var(--fc-ease-in) both;
   pointer-events: none;
 }
 
-@keyframes fc-plugin-in {
+@keyframes fc-view-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
-@keyframes fc-plugin-out {
+@keyframes fc-view-out {
   to {
     opacity: 0;
-    transform: translateY(8px);
-    filter: blur(4px);
+    transform: translateY(3px);
   }
 }
 
@@ -617,16 +346,7 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  padding: 8px 12px 10px;
-}
-
-.fc-row-lens-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 0;
-  transition: opacity 140ms ease;
+  padding: 6px 8px 8px;
 }
 
 .fc-stagger {
@@ -634,75 +354,58 @@
 }
 
 .fc-group + .fc-group {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .fc-group-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   height: 24px;
-  padding: 0 12px;
+  padding: 0 10px;
   color: var(--fc-text-tertiary);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   line-height: 1.2;
   user-select: none;
 }
 
 .fc-group-count {
   color: var(--fc-text-tertiary);
-  opacity: 0.65;
+  opacity: 0.7;
   font-weight: 500;
-  letter-spacing: 0.02em;
 }
+
+/* Result rows: compact 44px, crisp selection bar, zero WebGL -------------- */
 
 .fc-row {
   position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  height: 48px;
-  padding: 0 12px;
-  border-radius: 13px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: var(--fc-radius-row);
   text-align: left;
   color: var(--fc-text-primary);
-  transition:
-    background 160ms var(--fc-ease-out),
-    box-shadow 180ms var(--fc-ease-out),
-    transform 180ms var(--fc-spring),
-    color var(--fc-dur-instant) ease;
-  will-change: transform;
+  transition: background var(--fc-dur-instant) ease;
 }
 
 .fc-row[aria-selected='true'] {
   background: var(--fc-row-selected-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--fc-row-selected-rim),
-    inset 0 1px 0 var(--fc-keycap-highlight),
-    var(--fc-row-selected-glow);
 }
 
-/* Once the live WebGL2 fluid glass pill is active, let the shader own the
-   active item's glass surface, bevel refraction, and specular highlight. */
-[data-row-lens-ready] .fc-row[aria-selected='true'] {
-  background: transparent;
-  box-shadow: none;
-}
-
-.fc-row[aria-selected='true'] .fc-row-icon {
-  transform: scale(1.04);
-  box-shadow:
-    inset 0 0 0 1px var(--fc-row-selected-rim),
-    inset 0 1px 0 var(--fc-keycap-highlight),
-    0 4px 12px -6px rgba(0, 0, 0, 0.32);
-}
-
-.fc-row:active {
-  transform: scale(0.992);
+.fc-row[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--fc-accent);
 }
 
 .fc-row[aria-selected='true'] .fc-row-title {
@@ -716,19 +419,13 @@
 .fc-row-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   flex: none;
   border-radius: var(--fc-radius-icon);
-  background: linear-gradient(155deg, var(--fc-surface-2), var(--fc-surface-1));
-  box-shadow:
-    inset 0 0 0 1px var(--fc-border-subtle),
-    inset 0 1px 0 var(--fc-keycap-highlight);
+  background: var(--fc-surface-2);
   color: var(--fc-text-secondary);
   overflow: hidden;
-  transition:
-    transform 220ms var(--fc-spring),
-    box-shadow 200ms var(--fc-ease-out);
 }
 
 .fc-row-icon img {
@@ -739,27 +436,14 @@
 
 .fc-row-icon--accent {
   color: var(--fc-accent);
-  background:
-    radial-gradient(
-      120% 120% at 30% 0%,
-      color-mix(in srgb, var(--fc-text-primary) 20%, transparent),
-      transparent 70%
-    ),
-    var(--fc-accent-soft);
-  box-shadow: inset 0 0 0 1px var(--fc-accent-line);
+  background: var(--fc-accent-soft);
 }
 
 .fc-row-icon--letter {
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--fc-accent) 24%, transparent),
-    var(--fc-surface-2)
-  );
+  background: var(--fc-accent-soft);
   color: var(--fc-accent);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  box-shadow: inset 0 0 0 1px var(--fc-accent-line);
 }
 
 .fc-row-body {
@@ -772,7 +456,7 @@
 }
 
 .fc-row-title {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.3;
@@ -782,10 +466,10 @@
 }
 
 .fc-row-subtitle {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 400;
-  line-height: 1.35;
-  color: var(--fc-text-secondary);
+  line-height: 1.3;
+  color: var(--fc-text-tertiary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -794,7 +478,7 @@
 .fc-row-tail {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex: none;
   color: var(--fc-text-tertiary);
   font-size: 11px;
@@ -806,21 +490,7 @@
   transition: opacity var(--fc-dur-instant) ease;
 }
 
-.fc-enter .fc-row {
-  animation: fc-row-in 240ms var(--fc-ease-out) both;
-  animation-delay: calc(110ms + min(var(--row-index, 0), 7) * 20ms);
-}
-
-@keyframes fc-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* Empty & no-results ------------------------------------------------------ */
 
 .fc-no-results {
   display: flex;
@@ -828,7 +498,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 260px;
+  min-height: 240px;
   height: 100%;
   padding: 24px;
   text-align: center;
@@ -837,28 +507,22 @@
 .fc-no-results-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 4px;
-  border-radius: 16px;
-  background:
-    radial-gradient(
-      120% 120% at 30% 0%,
-      color-mix(in srgb, var(--fc-accent) 16%, transparent),
-      transparent 70%
-    ),
-    var(--fc-surface-1);
-  box-shadow: inset 0 0 0 1px var(--fc-border-subtle);
-  color: var(--fc-accent);
+  width: 44px;
+  height: 44px;
+  margin-bottom: 2px;
+  border-radius: 12px;
+  background: var(--fc-surface-1);
+  border: 1px solid var(--fc-border-subtle);
+  color: var(--fc-text-tertiary);
 }
 
 .fc-no-results-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .fc-no-results-hint {
-  max-width: 380px;
+  max-width: 360px;
   font-size: 12px;
   line-height: 1.5;
   color: var(--fc-text-tertiary);
@@ -874,17 +538,19 @@
   font-size: 11px;
 }
 
+/* Footer ------------------------------------------------------------------ */
+
 .fc-footer {
   position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 38px;
+  height: 36px;
   flex: none;
-  padding: 0 12px;
+  padding: 0 14px;
   border-top: 1px solid var(--fc-border-subtle);
-  background: linear-gradient(180deg, transparent, var(--fc-surface-1));
+  background: var(--fc-surface-1);
 }
 
 .fc-footer-hints {
@@ -902,12 +568,13 @@
 .fc-help-button {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex: none;
   color: var(--fc-text-tertiary);
   font-size: 11px;
-  border-radius: 6px;
-  padding: 2px 2px;
+  border-radius: 5px;
+  padding: 2px 4px;
+  transition: color var(--fc-dur-instant) ease;
 }
 
 .fc-help-button:hover {
@@ -927,7 +594,6 @@
   color: var(--fc-danger);
   font-size: 12px;
   font-weight: 500;
-  animation: fc-confirm-in 160ms var(--fc-ease-out) both;
 }
 
 .fc-confirm-bar .fc-keycaps .fc-keycap {
@@ -944,12 +610,7 @@
   font-weight: 400;
 }
 
-@keyframes fc-confirm-in {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-}
+/* Help overlay ------------------------------------------------------------ */
 
 .fc-help-layer {
   position: absolute;
@@ -957,48 +618,45 @@
   z-index: 40;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 20px;
 }
 
 .fc-help-backdrop {
   position: absolute;
   inset: 0;
   background: var(--fc-scrim);
-  backdrop-filter: blur(10px) saturate(1.3);
-  -webkit-backdrop-filter: blur(10px) saturate(1.3);
-  animation: fc-fade-in 140ms ease both;
+  animation: fc-fade-in 100ms ease both;
 }
 
 .fc-help-panel {
   position: relative;
-  width: min(640px, 100%);
-  max-height: calc(100% - 20px);
+  width: min(620px, 100%);
+  max-height: calc(100% - 16px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid var(--fc-glass-border);
-  background: var(--fc-glass-sheen), var(--fc-glass-opaque);
-  backdrop-filter: var(--fc-glass-filter-soft);
-  -webkit-backdrop-filter: var(--fc-glass-filter-soft);
-  box-shadow: var(--fc-shadow-popover), var(--fc-highlight-line);
-  animation: fc-help-in 200ms var(--fc-ease-out) both;
+  border-radius: var(--fc-radius-window);
+  border: 1px solid var(--fc-border-strong);
+  background: var(--fc-glass-opaque);
+  box-shadow: var(--fc-shadow-popover);
+  animation: fc-help-in var(--fc-dur-fast) var(--fc-ease-out) both;
 }
 
-.fc-help-panel:focus,
 .fc-help-panel:focus-visible {
-  outline: none;
+  outline: 2px solid var(--fc-focus-ring);
+  outline-offset: -2px;
 }
 
 .fc-help-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--fc-border-subtle);
 }
 
 .fc-help-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1012,17 +670,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  column-gap: 26px;
-  padding: 0 16px 16px;
+  column-gap: 24px;
+  padding: 8px 16px 16px;
   overflow-y: auto;
 }
 
 .fc-help-section {
-  margin-top: 8px;
-}
-
-.fc-help-section + .fc-help-section {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .fc-help-section-title {
@@ -1030,14 +684,14 @@
   color: var(--fc-text-tertiary);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
 .fc-help-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
+  min-height: 28px;
   padding: 3px 0;
   border-top: 1px solid var(--fc-border-subtle);
 }
@@ -1046,7 +700,7 @@
   flex: 1;
   min-width: 0;
   color: var(--fc-text-secondary);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -1063,8 +717,7 @@
 @keyframes fc-help-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.965);
-    filter: blur(6px);
+    transform: translateY(6px) scale(0.985);
   }
 }
 
@@ -1074,31 +727,31 @@
   }
 }
 
+/* Toast ------------------------------------------------------------------- */
+
 .fc-toast {
   position: absolute;
   left: 50%;
-  bottom: 48px;
+  bottom: 46px;
   z-index: 50;
   display: flex;
   align-items: center;
   gap: 8px;
   max-width: calc(100% - 48px);
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--fc-glass-border);
-  background: var(--fc-glass-sheen), var(--fc-glass-opaque);
-  backdrop-filter: var(--fc-glass-filter-soft);
-  -webkit-backdrop-filter: var(--fc-glass-filter-soft);
-  box-shadow: var(--fc-shadow-popover), var(--fc-highlight-line);
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--fc-border-strong);
+  background: var(--fc-glass-opaque);
+  box-shadow: var(--fc-shadow-popover);
   color: var(--fc-text-primary);
   font-size: 12px;
   font-weight: 500;
   transform: translate(-50%, 0);
-  animation: fc-toast-in 260ms var(--fc-spring) both;
+  animation: fc-toast-in var(--fc-dur-fast) var(--fc-ease-out) both;
 }
 
 .fc-toast[data-tone='success'] {
-  border-color: color-mix(in srgb, var(--fc-success) 32%, transparent);
+  border-color: color-mix(in srgb, var(--fc-success) 40%, transparent);
 }
 
 .fc-toast[data-tone='success'] .fc-toast-icon {
@@ -1106,7 +759,7 @@
 }
 
 .fc-toast[data-tone='warning'] {
-  border-color: color-mix(in srgb, var(--fc-warning) 32%, transparent);
+  border-color: color-mix(in srgb, var(--fc-warning) 40%, transparent);
 }
 
 .fc-toast[data-tone='warning'] .fc-toast-icon {
@@ -1114,7 +767,7 @@
 }
 
 .fc-toast[data-tone='danger'] {
-  border-color: color-mix(in srgb, var(--fc-danger) 32%, transparent);
+  border-color: color-mix(in srgb, var(--fc-danger) 40%, transparent);
 }
 
 .fc-toast[data-tone='danger'] .fc-toast-icon {
@@ -1129,13 +782,12 @@
 @keyframes fc-toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 10px) scale(0.94);
-    filter: blur(4px);
+    transform: translate(-50%, 6px);
   }
 }
 
 .fc-loading-rows {
-  padding: 2px 12px;
+  padding: 4px 8px;
 }
 
 @media (max-width: 620px) {
@@ -1145,28 +797,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc-enter .fc-row,
-  .fc-plugin-badge,
   .fc-plugin-view,
-  .fc-update-chip {
+  .fc-help-panel,
+  .fc-toast {
     animation: none;
-  }
-
-  .fc-update-chip-fill,
-  .fc-update-chip-spinner {
-    transition: none;
-    animation-duration: 2s;
-  }
-
-  .fc-settings-button:active {
-    transform: none;
   }
 }
 
-/* --------------------------- permission repair --------------------------- */
+/* Permission repair ------------------------------------------------------- */
 
 .fc-permission-panel {
-  width: min(560px, 100%);
+  width: min(540px, 100%);
 }
 
 .fc-permission-heading {
@@ -1180,10 +821,9 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--fc-accent-line);
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: var(--fc-accent-soft);
   color: var(--fc-accent);
 }
@@ -1196,7 +836,7 @@
   display: grid;
   gap: 12px;
   min-height: 0;
-  padding: 4px 16px 16px;
+  padding: 12px 16px 16px;
   overflow-y: auto;
 }
 
@@ -1204,7 +844,7 @@
   margin: 0;
   color: var(--fc-text-secondary);
   font-size: 12px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .fc-permission-steps {
@@ -1212,7 +852,7 @@
   padding-left: 18px;
   color: var(--fc-text-secondary);
   font-size: 12px;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .fc-permission-steps li + li {
@@ -1226,7 +866,8 @@
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--fc-border-subtle);
-  border-radius: 10px;
+  border-radius: 8px;
+  background: var(--fc-surface-1);
   color: var(--fc-text-secondary);
   font-size: 11.5px;
 }
@@ -1253,6 +894,6 @@
 .fc-permission-note {
   margin: 0;
   color: var(--fc-text-tertiary);
-  font-size: 10.5px;
-  line-height: 1.55;
+  font-size: 11px;
+  line-height: 1.5;
 }

@@ -1,8 +1,7 @@
 import { SearchX } from 'lucide-react'
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { Glyph, Highlight, Keycap, SkeletonRows, useDelayedFlag } from '../components/ui'
+import { Glyph, Highlight, Keycap, SkeletonRows, scrollRowIntoView, useDelayedFlag } from '../components/ui'
 import type { GlobalResult, GlobalSection } from './helpers'
-import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function GlobalSearchView({
   sections,
@@ -27,22 +26,14 @@ export function GlobalSearchView({
   const showSkeleton = useDelayedFlag(appsLoading, 150)
 
   useEffect(() => {
-    const node = containerRef.current?.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`)
-    if (node) {
-      node.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    }
+    scrollRowIntoView(containerRef.current, selectedIndex)
   }, [selectedIndex])
 
   let offset = 0
 
   return (
     <div className="fc-global-scroll fc-scroll" ref={containerRef} id="fc-results" role="listbox" aria-label="搜索结果">
-      <LauncherGlassSelection
-        containerRef={containerRef}
-        selectedIndex={items.length > 0 ? selectedIndex : -1}
-        itemCount={items.length}
-      />
-      <div className="fc-stagger fc-enter" key={showNonce}>
+      <div className="fc-stagger" key={showNonce}>
         {sections.map((section) => {
           const sectionOffset = offset
           offset += section.items.length

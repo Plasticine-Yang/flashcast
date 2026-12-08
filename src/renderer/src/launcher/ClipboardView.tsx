@@ -2,12 +2,8 @@ import { Clipboard as ClipboardIcon, Image as ImageIcon, Music2, Play, SearchX }
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ClipboardItem } from '@shared/types'
 import { kindLabel, relativeTime } from '@shared/time'
-import { Highlight, Keycap } from '../components/ui'
-import { useFlipAnimation } from '../components/ui'
-import { GlassLayer } from '../components/liquid-glass'
-import { useThemeCardOptics } from '../components/LiquidThemeBridge'
+import { Highlight, Keycap, scrollRowIntoView, useFlipAnimation } from '../components/ui'
 import { mediaUrl, type ClipboardRowModel } from './helpers'
-import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function ClipboardView({
   rows,
@@ -33,10 +29,7 @@ export function ClipboardView({
   onActivate: (index: number) => void
 }): React.JSX.Element {
   const { containerRef: scrollRef } = useFlipAnimation(rows)
-  const previewRef = useRef<HTMLElement>(null)
   const previewContentRef = useRef<HTMLDivElement>(null)
-  const previewGlass = useThemeCardOptics('card')
-  const previewWasOpenRef = useRef(false)
 
   const selectedIndexRef = useRef(selectedIndex)
   selectedIndexRef.current = selectedIndex
@@ -46,10 +39,7 @@ export function ClipboardView({
   // navigation (scrollNonce) brings the selection into view.
   useEffect(() => {
     if (scrollNonce === 0) return
-    const node = scrollRef.current?.querySelector<HTMLElement>(
-      `[data-index="${selectedIndexRef.current}"]`
-    )
-    if (node) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    scrollRowIntoView(scrollRef.current, selectedIndexRef.current)
   }, [scrollNonce, scrollRef])
 
   useEffect(() => {
@@ -61,76 +51,6 @@ export function ClipboardView({
   useLayoutEffect(() => {
     if (previewContentRef.current) previewContentRef.current.scrollTop = 0
   }, [previewItem?.id])
-
-  // The preview unfolds from a tiny bead aligned with the selected row, then
-  // expands into the 300px panel like liquid. It is part of the clipboard
-  // layout: once open it stays open while the selection changes, and the
-  // launcher's close animation handles the exit.
-  useLayoutEffect(() => {
-    if (!previewItem) {
-      previewWasOpenRef.current = false
-      return
-    }
-    const node = previewRef.current
-    if (!node || previewWasOpenRef.current) return
-    previewWasOpenRef.current = true
-    for (const animation of node.getAnimations()) animation.cancel()
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (reduced) {
-      node.style.transform = 'translateX(0px)'
-      node.style.clipPath = 'inset(0px round 14px)'
-      const fade = node.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 120,
-        easing: 'ease-out',
-        fill: 'both'
-      })
-      fade.onfinish = () => {
-        node.style.opacity = '1'
-        fade.cancel()
-      }
-      return
-    }
-
-    const row = scrollRef.current?.querySelector<HTMLElement>(
-      `[data-index="${selectedIndex}"]`
-    )
-    const body = node.offsetParent as HTMLElement | null
-    const rowRect = row?.getBoundingClientRect()
-    const bodyRect = body?.getBoundingClientRect()
-    const height = node.offsetHeight
-    const width = node.offsetWidth
-    let center = height / 2
-    if (rowRect && bodyRect) {
-      center = rowRect.top + rowRect.height / 2 - bodyRect.top - node.offsetTop
-    }
-    const beadHalf = 4
-    const top = Math.min(Math.max(center - beadHalf, 0), Math.max(0, height - beadHalf * 2))
-    const bottom = Math.max(0, height - top - beadHalf * 2)
-    const right = Math.max(0, width - 12)
-    const bead = `inset(${top}px ${right}px ${bottom}px 0px round 6px)`
-
-    const openAnimation = node.animate(
-      [
-        { opacity: 0, transform: 'translateX(22px)', clipPath: bead, offset: 0 },
-        {
-          opacity: 1,
-          transform: 'translateX(16px)',
-          clipPath: bead,
-          offset: 0.16,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
-        },
-        { opacity: 1, transform: 'translateX(0px)', clipPath: 'inset(0px round 14px)', offset: 1 }
-      ],
-      { duration: 420, easing: 'linear', fill: 'both' }
-    )
-    openAnimation.onfinish = () => {
-      node.style.opacity = '1'
-      node.style.transform = 'translateX(0px)'
-      node.style.clipPath = 'inset(0px round 14px)'
-      openAnimation.cancel()
-    }
-  }, [previewItem, selectedIndex, scrollRef])
 
   return (
     <div className="fc-plugin">
@@ -152,11 +72,6 @@ export function ClipboardView({
               id="fc-results"
               aria-label="剪切板记录"
             >
-              <LauncherGlassSelection
-                containerRef={scrollRef}
-                selectedIndex={rows.length > 0 ? selectedIndex : -1}
-                itemCount={rows.length}
-              />
               {rows.map((row, index) => {
                 const selected = index === selectedIndex
                 const item = row.item
@@ -223,14 +138,7 @@ export function ClipboardView({
           )}
         </div>
         {previewItem ? (
-          <aside className="fc-preview rounded-[20px]" data-glass-host="" ref={previewRef} aria-label="剪切板预览">
-            <GlassLayer
-              material="clear"
-              tint={previewGlass.tint}
-              blur={previewGlass.blur}
-              swell={false}
-              optics={previewGlass.optics}
-            />
+          <aside className="fc-preview" aria-label="剪切板预览">
             <div className="fc-preview-head">
               <span>{kindLabel(previewItem.kind)}</span>
             </div>

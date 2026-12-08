@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { BootstrapData } from '@shared/types'
 import { isUpdateActionable } from '@shared/update'
 import { api } from '../bridge'
-import { GlassLayer, GlassLens } from '../components/liquid-glass'
-import { LiquidBackdropStage, useThemeCardOptics } from '../components/LiquidThemeBridge'
 import { Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
@@ -43,7 +41,6 @@ export function SettingsApp(): React.JSX.Element {
   const dataRef = useRef<BootstrapData | null>(null)
   const { toast, showToast, dismissToast } = useToast()
   const { update, loaded: updateLoaded } = useUpdateState()
-  const sidebarGlass = useThemeCardOptics('sidebar')
 
   dataRef.current = data
 
@@ -181,25 +178,16 @@ export function SettingsApp(): React.JSX.Element {
 
   return (
     <div className="settings-root" data-platform={data.platform} data-theme={theme}>
-      <LiquidBackdropStage variant="settings" />
       <div className="settings-titlebar" aria-hidden="true" />
-      <aside className="settings-sidebar rounded-[24px]" data-glass-host="">
-        <GlassLayer
-          material="clear"
-          tint={sidebarGlass.tint}
-          blur={sidebarGlass.blur}
-          swell={false}
-          optics={sidebarGlass.optics}
-        />
+      <aside className="settings-sidebar">
         <div className="settings-brand">
-          <Logo size={30} />
+          <Logo size={26} />
           <div className="settings-brand-copy">
             <span className="settings-brand-name">Flashcast</span>
             <span className="settings-brand-version">v{data.version}</span>
           </div>
         </div>
-        <nav className="settings-nav" role="tablist" aria-orientation="vertical" aria-label="设置导航" data-glass-host="">
-          <GlassLens value={page} />
+        <nav className="settings-nav" role="tablist" aria-orientation="vertical" aria-label="设置导航">
           {NAV.map((item) => {
             const active = page === item.id
             const showUpdateDot = item.id === 'about' && isUpdateActionable(update?.phase ?? 'idle')
@@ -214,7 +202,6 @@ export function SettingsApp(): React.JSX.Element {
                 aria-label={showUpdateDot ? `${item.label}（有可用更新）` : undefined}
                 onClick={() => setPage(item.id)}
               >
-                {active ? <span data-glass-highlight="" className="settings-nav-highlight rounded-[12px]" /> : null}
                 <span className="settings-nav-item-inner">
                   {item.icon}
                   <span>{item.label}</span>
@@ -229,12 +216,10 @@ export function SettingsApp(): React.JSX.Element {
         </nav>
         <button
           type="button"
-          data-glass-host=""
-          className="settings-sidebar-workspace rounded-[16px]"
+          className="settings-sidebar-workspace"
           onClick={() => setPage('workspace')}
           title={data.workspace.path}
         >
-          <GlassLayer material="clear" />
           <div className="settings-sidebar-workspace-head">
             <span>工作区</span>
             <SyncChip state={data.workspace.syncState} />

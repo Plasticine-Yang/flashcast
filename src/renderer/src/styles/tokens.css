@@ -1,307 +1,201 @@
 /* ----------------------------------------------------------------------------
-   Flashcast design tokens — "Blue Glass"
-   A cool, quiet azure glass language: one accent, thin luminous rims, and a
-   light source inside every surface. Dark and light are tuned independently so
-   both feel intentional; contrast is verified against the worst realistic
-   desktop backdrop (see docs/ui-ux.md §3).
+   Flashcast design tokens — Precision Slate (operate mode)
+   Driven by DESIGN.md (--pd-color-* OKLCH tokens) while keeping full
+   compatibility with Flashcast's theme-pack contract (--fc-* custom properties).
    -------------------------------------------------------------------------- */
 
 :root {
   color-scheme: dark;
 
-  /* Window glass -----------------------------------------------------------
-     The launcher window is transparent, so `backdrop-filter` cannot sample the
-     desktop: what actually hides the content underneath is the panel's own
-     alpha. It was raised from 0.92 (with a 44px blur) after the panel read as
-     "see-through"; keep it high or the desktop text wins over the glass. */
-  --fc-window: rgba(10, 18, 34, 0.94);
-  --fc-window-solid: #0a1222;
-  --fc-glass-opaque: rgba(15, 26, 48, 0.94);
-  /* Frosted grain: a very low-opacity monochrome noise that reads as the
-     diffusion layer of frosted glass. */
-  --fc-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  --fc-frost-opacity: 0.052;
-  /* Wallpaper-derived frosted backdrop. The blend keeps the panel's own
-     luminance (contrast stays stable) and only takes the wallpaper's hue. */
-  --fc-wallpaper-opacity: 0.34;
-  --fc-wallpaper-blur: 92px;
-  --fc-wallpaper-saturate: 1.35;
-  --fc-glass-sheen:
-    radial-gradient(125% 95% at 14% -22%, rgba(255, 255, 255, 0.14), transparent 52%),
-    radial-gradient(115% 125% at 8% -20%, rgba(74, 141, 255, 0.28), transparent 56%),
-    radial-gradient(90% 110% at 100% 114%, rgba(56, 189, 248, 0.16), transparent 62%);
+  /* Window & Surfaces ------------------------------------------------------ */
+  --fc-window: color-mix(in oklch, var(--pd-color-bg) 97%, transparent);
+  --fc-window-solid: var(--pd-color-bg);
+  --fc-glass-opaque: var(--pd-color-surface);
+  --fc-frost: none;
+  --fc-frost-opacity: 0;
+  --fc-wallpaper-opacity: 0;
+  --fc-wallpaper-blur: 0px;
+  --fc-wallpaper-saturate: 1;
+  --fc-glass-sheen: none;
 
-  /* Translucent layers ----------------------------------------------------- */
-  --fc-surface-1: rgba(141, 180, 255, 0.075);
-  --fc-surface-2: rgba(156, 194, 255, 0.125);
-  --fc-surface-hover: rgba(146, 186, 255, 0.105);
-  --fc-surface-selected: rgba(96, 152, 255, 0.22);
-  --fc-surface-selected-strong: rgba(96, 152, 255, 0.34);
-  --fc-border-subtle: rgba(186, 214, 255, 0.14);
-  --fc-border-strong: rgba(200, 224, 255, 0.26);
+  --fc-surface-1: var(--pd-color-surface);
+  --fc-surface-2: var(--pd-color-surface-raised);
+  --fc-surface-hover: color-mix(in oklch, var(--pd-color-ink) 6%, transparent);
+  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 15%, var(--pd-color-surface));
+  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 24%, var(--pd-color-surface));
+  --fc-border-subtle: color-mix(in oklch, var(--pd-color-border) 75%, transparent);
+  --fc-border-strong: var(--pd-color-border);
 
-  /* Selected list row: a luminous azure liquid-glass well with a crisp rim. */
-  --fc-row-selected-bg: linear-gradient(
-    180deg,
-    rgba(68, 126, 232, 0.44),
-    rgba(24, 56, 122, 0.56)
-  );
-  --fc-row-selected-rim: rgba(176, 214, 255, 0.38);
-  --fc-row-selected-glow: 0 10px 28px -12px rgba(47, 107, 255, 0.72), 0 1px 0 rgba(255, 255, 255, 0.09);
+  /* Selected list row: crisp, high-contrast surface lift (no neon glow) ---- */
+  --fc-row-selected-bg: var(--fc-surface-selected);
+  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 34%, transparent);
+  --fc-row-selected-glow: none;
 
-  /* Glass edges and light -------------------------------------------------- */
-  --fc-glass-border: rgba(206, 228, 255, 0.24);
-  --fc-glass-rim-top: rgba(236, 246, 255, 0.44);
-  --fc-glass-rim-bottom: rgba(120, 178, 255, 0.2);
-  --fc-glass-filter: blur(64px) saturate(1.9) brightness(0.76);
-  --fc-glass-filter-soft: blur(38px) saturate(1.72) brightness(0.88);
-  --fc-scrim: rgba(4, 10, 22, 0.54);
-  --fc-preview-bg: linear-gradient(165deg, rgba(16, 28, 52, 0.9), rgba(10, 18, 34, 0.96));
-  --fc-preview-border: rgba(190, 218, 255, 0.24);
+  /* Edges & Popovers ------------------------------------------------------- */
+  --fc-glass-border: var(--pd-color-border);
+  --fc-glass-rim-top: transparent;
+  --fc-glass-rim-bottom: transparent;
+  --fc-glass-filter: none;
+  --fc-glass-filter-soft: none;
+  --fc-scrim: oklch(0.08 0.01 250 / 0.58);
+  --fc-preview-bg: var(--pd-color-surface);
+  --fc-preview-border: var(--fc-border-subtle);
 
   /* Text ------------------------------------------------------------------- */
-  --fc-text-primary: #f2f6ff;
-  --fc-text-secondary: #c2cfe6;
-  --fc-text-tertiary: #b2c0d9;
+  --fc-text-primary: var(--pd-color-ink);
+  --fc-text-secondary: color-mix(in oklch, var(--pd-color-ink) 80%, var(--pd-color-bg));
+  --fc-text-tertiary: var(--pd-color-ink-muted);
 
-  /* One accent ------------------------------------------------------------- */
-  --fc-accent: #9ac4ff;
-  --fc-accent-strong: #c6dcff;
-  --fc-accent-soft: rgba(96, 152, 255, 0.18);
-  --fc-accent-line: rgba(120, 176, 255, 0.5);
-  --fc-accent-fill: #2563eb;
-  --fc-accent-fill-hover: #1d4fd8;
-  /* Deep end of the primary-fill gradient: a darker, saturated azure. */
-  --fc-accent-fill-deep: #0b2a8a;
-  --fc-accent-fill-hover-deep: #071f6b;
-  --fc-on-accent: #ffffff;
+  /* Single Accent ---------------------------------------------------------- */
+  --fc-accent: var(--pd-color-accent);
+  --fc-accent-strong: color-mix(in oklch, var(--pd-color-accent) 85%, white);
+  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 14%, transparent);
+  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 40%, transparent);
+  --fc-accent-fill: oklch(0.54 0.16 255);
+  --fc-accent-fill-hover: oklch(0.49 0.16 255);
+  --fc-accent-fill-deep: oklch(0.46 0.15 255);
+  --fc-accent-fill-hover-deep: oklch(0.42 0.15 255);
+  --fc-on-accent: oklch(0.99 0.002 255);
 
-  /* Feedback --------------------------------------------------------------- */
-  --fc-success: #4ade80;
-  --fc-warning: #fbbf24;
-  --fc-danger: #ff9e97;
-  --fc-danger-soft: rgba(255, 107, 107, 0.14);
-  --fc-success-soft: rgba(74, 222, 128, 0.14);
-  --fc-warning-soft: rgba(251, 191, 36, 0.14);
-  --fc-focus-ring: #9ac4ff;
+  /* Semantic Feedback ------------------------------------------------------ */
+  --fc-success: var(--pd-color-success);
+  --fc-warning: var(--pd-color-warning);
+  --fc-danger: var(--pd-color-danger);
+  --fc-danger-soft: color-mix(in oklch, var(--pd-color-danger) 14%, transparent);
+  --fc-success-soft: color-mix(in oklch, var(--pd-color-success) 14%, transparent);
+  --fc-warning-soft: color-mix(in oklch, var(--pd-color-warning) 14%, transparent);
+  --fc-focus-ring: var(--pd-color-accent);
 
-  /* Type ------------------------------------------------------------------- */
-  --fc-font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC',
-    'Noto Sans CJK SC', 'Source Han Sans SC', 'DejaVu Sans', sans-serif;
-  --fc-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular',
-    Menlo, monospace;
+  /* Typography ------------------------------------------------------------- */
+  --fc-font-ui: var(--pd-font-body);
+  --fc-font-mono: var(--pd-font-mono);
 
-  /* Shape ------------------------------------------------------------------ */
-  --fc-radius-window: 22px;
-  --fc-radius-row: 11px;
-  --fc-radius-preview: 16px;
-  --fc-radius-button: 10px;
-  --fc-radius-keycap: 6px;
-  --fc-radius-icon: 10px;
+  /* Shape (from DESIGN.md radius scale) ------------------------------------ */
+  --fc-radius-window: var(--pd-radius-lg);
+  --fc-radius-row: 8px;
+  --fc-radius-preview: var(--pd-radius-md);
+  --fc-radius-button: 8px;
+  --fc-radius-keycap: 5px;
+  --fc-radius-icon: 8px;
 
-  /* Depth ------------------------------------------------------------------ */
+  /* Depth (crisp neutral shadows, no colored neon aura) -------------------- */
   --fc-shadow-window:
-    0 38px 98px -12px rgba(0, 6, 20, 0.68), 0 12px 32px -6px rgba(0, 6, 20, 0.42),
-    0 0 88px -22px rgba(76, 141, 255, 0.56), 0 0 0 0.5px rgba(180, 212, 255, 0.14);
+    0 24px 56px -12px rgba(0, 0, 0, 0.54),
+    0 6px 18px -4px rgba(0, 0, 0, 0.34);
   --fc-shadow-popover:
-    0 24px 66px -8px rgba(0, 6, 20, 0.62), 0 4px 14px rgba(0, 6, 20, 0.34),
-    0 0 0 0.5px rgba(180, 212, 255, 0.12);
-  --fc-shadow-accent: 0 10px 28px -8px rgba(37, 99, 235, 0.68);
-  --fc-highlight-line:
-    inset 0 1px 0 rgba(236, 246, 255, 0.24),
-    inset 0 -0.5px 0 rgba(160, 204, 255, 0.08);
-  /* Small white top-edge highlight on keycaps, buttons and inset rows. */
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.14);
+    0 16px 40px -8px rgba(0, 0, 0, 0.48),
+    0 4px 12px -2px rgba(0, 0, 0, 0.28);
+  --fc-shadow-accent: none;
+  --fc-highlight-line: none;
+  --fc-keycap-highlight: rgba(255, 255, 255, 0.06);
 
   /* Scrollbars ------------------------------------------------------------- */
-  --fc-scrollbar-thumb: rgba(150, 190, 255, 0.24);
-  --fc-scrollbar-thumb-hover: rgba(150, 190, 255, 0.34);
+  --fc-scrollbar-thumb: color-mix(in oklch, var(--pd-color-ink) 18%, transparent);
+  --fc-scrollbar-thumb-hover: color-mix(in oklch, var(--pd-color-ink) 30%, transparent);
 
   /* Checkerboard behind transparent images --------------------------------- */
-  --fc-checker-a: rgba(150, 190, 255, 0.05);
+  --fc-checker-a: color-mix(in oklch, var(--pd-color-ink) 6%, transparent);
   --fc-checker-b: transparent;
 
-  /* Motion ----------------------------------------------------------------- */
-  --fc-dur-instant: 120ms;
-  --fc-dur-fast: 180ms;
-  --fc-dur-base: 240ms;
-  --fc-dur-slow: 320ms;
-  --fc-dur-slower: 440ms;
-  --fc-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion (operate mode: fast, crisp, zero bounce) ------------------------ */
+  --fc-dur-instant: 100ms;
+  --fc-dur-fast: var(--pd-motion-fast);
+  --fc-dur-base: var(--pd-motion-base);
+  --fc-dur-slow: 200ms;
+  --fc-dur-slower: 260ms;
+  --fc-ease-out: var(--pd-motion-ease);
   --fc-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --fc-ease-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
-  --fc-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fc-ease-soft: var(--pd-motion-ease);
+  --fc-spring: var(--pd-motion-ease);
 
-  /* Settings window sky ---------------------------------------------------- */
-  --fc-aurora:
-    radial-gradient(1100px 720px at 4% -14%, rgba(58, 124, 255, 0.32), transparent 62%),
-    radial-gradient(900px 640px at 104% -8%, rgba(70, 208, 255, 0.16), transparent 58%),
-    radial-gradient(1040px 720px at 82% 116%, rgba(124, 92, 255, 0.2), transparent 64%),
-    linear-gradient(158deg, #0c1424 0%, #0a1120 52%, #070d18 100%);
+  /* Settings background (flat neutral, no aurora blobs) -------------------- */
+  --fc-aurora: var(--pd-color-bg);
 
   /* Layout ----------------------------------------------------------------- */
-  --fc-sidebar-width: 200px;
-  --fc-content-padding: 32px;
+  --fc-sidebar-width: 204px;
+  --fc-content-padding: 28px;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --fc-window: rgba(238, 246, 255, 0.935);
-  --fc-window-solid: #f2f7ff;
-  --fc-glass-opaque: rgba(250, 253, 255, 0.96);
-  --fc-frost-opacity: 0.036;
-  --fc-wallpaper-opacity: 0.28;
-  --fc-glass-sheen:
-    radial-gradient(128% 92% at 14% -22%, rgba(255, 255, 255, 0.98), transparent 58%),
-    radial-gradient(92% 110% at 100% 114%, rgba(147, 197, 253, 0.42), transparent 62%);
+  --fc-window: color-mix(in oklch, var(--pd-color-surface-raised) 98%, transparent);
+  --fc-window-solid: var(--pd-color-bg);
+  --fc-glass-opaque: var(--pd-color-surface-raised);
+  --fc-surface-1: var(--pd-color-surface);
+  --fc-surface-2: color-mix(in oklch, var(--pd-color-surface) 90%, var(--pd-color-ink));
+  --fc-surface-hover: color-mix(in oklch, var(--pd-color-ink) 4%, transparent);
+  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 11%, var(--pd-color-surface-raised));
+  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 18%, var(--pd-color-surface-raised));
+  --fc-border-subtle: color-mix(in oklch, var(--pd-color-border) 82%, transparent);
+  --fc-border-strong: var(--pd-color-border);
 
-  --fc-surface-1: rgba(24, 60, 120, 0.055);
-  --fc-surface-2: rgba(20, 55, 115, 0.095);
-  --fc-surface-hover: rgba(24, 60, 120, 0.075);
-  --fc-surface-selected: rgba(37, 99, 235, 0.11);
-  --fc-surface-selected-strong: rgba(37, 99, 235, 0.18);
-  --fc-border-subtle: rgba(28, 63, 120, 0.13);
-  --fc-border-strong: rgba(28, 63, 120, 0.24);
+  --fc-row-selected-bg: var(--fc-surface-selected);
+  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 26%, transparent);
+  --fc-row-selected-glow: none;
 
-  --fc-row-selected-bg: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.96),
-    rgba(219, 236, 255, 0.9)
-  );
-  --fc-row-selected-rim: rgba(37, 99, 235, 0.24);
-  --fc-row-selected-glow: 0 10px 24px -14px rgba(37, 99, 235, 0.42), 0 1px 3px rgba(21, 48, 96, 0.08);
+  --fc-glass-border: var(--pd-color-border);
+  --fc-scrim: oklch(0.18 0.015 245 / 0.28);
+  --fc-preview-bg: var(--pd-color-surface);
+  --fc-preview-border: var(--fc-border-subtle);
 
-  --fc-glass-border: rgba(255, 255, 255, 0.94);
-  --fc-glass-rim-top: rgba(255, 255, 255, 0.99);
-  --fc-glass-rim-bottom: rgba(147, 197, 253, 0.34);
-  --fc-glass-filter: blur(64px) saturate(1.75) brightness(1.04);
-  --fc-glass-filter-soft: blur(38px) saturate(1.55) brightness(1.03);
-  --fc-scrim: rgba(226, 238, 255, 0.56);
-  --fc-preview-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(228, 240, 255, 0.92));
-  --fc-preview-border: rgba(37, 99, 235, 0.18);
+  --fc-text-primary: var(--pd-color-ink);
+  --fc-text-secondary: color-mix(in oklch, var(--pd-color-ink) 74%, var(--pd-color-bg));
+  --fc-text-tertiary: var(--pd-color-ink-muted);
 
-  --fc-text-primary: #0d1a2f;
-  --fc-text-secondary: #2f4260;
-  --fc-text-tertiary: #43536f;
+  --fc-accent: var(--pd-color-accent);
+  --fc-accent-strong: color-mix(in oklch, var(--pd-color-accent) 82%, black);
+  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 10%, transparent);
+  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 32%, transparent);
+  --fc-accent-fill: var(--pd-color-accent);
+  --fc-accent-fill-hover: color-mix(in oklch, var(--pd-color-accent) 88%, black);
+  --fc-accent-fill-deep: color-mix(in oklch, var(--pd-color-accent) 80%, black);
+  --fc-accent-fill-hover-deep: color-mix(in oklch, var(--pd-color-accent) 72%, black);
+  --fc-on-accent: var(--pd-color-accent-ink);
 
-  --fc-accent: #1a4db8;
-  --fc-accent-strong: #12398c;
-  --fc-accent-soft: rgba(37, 99, 235, 0.1);
-  --fc-accent-line: rgba(37, 99, 235, 0.45);
-  --fc-accent-fill: #2563eb;
-  --fc-accent-fill-hover: #1d4fd8;
-  --fc-accent-fill-deep: #0b2a8a;
-  --fc-accent-fill-hover-deep: #071f6b;
-  --fc-on-accent: #ffffff;
-
-  --fc-success: #0b5b34;
-  --fc-warning: #704700;
-  --fc-danger: #9f1d14;
-  --fc-danger-soft: rgba(159, 29, 20, 0.09);
-  --fc-success-soft: rgba(11, 91, 52, 0.09);
-  --fc-warning-soft: rgba(112, 71, 0, 0.09);
-  --fc-focus-ring: #1b4fc4;
+  --fc-danger-soft: color-mix(in oklch, var(--pd-color-danger) 10%, transparent);
+  --fc-success-soft: color-mix(in oklch, var(--pd-color-success) 10%, transparent);
+  --fc-warning-soft: color-mix(in oklch, var(--pd-color-warning) 10%, transparent);
 
   --fc-shadow-window:
-    0 34px 88px -12px rgba(21, 48, 96, 0.22), 0 10px 26px -6px rgba(21, 48, 96, 0.11),
-    0 0 74px -24px rgba(37, 99, 235, 0.34), 0 0 0 0.5px rgba(21, 48, 96, 0.14);
+    0 20px 48px -12px rgba(15, 23, 42, 0.16),
+    0 4px 14px -2px rgba(15, 23, 42, 0.08);
   --fc-shadow-popover:
-    0 24px 62px -8px rgba(21, 48, 96, 0.2), 0 4px 14px rgba(21, 48, 96, 0.1),
-    0 0 0 0.5px rgba(21, 48, 96, 0.1);
-  --fc-shadow-accent: 0 10px 28px -8px rgba(37, 99, 235, 0.52);
-  --fc-highlight-line:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -0.5px 0 rgba(255, 255, 255, 0.55);
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.94);
+    0 14px 36px -8px rgba(15, 23, 42, 0.14),
+    0 3px 10px -2px rgba(15, 23, 42, 0.06);
+  --fc-keycap-highlight: rgba(255, 255, 255, 0.7);
 
-  --fc-scrollbar-thumb: rgba(37, 99, 235, 0.22);
-  --fc-scrollbar-thumb-hover: rgba(37, 99, 235, 0.32);
-
-  --fc-checker-a: rgba(37, 99, 235, 0.06);
-  --fc-checker-b: transparent;
-
-  --fc-aurora:
-    radial-gradient(1100px 720px at 4% -14%, rgba(96, 156, 255, 0.6), transparent 62%),
-    radial-gradient(900px 640px at 104% -8%, rgba(125, 211, 252, 0.52), transparent 58%),
-    radial-gradient(1040px 720px at 82% 116%, rgba(167, 139, 250, 0.34), transparent 64%),
-    linear-gradient(158deg, #f5faff 0%, #ecf4ff 52%, #e4eefb 100%);
+  --fc-scrollbar-thumb: color-mix(in oklch, var(--pd-color-ink) 16%, transparent);
+  --fc-scrollbar-thumb-hover: color-mix(in oklch, var(--pd-color-ink) 28%, transparent);
+  --fc-checker-a: color-mix(in oklch, var(--pd-color-ink) 5%, transparent);
+  --fc-aurora: var(--pd-color-bg);
 }
 
-/* High-contrast mode keeps the tint but removes translucency so text never
-   fights the wallpaper. */
+/* High-contrast mode ------------------------------------------------------- */
 :root[data-contrast='more'] {
-  --fc-window: rgba(9, 16, 30, 0.96);
-  --fc-border-subtle: rgba(170, 205, 255, 0.28);
-  --fc-border-strong: rgba(180, 215, 255, 0.42);
-  --fc-surface-1: rgba(150, 190, 255, 0.12);
-  --fc-surface-2: rgba(155, 195, 255, 0.18);
-  --fc-surface-selected: rgba(120, 175, 255, 0.3);
-  --fc-text-secondary: #d6e1f5;
-  --fc-text-tertiary: #c5d2e8;
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.16);
-  --fc-scrollbar-thumb: rgba(170, 205, 255, 0.4);
-  --fc-scrollbar-thumb-hover: rgba(190, 220, 255, 0.55);
-  --fc-checker-a: rgba(170, 205, 255, 0.09);
+  --fc-window: var(--pd-color-bg);
+  --fc-border-subtle: var(--pd-color-border);
+  --fc-border-strong: color-mix(in oklch, var(--pd-color-ink) 45%, transparent);
+  --fc-text-secondary: var(--pd-color-ink);
+  --fc-text-tertiary: color-mix(in oklch, var(--pd-color-ink) 82%, var(--pd-color-bg));
 }
 
-:root[data-theme='light'][data-contrast='more'] {
-  --fc-window: rgba(250, 252, 255, 0.97);
-  --fc-border-subtle: rgba(20, 48, 100, 0.24);
-  --fc-border-strong: rgba(20, 48, 100, 0.36);
-  --fc-surface-1: rgba(24, 60, 120, 0.08);
-  --fc-surface-2: rgba(20, 55, 115, 0.12);
-  --fc-surface-selected: rgba(37, 99, 235, 0.16);
-  --fc-text-secondary: #23354f;
-  --fc-text-tertiary: #35466a;
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.95);
-  --fc-scrollbar-thumb: rgba(20, 48, 100, 0.32);
-  --fc-scrollbar-thumb-hover: rgba(20, 48, 100, 0.45);
-  --fc-checker-a: rgba(20, 60, 130, 0.1);
-}
-
-/* Browser-only preview: a plausible "desktop" so the glass can be reviewed
-   without Electron. Blue-hour for dark, clear morning for light. */
+/* Browser-only preview backdrop: quiet neutral desk so the floating launcher
+   reads clearly without decorative gradients or grids. */
 :root[data-preview='true'] {
-  background:
-    radial-gradient(820px 620px at 14% 4%, rgba(64, 128, 255, 0.42), transparent 62%),
-    radial-gradient(660px 520px at 86% 12%, rgba(56, 200, 235, 0.24), transparent 60%),
-    radial-gradient(560px 460px at 50% 46%, rgba(255, 138, 138, 0.22), transparent 64%),
-    radial-gradient(720px 620px at 58% 106%, rgba(255, 172, 92, 0.18), transparent 66%),
-    linear-gradient(148deg, #0a1428 0%, #0d1c38 44%, #071019 100%);
+  background: oklch(0.11 0.008 250);
 }
 
 :root[data-preview='true'][data-theme='light'] {
-  background:
-    radial-gradient(820px 620px at 14% 4%, rgba(96, 156, 255, 0.42), transparent 62%),
-    radial-gradient(660px 520px at 86% 12%, rgba(125, 211, 252, 0.44), transparent 60%),
-    radial-gradient(560px 460px at 50% 46%, rgba(255, 157, 157, 0.32), transparent 64%),
-    radial-gradient(720px 620px at 58% 106%, rgba(255, 196, 128, 0.3), transparent 66%),
-    linear-gradient(148deg, #eaf3ff 0%, #f4f8ff 46%, #e6f1fb 100%);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --fc-window: rgba(9, 16, 30, 0.98);
-    --fc-glass-opaque: #0d162a;
-    --fc-glass-filter: none;
-    --fc-glass-filter-soft: none;
-    --fc-glass-sheen: none;
-  }
-
-  :root[data-theme='light'] {
-    --fc-window: rgba(247, 251, 255, 0.98);
-    --fc-glass-opaque: #f7fbff;
-    --fc-glass-sheen: none;
-  }
+  background: oklch(0.92 0.006 245);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --fc-dur-instant: 120ms;
-    --fc-dur-fast: 120ms;
-    --fc-dur-base: 120ms;
-    --fc-dur-slow: 120ms;
-    --fc-dur-slower: 120ms;
+    --fc-dur-instant: 60ms;
+    --fc-dur-fast: 80ms;
+    --fc-dur-base: 100ms;
+    --fc-dur-slow: 100ms;
+    --fc-dur-slower: 100ms;
   }
 }

@@ -25,6 +25,7 @@
     font-family: var(--fc-font-ui);
     font-feature-settings: 'cv11', 'ss01';
     font-size: 14px;
+    line-height: 1.45;
     color: var(--fc-text-primary);
     background: transparent;
     user-select: none;
@@ -39,7 +40,7 @@
   }
 
   button {
-    cursor: default;
+    cursor: pointer;
     border: none;
     background: none;
     padding: 0;
@@ -62,10 +63,6 @@
   h4 {
     margin: 0;
   }
-}
-
-:focus {
-  outline: none;
 }
 
 :focus-visible {
@@ -99,7 +96,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Glass keycaps: tactile translucent crystal pill with lit top edge. */
+/* Keycaps: compact, crisp, flat utility styling */
 .fc-keycap {
   display: inline-flex;
   align-items: center;
@@ -109,130 +106,13 @@
   padding: 0 5px;
   border-radius: var(--fc-radius-keycap);
   border: 1px solid var(--fc-border-subtle);
-  background: linear-gradient(180deg, var(--fc-surface-2), var(--fc-surface-1));
-  box-shadow:
-    inset 0 1px 0 var(--fc-keycap-highlight),
-    0 1px 2px rgba(0, 0, 0, 0.14);
+  background: var(--fc-surface-1);
   color: var(--fc-text-tertiary);
   font-family: var(--fc-font-ui);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.02em;
   line-height: 1;
   white-space: nowrap;
-}
-
-/* Liquid Glass ambient refractive stage & component styling --------------- */
-
-.fc-liquid-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: var(--fc-aurora);
-}
-
-.fc-liquid-orb {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.fc-liquid-orb--a {
-  width: 620px;
-  height: 620px;
-  top: -140px;
-  left: -80px;
-  background: radial-gradient(
-    circle at 40% 40%,
-    color-mix(in srgb, var(--fc-accent) 68%, transparent),
-    color-mix(in srgb, var(--fc-accent-fill) 34%, transparent) 44%,
-    transparent 72%
-  );
-}
-
-.fc-liquid-orb--b {
-  width: 540px;
-  height: 540px;
-  right: -60px;
-  top: 12%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    color-mix(in srgb, var(--fc-accent-strong) 56%, transparent),
-    color-mix(in srgb, var(--fc-accent) 24%, transparent) 48%,
-    transparent 74%
-  );
-}
-
-.fc-liquid-orb--c {
-  width: 680px;
-  height: 480px;
-  left: 24%;
-  bottom: -140px;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    color-mix(in srgb, var(--fc-accent-fill) 52%, transparent),
-    color-mix(in srgb, var(--fc-accent) 22%, transparent) 52%,
-    transparent 76%
-  );
-}
-
-.fc-liquid-ribbon {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      128deg,
-      transparent 18%,
-      color-mix(in srgb, var(--fc-accent) 18%, transparent) 36%,
-      color-mix(in srgb, var(--fc-text-primary) 10%, transparent) 44%,
-      transparent 62%
-    );
-}
-
-.fc-liquid-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--fc-text-primary) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--fc-text-primary) 8%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-:root[data-theme='light'] .fc-liquid-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--fc-accent) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--fc-accent) 10%, transparent) 1px, transparent 1px);
-}
-
-.fc-glass-btn-primary {
-  background-color: var(--fc-accent-fill);
-  color: var(--fc-on-accent);
-}
-
-.fc-liquid-switch-wrap {
-  display: inline-flex;
-  align-items: center;
-  line-height: 1;
-}
-
-.fc-mode-glass-tabs {
-  width: 100%;
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.fc-mode-glass-tabs > [role='radio'] {
-  justify-content: center;
-  width: 100%;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .fc-liquid-grid,
-  .fc-liquid-ribbon {
-    display: none;
-  }
 }
 
 .fc-keycaps {
@@ -244,7 +124,7 @@
 .fc-hint {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--fc-text-tertiary);
   font-size: 11px;
   line-height: 1;
@@ -270,8 +150,8 @@
 }
 
 .fc-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .fc-scroll::-webkit-scrollbar-track {
@@ -287,8 +167,6 @@
   background: var(--fc-scrollbar-thumb-hover);
 }
 
-/* Scroll regions that are not tagged .fc-scroll (settings pages, help body,
-   preview content) still share the quiet blue bar. */
 .settings-main-scroll,
 .fc-help-body,
 .fc-preview-content {
@@ -300,8 +178,8 @@
 .settings-main-scroll::-webkit-scrollbar,
 .fc-help-body::-webkit-scrollbar,
 .fc-preview-content::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .settings-main-scroll::-webkit-scrollbar-thumb,
@@ -326,12 +204,11 @@
 .fc-icon-tile {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   flex: none;
   border-radius: var(--fc-radius-icon);
-  background: linear-gradient(155deg, var(--fc-surface-2), var(--fc-surface-1));
-  box-shadow: inset 0 0 0 1px var(--fc-border-subtle);
+  background: var(--fc-surface-2);
   color: var(--fc-text-secondary);
   overflow: hidden;
 }
@@ -359,9 +236,8 @@
   gap: 4px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--fc-surface-2);
-  border: 1px solid var(--fc-border-subtle);
   color: var(--fc-text-tertiary);
   font-size: 11px;
   line-height: 1;
@@ -374,76 +250,50 @@
 .fc-chip--accent {
   color: var(--fc-accent);
   background: var(--fc-accent-soft);
-  border-color: var(--fc-accent-line);
 }
 
 .fc-chip--success {
   color: var(--fc-success);
   background: var(--fc-success-soft);
-  border-color: transparent;
 }
 
 .fc-chip--warning {
   color: var(--fc-warning);
   background: var(--fc-warning-soft);
-  border-color: transparent;
 }
 
 .fc-chip--danger {
   color: var(--fc-danger);
   background: var(--fc-danger-soft);
-  border-color: transparent;
 }
 
+/* Buttons: crisp, flat-tactile desktop utility controls */
 .fc-btn {
-  position: relative;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   height: 32px;
-  padding: 0 13px;
+  padding: 0 12px;
   border-radius: var(--fc-radius-button);
   border: 1px solid var(--fc-border-subtle);
-  background:
-    radial-gradient(
-      120% 95% at 20% -15%,
-      color-mix(in srgb, var(--fc-keycap-highlight) 85%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(180deg, var(--fc-surface-2), var(--fc-surface-1));
-  box-shadow:
-    inset 0 1px 0 var(--fc-keycap-highlight),
-    0 2px 8px -4px rgba(0, 0, 0, 0.22);
+  background: var(--fc-surface-1);
   color: var(--fc-text-primary);
   font-size: 12px;
   font-weight: 500;
   transition:
-    transform 200ms var(--fc-spring),
     background var(--fc-dur-instant) ease,
     border-color var(--fc-dur-instant) ease,
-    box-shadow var(--fc-dur-fast) var(--fc-ease-out),
     opacity var(--fc-dur-instant) ease;
 }
 
 .fc-btn:hover {
-  background:
-    radial-gradient(
-      120% 95% at 20% -15%,
-      color-mix(in srgb, var(--fc-keycap-highlight) 100%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(180deg, var(--fc-surface-selected), var(--fc-surface-2));
+  background: var(--fc-surface-2);
   border-color: var(--fc-border-strong);
-  box-shadow:
-    inset 0 1px 0 var(--fc-keycap-highlight),
-    0 6px 16px -8px rgba(0, 0, 0, 0.3);
-  transform: translateY(-0.5px);
 }
 
 .fc-btn:active {
-  transform: scale(0.97);
+  opacity: 0.88;
 }
 
 .fc-btn:disabled {
@@ -452,67 +302,37 @@
 }
 
 .fc-btn--primary {
-  background:
-    radial-gradient(
-      115% 90% at 22% -18%,
-      rgba(255, 255, 255, 0.32),
-      transparent 58%
-    ),
-    linear-gradient(
-      180deg,
-      var(--fc-accent-fill),
-      color-mix(in srgb, var(--fc-accent-fill) 82%, var(--fc-accent-fill-deep))
-    );
-  border-color: color-mix(in srgb, var(--fc-on-accent) 18%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--fc-on-accent) 36%, transparent),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    var(--fc-shadow-accent);
+  background: var(--fc-accent-fill);
+  border-color: transparent;
   color: var(--fc-on-accent);
 }
 
 .fc-btn--primary:hover {
-  background:
-    radial-gradient(
-      115% 90% at 22% -18%,
-      rgba(255, 255, 255, 0.4),
-      transparent 58%
-    ),
-    linear-gradient(
-      180deg,
-      var(--fc-accent-fill-hover),
-      color-mix(in srgb, var(--fc-accent-fill-hover) 84%, var(--fc-accent-fill-hover-deep))
-    );
-  border-color: color-mix(in srgb, var(--fc-on-accent) 26%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--fc-on-accent) 44%, transparent),
-    0 12px 30px -8px color-mix(in srgb, var(--fc-accent-fill) 72%, transparent);
+  background: var(--fc-accent-fill-hover);
+  border-color: transparent;
 }
 
 .fc-btn--ghost {
   background: transparent;
-  box-shadow: none;
   border-color: transparent;
   color: var(--fc-text-secondary);
 }
 
 .fc-btn--ghost:hover {
   color: var(--fc-text-primary);
-  background: var(--fc-surface-2);
-  border-color: var(--fc-border-subtle);
-  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
+  background: var(--fc-surface-hover);
+  border-color: transparent;
 }
 
 .fc-btn--danger {
   color: var(--fc-danger);
-  border-color: color-mix(in srgb, var(--fc-danger) 35%, transparent);
+  border-color: color-mix(in srgb, var(--fc-danger) 32%, transparent);
   background: var(--fc-danger-soft);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fc-danger) 16%, transparent);
 }
 
 .fc-btn--danger:hover {
-  background: color-mix(in srgb, var(--fc-danger) 18%, transparent);
-  border-color: color-mix(in srgb, var(--fc-danger) 50%, transparent);
+  background: color-mix(in srgb, var(--fc-danger) 20%, transparent);
+  border-color: color-mix(in srgb, var(--fc-danger) 48%, transparent);
 }
 
 .fc-icon-button {
@@ -521,49 +341,35 @@
   width: 28px;
   height: 28px;
   flex: none;
-  border-radius: 9px;
-  color: var(--fc-text-secondary);
+  border-radius: 7px;
+  color: var(--fc-text-tertiary);
   transition:
-    transform 180ms var(--fc-spring),
     background var(--fc-dur-instant) ease,
-    box-shadow var(--fc-dur-instant) ease,
     color var(--fc-dur-instant) ease;
 }
 
 .fc-icon-button:hover {
-  background: var(--fc-surface-2);
-  box-shadow: inset 0 1px 0 var(--fc-keycap-highlight);
+  background: var(--fc-surface-hover);
   color: var(--fc-text-primary);
-}
-
-.fc-icon-button:active {
-  transform: scale(0.92);
 }
 
 .fc-icon-button[aria-pressed='true'] {
   background: var(--fc-accent-soft);
-  box-shadow:
-    inset 0 0 0 1px var(--fc-accent-line),
-    inset 0 1px 0 var(--fc-keycap-highlight);
   color: var(--fc-accent);
 }
 
-/* Liquid Glass Switch: knob stretches and swells into clear refracting glass on press. */
+/* Native accessible switch: crisp, zero WebGL */
 .fc-switch {
   position: relative;
-  width: 38px;
-  height: 22px;
+  width: 36px;
+  height: 20px;
   flex: none;
   border-radius: 999px;
   border: 1px solid var(--fc-border-strong);
-  background: linear-gradient(180deg, var(--fc-surface-1), var(--fc-surface-2));
-  box-shadow:
-    inset 0 1.5px 3px rgba(0, 8, 24, 0.28),
-    inset 0 -0.5px 0 var(--fc-keycap-highlight);
+  background: var(--fc-surface-2);
   transition:
-    background 220ms var(--fc-ease-out),
-    border-color 220ms var(--fc-ease-out),
-    box-shadow 220ms var(--fc-ease-out);
+    background var(--fc-dur-fast) var(--fc-ease-out),
+    border-color var(--fc-dur-fast) var(--fc-ease-out);
 }
 
 .fc-switch::after {
@@ -571,57 +377,23 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.92), transparent 62%),
-    var(--fc-text-secondary);
-  box-shadow:
-    0 2px 5px rgba(0, 8, 24, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  background: var(--fc-text-secondary);
   transition:
-    transform 280ms var(--fc-spring),
-    width 180ms var(--fc-ease-out),
-    background 200ms ease,
-    box-shadow 200ms ease;
-}
-
-.fc-switch:active::after {
-  width: 21px;
-  box-shadow:
-    0 3px 10px rgba(0, 8, 24, 0.38),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.78),
-    inset 0 1px 3px rgba(255, 255, 255, 0.85);
+    transform var(--fc-dur-fast) var(--fc-ease-out),
+    background var(--fc-dur-fast) ease;
 }
 
 .fc-switch[aria-checked='true'] {
-  background:
-    radial-gradient(110% 100% at 25% 0%, rgba(255, 255, 255, 0.26), transparent 60%),
-    linear-gradient(
-      180deg,
-      var(--fc-accent-fill),
-      color-mix(in srgb, var(--fc-accent-fill) 82%, var(--fc-accent-fill-deep))
-    );
-  border-color: color-mix(in srgb, var(--fc-on-accent) 22%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--fc-on-accent) 30%, transparent),
-    var(--fc-shadow-accent);
+  background: var(--fc-accent-fill);
+  border-color: var(--fc-accent-fill);
 }
 
 .fc-switch[aria-checked='true']::after {
   transform: translateX(16px);
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0.86) 68%),
-    var(--fc-on-accent);
-  box-shadow:
-    0 2px 6px rgba(0, 8, 24, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-.fc-switch[aria-checked='true']:active::after {
-  width: 21px;
-  transform: translateX(11px);
+  background: var(--fc-on-accent);
 }
 
 .fc-spinner {
@@ -654,18 +426,12 @@
 .fc-empty-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background:
-    radial-gradient(
-      120% 120% at 30% 0%,
-      color-mix(in srgb, var(--fc-accent) 15%, transparent),
-      transparent 70%
-    ),
-    var(--fc-surface-1);
-  box-shadow: inset 0 0 0 1px var(--fc-border-subtle);
-  color: var(--fc-accent);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--fc-surface-1);
+  border: 1px solid var(--fc-border-subtle);
+  color: var(--fc-text-tertiary);
   margin-bottom: 2px;
 }
 
@@ -696,21 +462,11 @@
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, var(--fc-accent) 14%, transparent),
+    color-mix(in srgb, var(--fc-text-primary) 6%, transparent),
     transparent
   );
   animation: fc-shimmer 1.2s ease-in-out infinite;
   transform: translateX(-100%);
-}
-
-/* Light glass needs a fainter sweep: alpha is the only difference. */
-:root[data-theme='light'] .fc-skeleton::after {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--fc-accent) 8%, transparent),
-    transparent
-  );
 }
 
 @keyframes fc-shimmer {
@@ -722,31 +478,31 @@
 .fc-skeleton-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 48px;
-  padding: 0 12px;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px;
 }
 
 .fc-skeleton-row .fc-skeleton:first-child {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   flex: none;
 }
 
 .fc-skeleton-row .fc-skeleton:not(:first-child) {
   height: 12px;
   flex: 1;
-  max-width: 280px;
+  max-width: 260px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 120ms !important;
+    animation-duration: 80ms !important;
     animation-delay: 0ms !important;
-    transition-duration: 120ms !important;
+    transition-duration: 80ms !important;
     scroll-behavior: auto !important;
   }
 }

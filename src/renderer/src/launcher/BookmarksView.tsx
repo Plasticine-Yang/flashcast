@@ -2,10 +2,8 @@ import { Bookmark, Globe, RefreshCw, SearchX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChromeBookmarksPluginPage } from '@shared/types'
 import { api } from '../bridge'
-import { Highlight, Keycap, SkeletonRows, ErrorCard } from '../components/ui'
-import { VirtualList } from '../components/ui'
+import { Highlight, Keycap, SkeletonRows, ErrorCard, VirtualList, scrollRowIntoView } from '../components/ui'
 import type { BookmarkRowModel } from './helpers'
-import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function BookmarksView({
   page,
@@ -48,8 +46,7 @@ export function BookmarksView({
   }, [page])
 
   useEffect(() => {
-    const node = scrollRef.current?.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`)
-    if (node) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    scrollRowIntoView(scrollRef.current, selectedIndex)
   }, [selectedIndex, rows.length])
 
   const errorCode = page?.errorCode ?? null
@@ -132,7 +129,7 @@ export function BookmarksView({
         ) : showVirtual ? (
           <VirtualList
             items={rows}
-            rowHeight={48}
+            rowHeight={44}
             activeIndex={selectedIndex}
             className="fc-plugin-scroll"
             renderRow={(row, index) => (
@@ -155,11 +152,6 @@ export function BookmarksView({
             id="fc-results"
             aria-label="Chrome 书签"
           >
-            <LauncherGlassSelection
-              containerRef={scrollRef}
-              selectedIndex={rows.length > 0 ? selectedIndex : -1}
-              itemCount={rows.length}
-            />
             {rows.map((row, index) => (
               <BookmarkRow
                 key={row.bookmark.id}

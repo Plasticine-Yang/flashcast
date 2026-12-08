@@ -25,9 +25,6 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { highlightSegments } from '@shared/fuzzy'
 import type { ClipboardKind, PlatformId } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
-import { Switch as LiquidSwitch } from './liquid-glass/controls/Switch'
-import { useThemeGlassColors } from './LiquidThemeBridge'
-import { LauncherGlassSelection } from '../launcher/LauncherGlassSelection'
 
 export function Keycap({ children }: { children: ReactNode }): React.JSX.Element {
   return <kbd className="fc-keycap">{children}</kbd>
@@ -175,17 +172,15 @@ export function Switch({
   onChange: (next: boolean) => void
   label: string
 }): React.JSX.Element {
-  const { mode, accentFill } = useThemeGlassColors()
   return (
-    <span className="fc-liquid-switch-wrap" aria-label={label}>
-      <LiquidSwitch
-        checked={checked}
-        onChange={onChange}
-        theme={mode}
-        color={accentFill}
-        size="sm"
-      />
-    </span>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      className="fc-switch"
+      onClick={() => onChange(!checked)}
+    />
   )
 }
 
@@ -403,11 +398,6 @@ export function VirtualList<T>({
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
       <div className="fc-virtual-canvas" style={{ height: items.length * rowHeight }}>
-        <LauncherGlassSelection
-          containerRef={containerRef}
-          selectedIndex={items.length > 0 ? activeIndex : -1}
-          itemCount={items.length}
-        />
         <div className="fc-virtual-window" style={{ transform: `translateY(${start * rowHeight}px)` }}>
           {visible.map((item, index) => renderRow(item, start + index))}
         </div>

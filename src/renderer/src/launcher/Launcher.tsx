@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  DESKTOP_WALLPAPER_SCHEME,
   type AppEntry,
   type BootstrapData,
   type EditorWorkspace,
@@ -21,9 +20,7 @@ import {
   keycapParts,
   primaryActionModifier
 } from '@shared/shortcuts'
-import { api, isMock, previewWallpaper } from '../bridge'
-import { GlassLayer } from '../components/liquid-glass'
-import { LiquidBackdropStage, useThemeCardOptics } from '../components/LiquidThemeBridge'
+import { api, isMock } from '../bridge'
 import { SkeletonRows, Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
@@ -55,12 +52,10 @@ import {
 } from './helpers'
 
 const GLOBAL_PLACEHOLDER = '搜索应用、插件或命令'
-// Keep in sync with the idle `.fc-panel` height in launcher.css (60px input + borders).
-const PANEL_COLLAPSED_HEIGHT = 62
 const ANIMATION = {
-  openPanel: 470,
-  closePanel: 170,
-  closeHide: 180
+  openPanel: 130,
+  closePanel: 100,
+  closeHide: 105
 }
 
 interface PageError {
@@ -98,11 +93,8 @@ export function Launcher(): React.JSX.Element {
   const [clearArmed, setClearArmed] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [clipboardScrollNonce, setClipboardScrollNonce] = useState(0)
-  const [loadedWallpaper, setLoadedWallpaper] = useState<string | null>(null)
-  const [failedWallpaper, setFailedWallpaper] = useState<string | null>(null)
   const { toast, showToast, dismissToast } = useToast()
   const { update: updateState } = useUpdateState()
-  const panelGlass = useThemeCardOptics('panel')
 
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -242,16 +234,6 @@ export function Launcher(): React.JSX.Element {
   const readOnly = helpOpen || closing || settingsOpen || (isPluginView && !searchable)
 
   const previewItem = selectedClipboard?.item ?? null
-
-  /* ------------------------------ wallpaper ------------------------------ */
-
-  // A transparent Electron window cannot sample the desktop behind it, so the
-  // frosted backdrop is the current wallpaper: blurred and color-blended in CSS.
-  const wallpaperTheme: 'dark' | 'light' = bootstrap?.theme === 'light' ? 'light' : 'dark'
-  const wallpaperUrl = isMock
-    ? previewWallpaper(wallpaperTheme)
-    : `${DESKTOP_WALLPAPER_SCHEME}://current?theme=${wallpaperTheme}`
-
 
   /* ------------------------------- helpers ------------------------------- */
 
@@ -394,7 +376,7 @@ export function Launcher(): React.JSX.Element {
       setActiveScope(null)
       setSelectedEditorId(null)
       focusInput()
-    }, 240)
+    }, 120)
   }
 
   const exitPluginRef = useRef(exitPlugin)
@@ -689,76 +671,36 @@ export function Launcher(): React.JSX.Element {
     const panel = panelRef.current
     if (!panel) return
     for (const animation of panel.getAnimations()) animation.cancel()
-    panel.style.height = `${PANEL_COLLAPSED_HEIGHT}px`
     panel.style.opacity = '0'
+    panel.style.transform = ''
   }
 
   const playEntrance = (): void => {
     const panel = panelRef.current
     if (!panel) return
     const now = Date.now()
-    if (now - lastEntranceRef.current < 180) return
+    if (now - lastEntranceRef.current < 150) return
     lastEntranceRef.current = now
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     for (const animation of panel.getAnimations()) animation.cancel()
     panel.style.opacity = '0'
-    panel.style.height = reduced ? '100%' : `${PANEL_COLLAPSED_HEIGHT}px`
 
-    if (reduced) {
-      const entrance = panel.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 120,
-        easing: 'ease-out',
-        fill: 'both'
-      })
-      entrance.onfinish = () => {
-        panel.style.height = '100%'
-        panel.style.opacity = '1'
-        entrance.cancel()
-      }
-      setShowNonce((value) => value + 1)
-      return
-    }
+    const keyframes = reduced
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [
+          { opacity: 0, transform: 'translateY(-4px) scale(0.992)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ]
 
-    const target = panel.parentElement?.clientHeight ?? 480
-    const overshoot = target > 200 ? 5 : 2
-
-    // Phase 1 (0–18%): only the 60px search bar exists, in place.
-    // Phase 2 (18–100%): the shell grows downward like liquid leaving the
-    // input; the inner layout is already final height, so no content reflows.
-    // The panel settles with a ≤5px overshoot before resting at 100%.
-    const entrance = panel.animate(
-      [
-        { opacity: 0, height: `${PANEL_COLLAPSED_HEIGHT}px`, offset: 0 },
-        {
-          opacity: 1,
-          height: `${PANEL_COLLAPSED_HEIGHT}px`,
-          offset: 0.18,
-          easing: 'cubic-bezier(0.32, 0, 0.22, 1)'
-        },
-        {
-          opacity: 1,
-          height: `${target + overshoot}px`,
-          offset: 0.74,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
-        },
-        {
-          opacity: 1,
-          height: `${target - 1}px`,
-          offset: 0.9,
-          easing: 'ease-out'
-        },
-        { opacity: 1, height: `${target}px`, offset: 1 }
-      ],
-      {
-        duration: ANIMATION.openPanel,
-        easing: 'linear',
-        fill: 'both'
-      }
-    )
+    const entrance = panel.animate(keyframes, {
+      duration: reduced ? 90 : ANIMATION.openPanel,
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      fill: 'both'
+    })
     entrance.onfinish = () => {
-      panel.style.height = '100%'
       panel.style.opacity = '1'
+      panel.style.transform = ''
       entrance.cancel()
     }
     setShowNonce((value) => value + 1)
@@ -803,42 +745,19 @@ export function Launcher(): React.JSX.Element {
     const panel = panelRef.current
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (panel) {
-      const computed = window.getComputedStyle(panel)
-      const startHeight = computed.height
-      const startOpacity = computed.opacity
+      const startOpacity = Number(window.getComputedStyle(panel).opacity) || 1
       for (const animation of panel.getAnimations()) animation.cancel()
-      if (reduced) {
-        panel.animate([{ opacity: Number(startOpacity) }, { opacity: 0 }], {
-          duration: 120,
-          fill: 'both'
-        })
-      } else {
-        // Retract the body into the search bar, then fade the bar out. Reverse
-        // of the entrance so closing still reads as the same body of liquid.
-        panel.animate(
-          [
-            { opacity: startOpacity, height: startHeight, offset: 0 },
-            {
-              opacity: startOpacity,
-              height: startHeight,
-              offset: 0.16,
-              easing: 'cubic-bezier(0.4, 0, 1, 1)'
-            },
-            {
-              opacity: startOpacity,
-              height: `${PANEL_COLLAPSED_HEIGHT}px`,
-              offset: 0.72,
-              easing: 'cubic-bezier(0.4, 0, 1, 1)'
-            },
-            { opacity: 0, height: `${PANEL_COLLAPSED_HEIGHT}px`, offset: 1 }
-          ],
-          {
-            duration: ANIMATION.closePanel,
-            easing: 'linear',
-            fill: 'both'
-          }
-        )
-      }
+      const keyframes = reduced
+        ? [{ opacity: startOpacity }, { opacity: 0 }]
+        : [
+            { opacity: startOpacity, transform: 'translateY(0) scale(1)' },
+            { opacity: 0, transform: 'translateY(-3px) scale(0.992)' }
+          ]
+      panel.animate(keyframes, {
+        duration: reduced ? 80 : ANIMATION.closePanel,
+        easing: 'cubic-bezier(0.4, 0, 1, 1)',
+        fill: 'both'
+      })
     }
     window.setTimeout(() => {
       if (closeToken !== closeTokenRef.current) return
@@ -846,7 +765,7 @@ export function Launcher(): React.JSX.Element {
       api.hideLauncher({ paste, restoreFocus })
       closingRef.current = false
       setClosing(false)
-    }, reduced ? 120 : ANIMATION.closeHide)
+    }, reduced ? 85 : ANIMATION.closeHide)
   }
 
   const closeLauncherRef = useRef(closeLauncher)
@@ -1607,7 +1526,6 @@ export function Launcher(): React.JSX.Element {
       data-closing={closing || undefined}
       aria-busy={!bootstrap}
     >
-      {isMock ? <LiquidBackdropStage variant="launcher" /> : null}
       <div
         className="fc-dismiss-layer"
         onClick={() => void closeLauncher(false)}
@@ -1615,39 +1533,12 @@ export function Launcher(): React.JSX.Element {
       />
       <div className="fc-panel-anchor">
         <div className="fc-panel-shell" ref={panelRef}>
-          <div className="fc-panel-ambient" aria-hidden="true">
-            <div className="fc-panel-ambient-orb fc-panel-ambient-orb--a" />
-            <div className="fc-panel-ambient-orb fc-panel-ambient-orb--b" />
-            <div className="fc-panel-ambient-orb fc-panel-ambient-orb--c" />
-            <div className="fc-panel-ambient-ribbon" />
-            <div className="fc-panel-ambient-grid" />
-            {failedWallpaper !== wallpaperUrl ? (
-              <img
-                key={wallpaperUrl}
-                className={`fc-wallpaper${loadedWallpaper === wallpaperUrl ? ' is-ready' : ''}`}
-                src={wallpaperUrl}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                onLoad={() => setLoadedWallpaper(wallpaperUrl)}
-                onError={() => setFailedWallpaper(wallpaperUrl)}
-              />
-            ) : null}
-          </div>
           <section
-            className="fc-panel rounded-[28px]"
-            data-glass-host=""
+            className="fc-panel"
             role="dialog"
             aria-modal="true"
             aria-label="Flashcast"
           >
-            <GlassLayer
-              material="clear"
-              tint={panelGlass.tint}
-              blur={panelGlass.blur}
-              swell={false}
-              optics={panelGlass.optics}
-            />
             <div className="fc-panel-inner">
             <SearchBar
               inputRef={inputRef}

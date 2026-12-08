@@ -8,17 +8,19 @@
 .fc-plugin-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 46px;
+  gap: 8px;
+  height: 36px;
   flex: none;
-  padding: 0 12px 0 16px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--fc-border-subtle);
 }
 
 .fc-plugin-title {
-  font-size: 20px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.3;
+  color: var(--fc-text-primary);
 }
 
 .fc-plugin-head-meta {
@@ -55,12 +57,12 @@
 .fc-plugin-scroll {
   position: relative;
   height: 100%;
-  padding: 0 12px 10px;
+  padding: 6px 8px 8px;
 }
 
 .fc-plugin-row {
-  height: 48px;
-  padding: 0 12px;
+  height: 44px;
+  padding: 0 10px;
 }
 
 /* --------------------------------------------------------------------------
@@ -69,19 +71,21 @@
 
 .fc-clipboard-body {
   position: relative;
+  display: flex;
   height: 100%;
   min-height: 0;
+  overflow: clip;
 }
 
 .fc-clipboard-list-wrap {
+  flex: 1;
+  min-width: 0;
   height: 100%;
-  padding: 0 12px 10px;
-  transition: padding-right var(--fc-dur-slow) var(--fc-ease-out);
-  will-change: padding;
+  padding: 6px 8px 8px;
 }
 
 .fc-clipboard-list-wrap.is-preview-open {
-  padding-right: 320px;
+  padding-right: 8px;
 }
 
 .fc-clipboard-scroll {
@@ -90,20 +94,19 @@
 }
 
 .fc-empty {
-  animation: fc-empty-in 180ms var(--fc-ease-out) both;
+  animation: fc-empty-in 120ms var(--fc-ease-out) both;
 }
 
 @keyframes fc-empty-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
 }
 
 .fc-clipboard-row {
-  height: 56px;
-  gap: 12px;
-  padding: 8px 12px;
+  height: 52px;
+  gap: 10px;
+  padding: 6px 10px;
 }
 
 .fc-clipboard-row.is-deleting {
@@ -150,7 +153,7 @@
   /* Sits directly on top of the video thumbnail: intentionally theme-independent
      black/white so the play glyph always reads over media. */
   background: rgba(0, 0, 0, 0.65);
-  color: #fff;
+  color: var(--fc-on-accent);
 }
 
 .fc-clip-main {
@@ -218,52 +221,29 @@
   font-size: 11px;
 }
 
-/* Preview panel */
+/* Preview panel: clean split pane, zero absolute overlap or clip-path bugs */
 
 .fc-preview {
-  position: absolute;
-  top: 2px;
-  right: 8px;
-  bottom: 10px;
-  width: 300px;
-  z-index: 6;
+  width: 280px;
+  flex: none;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   overflow: hidden;
-  border-radius: var(--fc-radius-preview);
-  border: 1px solid var(--fc-preview-border);
-  background: var(--fc-glass-sheen), var(--fc-preview-bg);
-  backdrop-filter: var(--fc-glass-filter-soft);
-  -webkit-backdrop-filter: var(--fc-glass-filter-soft);
-  box-shadow: var(--fc-shadow-popover), var(--fc-highlight-line);
-  will-change: transform, opacity, clip-path;
+  border-left: 1px solid var(--fc-border-subtle);
+  background: var(--fc-preview-bg);
 }
 
-.fc-preview::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow:
-    inset 0 1px 0 var(--fc-glass-rim-top),
-    inset 0 -1px 0 var(--fc-glass-rim-bottom);
-  z-index: 12;
-}
-
-/* The unfold animation is driven by WAAPI in ClipboardView so the bead can
-   start at the selected row's measured Y position. The panel itself is part
-   of the clipboard layout and never collapses while the plugin is open. */
 .fc-preview-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
+  height: 32px;
   flex: none;
   padding: 0 12px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--fc-text-tertiary);
 }
 
