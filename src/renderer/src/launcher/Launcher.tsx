@@ -53,9 +53,9 @@ import {
 
 const GLOBAL_PLACEHOLDER = '搜索应用、插件或命令'
 const ANIMATION = {
-  openPanel: 340,
-  closePanel: 170,
-  closeHide: 175
+  openPanel: 380,
+  closePanel: 200,
+  closeHide: 205
 }
 
 interface PageError {
@@ -716,39 +716,28 @@ export function Launcher(): React.JSX.Element {
       : [
           {
             opacity: 0,
-            transform: 'perspective(1100px) rotateX(7deg) translateY(-16px) scale(0.92)',
-            clipPath: 'inset(0px 7% calc(100% - 54px) 7% round 26px)',
-            filter: 'blur(8px)',
+            transform: 'translate3d(0, -18px, 0) scale(0.89)',
+            filter: 'blur(12px) brightness(1.16) saturate(1.25)',
             offset: 0
           },
           {
             opacity: 1,
-            transform: 'perspective(1100px) rotateX(3deg) translateY(-6px) scale(0.97)',
-            clipPath: 'inset(0px 3% calc(100% - 64px) 3% round 22px)',
-            filter: 'blur(2px)',
-            offset: 0.24,
+            transform: 'translate3d(0, 2px, 0) scale(1.012)',
+            filter: 'blur(0px) brightness(1.03) saturate(1.05)',
+            offset: 0.68,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
           },
           {
             opacity: 1,
-            transform: 'perspective(1100px) rotateX(-1deg) translateY(2px) scale(1.008)',
-            clipPath: 'inset(0px 0px 0px 0px round 18px)',
-            filter: 'blur(0px)',
-            offset: 0.76,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-          },
-          {
-            opacity: 1,
-            transform: 'perspective(1100px) rotateX(0deg) translateY(0px) scale(1)',
-            clipPath: 'inset(0px 0px 0px 0px round 18px)',
-            filter: 'blur(0px)',
+            transform: 'translate3d(0, 0px, 0) scale(1)',
+            filter: 'blur(0px) brightness(1) saturate(1)',
             offset: 1
           }
         ]
 
     const entrance = panel.animate(keyframes, {
       duration: reduced ? 100 : ANIMATION.openPanel,
-      easing: 'linear',
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
       fill: 'both'
     })
     entrance.onfinish = () => {
@@ -807,30 +796,20 @@ export function Launcher(): React.JSX.Element {
         : [
             {
               opacity: startOpacity,
-              transform: 'perspective(1100px) rotateX(0deg) translateY(0) scale(1)',
-              clipPath: 'inset(0px 0px 0px 0px round 18px)',
-              filter: 'blur(0px)',
+              transform: 'translate3d(0, 0px, 0) scale(1)',
+              filter: 'blur(0px) brightness(1)',
               offset: 0
             },
             {
-              opacity: startOpacity * 0.85,
-              transform: 'perspective(1100px) rotateX(3deg) translateY(-4px) scale(0.97)',
-              clipPath: 'inset(0px 4% calc(100% - 58px) 4% round 22px)',
-              filter: 'blur(2px)',
-              offset: 0.58,
-              easing: 'cubic-bezier(0.4, 0, 1, 1)'
-            },
-            {
               opacity: 0,
-              transform: 'perspective(1100px) rotateX(6deg) translateY(-12px) scale(0.93)',
-              clipPath: 'inset(0px 8% calc(100% - 54px) 8% round 26px)',
-              filter: 'blur(6px)',
+              transform: 'translate3d(0, -12px, 0) scale(0.925)',
+              filter: 'blur(10px) brightness(1.12)',
               offset: 1
             }
           ]
       panel.animate(keyframes, {
         duration: reduced ? 90 : ANIMATION.closePanel,
-        easing: 'linear',
+        easing: 'cubic-bezier(0.32, 0, 0.2, 1)',
         fill: 'both'
       })
     }

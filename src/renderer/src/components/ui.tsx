@@ -172,6 +172,10 @@ export function smoothScrollTo(container: HTMLElement, targetTop: number): void 
  */
 export function scrollRowIntoView(container: HTMLElement | null, index: number): void {
   if (!container) return
+  if (index <= 0) {
+    smoothScrollTo(container, 0)
+    return
+  }
   const row = container.querySelector<HTMLElement>(`[data-index="${index}"]`)
   if (!row) return
 
@@ -185,14 +189,21 @@ export function scrollRowIntoView(container: HTMLElement | null, index: number):
     if (!parent || !container.contains(parent)) break
     node = parent
   }
+
+  // If this row is the first item under a section header (e.g. "插件", "应用"),
+  // include the header height so scrolling up always reveals the group title.
+  const prev = row.previousElementSibling as HTMLElement | null
+  const topWithHeader =
+    prev && prev.classList.contains('fc-group-title') ? rowTop - prev.offsetHeight : rowTop
+
   const rowBottom = rowTop + row.offsetHeight
   const pending = smoothScrollMap.get(container)
   const currentScroll = pending && pending.raf ? pending.target : container.scrollTop
   const viewTop = currentScroll + SCROLL_MARGIN
   const viewBottom = currentScroll + container.clientHeight - SCROLL_MARGIN
 
-  if (rowTop < viewTop) {
-    smoothScrollTo(container, rowTop - SCROLL_MARGIN)
+  if (topWithHeader < viewTop) {
+    smoothScrollTo(container, topWithHeader - SCROLL_MARGIN)
   } else if (rowBottom > viewBottom) {
     smoothScrollTo(container, rowBottom - container.clientHeight + SCROLL_MARGIN)
   }
