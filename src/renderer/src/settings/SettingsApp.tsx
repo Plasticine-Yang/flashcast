@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { BootstrapData } from '@shared/types'
 import { isUpdateActionable } from '@shared/update'
 import { api } from '../bridge'
-import { FluidSelectionPill } from '../components/FluidSelectionPill'
+import { GlassLens } from '../components/liquid-glass'
 import { Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
@@ -38,7 +38,6 @@ export function SettingsApp(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const navRef = useRef<HTMLElement>(null)
   const autoCheckedRef = useRef(false)
   const dataRef = useRef<BootstrapData | null>(null)
   const { toast, showToast, dismissToast } = useToast()
@@ -189,13 +188,8 @@ export function SettingsApp(): React.JSX.Element {
             <span className="settings-brand-version">v{data.version}</span>
           </div>
         </div>
-        <nav className="settings-nav" ref={navRef} role="tablist" aria-orientation="vertical" aria-label="设置导航">
-          <FluidSelectionPill
-            containerRef={navRef}
-            activeSelector=".settings-nav-item.is-active"
-            activeKey={page}
-            variant="nav"
-          />
+        <nav className="settings-nav" role="tablist" aria-orientation="vertical" aria-label="设置导航" data-glass-host="">
+          <GlassLens value={page} />
           {NAV.map((item) => {
             const active = page === item.id
             const showUpdateDot = item.id === 'about' && isUpdateActionable(update?.phase ?? 'idle')
@@ -210,6 +204,7 @@ export function SettingsApp(): React.JSX.Element {
                 aria-label={showUpdateDot ? `${item.label}（有可用更新）` : undefined}
                 onClick={() => setPage(item.id)}
               >
+                {active ? <span data-glass-highlight="" className="settings-nav-highlight rounded-[9px]" /> : null}
                 <span className="settings-nav-item-inner">
                   {item.icon}
                   <span>{item.label}</span>

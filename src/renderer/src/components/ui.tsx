@@ -25,7 +25,9 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode 
 import { highlightSegments } from '@shared/fuzzy'
 import type { ClipboardKind, PlatformId } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
-import { FluidSelectionPill } from './FluidSelectionPill'
+import { Switch as LiquidSwitch } from './liquid-glass/controls/Switch'
+import { useThemeGlassColors } from './LiquidThemeBridge'
+import { LauncherGlassSelection } from '../launcher/LauncherGlassSelection'
 
 export function Keycap({ children }: { children: ReactNode }): React.JSX.Element {
   return <kbd className="fc-keycap">{children}</kbd>
@@ -111,8 +113,60 @@ const ICONS: Record<string, LucideIcon> = {
   folder: FolderGit2
 }
 
+const SCROLL_MARGIN = 8
+const smoothScrollMap = new WeakMap<
+  HTMLElement,
+  { target: number; raf: number; lastTime: number; onWheel: () => void }
+>()
+
+export function smoothScrollTo(container: HTMLElement, targetTop: number): void {
+  const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight)
+  const clamped = Math.max(0, Math.min(maxScroll, targetTop))
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduced) {
+    container.scrollTop = clamped
+    return
+  }
+
+  let entry = smoothScrollMap.get(container)
+  if (entry) {
+    entry.target = clamped
+    if (entry.raf) return
+  } else {
+    const onWheel = (): void => {
+      const current = smoothScrollMap.get(container)
+      if (current && current.raf) {
+        window.cancelAnimationFrame(current.raf)
+        current.raf = 0
+      }
+    }
+    container.addEventListener('wheel', onWheel, { passive: true })
+    entry = { target: clamped, raf: 0, lastTime: performance.now(), onWheel }
+    smoothScrollMap.set(container, entry)
+  }
+
+  entry.lastTime = performance.now()
+  const step = (now: number): void => {
+    const current = smoothScrollMap.get(container)
+    if (!current) return
+    const dt = Math.min(0.032, Math.max(0.004, (now - current.lastTime) / 1000))
+    current.lastTime = now
+    const diff = current.target - container.scrollTop
+    if (Math.abs(diff) < 0.6) {
+      container.scrollTop = current.target
+      current.raf = 0
+      return
+    }
+    // Critically smooth exponential ease: buttery at 60Hz and 120Hz, zero stutter
+    const factor = 1 - Math.exp(-20 * dt)
+    container.scrollTop += diff * factor
+    current.raf = window.requestAnimationFrame(step)
+  }
+  entry.raf = window.requestAnimationFrame(step)
+}
+
 /**
- * Scrolls one virtualised row into view without touching ancestor scroll
+ * Smoothly scrolls one row into view without touching ancestor scroll
  * containers. `scrollIntoView()` bubbles up and shifts the launcher's view
  * shell, which detaches the search bar from the panel.
  */
@@ -120,15 +174,28 @@ export function scrollRowIntoView(container: HTMLElement | null, index: number):
   if (!container) return
   const row = container.querySelector<HTMLElement>(`[data-index="${index}"]`)
   if (!row) return
-  const rowRect = row.getBoundingClientRect()
-  const boxRect = container.getBoundingClientRect()
-  const delta = rowRect.top - boxRect.top
-  if (delta < 0) {
-    container.scrollTop += delta
-    return
+
+  // Compute row offset relative to scroll content (immune to ancestor transforms
+  // and mid-animation scrollTop).
+  let rowTop = 0
+  let node: HTMLElement | null = row
+  while (node && node !== container) {
+    rowTop += node.offsetTop
+    const parent = node.offsetParent as HTMLElement | null
+    if (!parent || !container.contains(parent)) break
+    node = parent
   }
-  const overflow = delta + rowRect.height - container.clientHeight
-  if (overflow > 0) container.scrollTop += overflow
+  const rowBottom = rowTop + row.offsetHeight
+  const pending = smoothScrollMap.get(container)
+  const currentScroll = pending && pending.raf ? pending.target : container.scrollTop
+  const viewTop = currentScroll + SCROLL_MARGIN
+  const viewBottom = currentScroll + container.clientHeight - SCROLL_MARGIN
+
+  if (rowTop < viewTop) {
+    smoothScrollTo(container, rowTop - SCROLL_MARGIN)
+  } else if (rowBottom > viewBottom) {
+    smoothScrollTo(container, rowBottom - container.clientHeight + SCROLL_MARGIN)
+  }
 }
 
 export function Glyph({
@@ -173,15 +240,17 @@ export function Switch({
   onChange: (next: boolean) => void
   label: string
 }): React.JSX.Element {
+  const { mode, accentFill } = useThemeGlassColors()
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      className="fc-switch"
-      onClick={() => onChange(!checked)}
-    />
+    <span className="fc-liquid-switch-wrap" aria-label={label}>
+      <LiquidSwitch
+        checked={checked}
+        onChange={onChange}
+        theme={mode}
+        color={accentFill}
+        size="sm"
+      />
+    </span>
   )
 }
 
@@ -379,10 +448,12 @@ export function VirtualList<T>({
     if (!node || activeIndex < 0) return
     const top = activeIndex * rowHeight
     const bottom = top + rowHeight
-    if (top < node.scrollTop) {
-      node.scrollTop = top
-    } else if (bottom > node.scrollTop + node.clientHeight) {
-      node.scrollTop = bottom - node.clientHeight
+    const pending = smoothScrollMap.get(node)
+    const currentScroll = pending && pending.raf ? pending.target : node.scrollTop
+    if (top < currentScroll + SCROLL_MARGIN) {
+      smoothScrollTo(node, top - SCROLL_MARGIN)
+    } else if (bottom > currentScroll + node.clientHeight - SCROLL_MARGIN) {
+      smoothScrollTo(node, bottom - node.clientHeight + SCROLL_MARGIN)
     }
   }, [activeIndex, rowHeight])
 
@@ -399,10 +470,10 @@ export function VirtualList<T>({
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
       <div className="fc-virtual-canvas" style={{ height: items.length * rowHeight }}>
-        <FluidSelectionPill
+        <LauncherGlassSelection
           containerRef={containerRef}
-          activeSelector={items.length > 0 ? `[data-index="${activeIndex}"]` : null}
-          activeKey={items.length > 0 ? `${activeIndex}-${items.length}` : null}
+          selectedIndex={items.length > 0 ? activeIndex : -1}
+          itemCount={items.length}
         />
         <div className="fc-virtual-window" style={{ transform: `translateY(${start * rowHeight}px)` }}>
           {visible.map((item, index) => renderRow(item, start + index))}

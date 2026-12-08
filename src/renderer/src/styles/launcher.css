@@ -427,7 +427,16 @@
   font-weight: 500;
 }
 
-/* Result rows: compact 44px, fluid Liquid Glass selection pill ------------ */
+.fc-row-lens-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 140ms ease;
+}
+
+/* Result rows: compact 44px, WebGL2 Liquid Glass refracting selection pill */
 
 .fc-row {
   position: relative;
@@ -454,12 +463,14 @@
   background: var(--fc-row-selected-bg);
 }
 
-/* When the fluid spring glass pill is active, let it own the background */
-[data-fluid-lens='ready'] .fc-row[aria-selected='true'] {
+/* When the live WebGL2 Liquid Glass lens is active, let the shader own the
+   active item's glass surface, bevel refraction, and specular highlight. */
+[data-row-lens-ready] .fc-row[aria-selected='true'] {
   background: transparent;
+  box-shadow: none;
 }
 
-[data-fluid-lens='ready'] .fc-row[aria-selected='true']::before {
+[data-row-lens-ready] .fc-row[aria-selected='true']::before {
   display: none;
 }
 

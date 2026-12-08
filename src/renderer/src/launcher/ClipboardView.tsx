@@ -2,9 +2,9 @@ import { Clipboard as ClipboardIcon, Image as ImageIcon, Music2, Play, SearchX }
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ClipboardItem } from '@shared/types'
 import { kindLabel, relativeTime } from '@shared/time'
-import { FluidSelectionPill } from '../components/FluidSelectionPill'
 import { Highlight, Keycap, scrollRowIntoView, useFlipAnimation } from '../components/ui'
 import { mediaUrl, type ClipboardRowModel } from './helpers'
+import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function ClipboardView({
   rows,
@@ -73,10 +73,10 @@ export function ClipboardView({
               id="fc-results"
               aria-label="剪切板记录"
             >
-              <FluidSelectionPill
+              <LauncherGlassSelection
                 containerRef={scrollRef}
-                activeSelector={rows.length > 0 ? `[data-index="${selectedIndex}"]` : null}
-                activeKey={rows.length > 0 ? `${selectedIndex}-${rows.length}` : null}
+                selectedIndex={rows.length > 0 ? selectedIndex : -1}
+                itemCount={rows.length}
               />
               {rows.map((row, index) => {
                 const selected = index === selectedIndex

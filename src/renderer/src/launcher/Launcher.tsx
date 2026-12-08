@@ -53,9 +53,9 @@ import {
 
 const GLOBAL_PLACEHOLDER = '搜索应用、插件或命令'
 const ANIMATION = {
-  openPanel: 280,
-  closePanel: 140,
-  closeHide: 145
+  openPanel: 340,
+  closePanel: 170,
+  closeHide: 175
 }
 
 interface PageError {
@@ -98,6 +98,9 @@ export function Launcher(): React.JSX.Element {
 
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const viewsRef = useRef<HTMLDivElement>(null)
+  const keyboardGuardRef = useRef(false)
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
   const composingRef = useRef(false)
   const closingRef = useRef(false)
   const closeTokenRef = useRef(0)
@@ -241,16 +244,36 @@ export function Launcher(): React.JSX.Element {
     window.setTimeout(() => inputRef.current?.focus(), 0)
   }
 
+  const nudgeBoundary = (direction: -1 | 1): void => {
+    const views = viewsRef.current
+    if (!views || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const shift = direction > 0 ? -5 : 5
+    views.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: `translateY(${shift}px)`, offset: 0.35 },
+        { transform: 'translateY(0)' }
+      ],
+      { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    )
+  }
+
   const moveSelection = (delta: number): void => {
     if (currentCount === 0) return
+    keyboardGuardRef.current = true
     setSelection((value) => {
       const safe = Math.min(value, currentCount - 1)
-      return Math.min(currentCount - 1, Math.max(0, safe + delta))
+      const next = Math.min(currentCount - 1, Math.max(0, safe + delta))
+      if (next === safe) {
+        nudgeBoundary(delta > 0 ? 1 : -1)
+      }
+      return next
     })
     setClipboardScrollNonce((value) => value + 1)
   }
 
   const setCurrentSelection = (index: number): void => {
+    if (keyboardGuardRef.current) return
     if (index >= 0 && index < currentCount) setSelection(index)
   }
 
@@ -673,6 +696,8 @@ export function Launcher(): React.JSX.Element {
     for (const animation of panel.getAnimations()) animation.cancel()
     panel.style.opacity = '0'
     panel.style.transform = ''
+    panel.style.clipPath = ''
+    panel.style.filter = ''
   }
 
   const playEntrance = (): void => {
@@ -686,27 +711,50 @@ export function Launcher(): React.JSX.Element {
     for (const animation of panel.getAnimations()) animation.cancel()
     panel.style.opacity = '0'
 
-    const keyframes = reduced
+    const keyframes: Keyframe[] = reduced
       ? [{ opacity: 0 }, { opacity: 1 }]
       : [
-          { opacity: 0, transform: 'translateY(-10px) scale(0.95)', filter: 'blur(6px)' },
+          {
+            opacity: 0,
+            transform: 'perspective(1100px) rotateX(7deg) translateY(-16px) scale(0.92)',
+            clipPath: 'inset(0px 7% calc(100% - 54px) 7% round 26px)',
+            filter: 'blur(8px)',
+            offset: 0
+          },
           {
             opacity: 1,
-            transform: 'translateY(1px) scale(1.006)',
-            filter: 'blur(0px)',
-            offset: 0.72
+            transform: 'perspective(1100px) rotateX(3deg) translateY(-6px) scale(0.97)',
+            clipPath: 'inset(0px 3% calc(100% - 64px) 3% round 22px)',
+            filter: 'blur(2px)',
+            offset: 0.24,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
           },
-          { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' }
+          {
+            opacity: 1,
+            transform: 'perspective(1100px) rotateX(-1deg) translateY(2px) scale(1.008)',
+            clipPath: 'inset(0px 0px 0px 0px round 18px)',
+            filter: 'blur(0px)',
+            offset: 0.76,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+          },
+          {
+            opacity: 1,
+            transform: 'perspective(1100px) rotateX(0deg) translateY(0px) scale(1)',
+            clipPath: 'inset(0px 0px 0px 0px round 18px)',
+            filter: 'blur(0px)',
+            offset: 1
+          }
         ]
 
     const entrance = panel.animate(keyframes, {
       duration: reduced ? 100 : ANIMATION.openPanel,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      easing: 'linear',
       fill: 'both'
     })
     entrance.onfinish = () => {
       panel.style.opacity = '1'
       panel.style.transform = ''
+      panel.style.clipPath = ''
       panel.style.filter = ''
       entrance.cancel()
     }
@@ -754,15 +802,35 @@ export function Launcher(): React.JSX.Element {
     if (panel) {
       const startOpacity = Number(window.getComputedStyle(panel).opacity) || 1
       for (const animation of panel.getAnimations()) animation.cancel()
-      const keyframes = reduced
+      const keyframes: Keyframe[] = reduced
         ? [{ opacity: startOpacity }, { opacity: 0 }]
         : [
-            { opacity: startOpacity, transform: 'translateY(0) scale(1)', filter: 'blur(0px)' },
-            { opacity: 0, transform: 'translateY(-6px) scale(0.965)', filter: 'blur(4px)' }
+            {
+              opacity: startOpacity,
+              transform: 'perspective(1100px) rotateX(0deg) translateY(0) scale(1)',
+              clipPath: 'inset(0px 0px 0px 0px round 18px)',
+              filter: 'blur(0px)',
+              offset: 0
+            },
+            {
+              opacity: startOpacity * 0.85,
+              transform: 'perspective(1100px) rotateX(3deg) translateY(-4px) scale(0.97)',
+              clipPath: 'inset(0px 4% calc(100% - 58px) 4% round 22px)',
+              filter: 'blur(2px)',
+              offset: 0.58,
+              easing: 'cubic-bezier(0.4, 0, 1, 1)'
+            },
+            {
+              opacity: 0,
+              transform: 'perspective(1100px) rotateX(6deg) translateY(-12px) scale(0.93)',
+              clipPath: 'inset(0px 8% calc(100% - 54px) 8% round 26px)',
+              filter: 'blur(6px)',
+              offset: 1
+            }
           ]
       panel.animate(keyframes, {
         duration: reduced ? 90 : ANIMATION.closePanel,
-        easing: 'cubic-bezier(0.4, 0, 1, 1)',
+        easing: 'linear',
         fill: 'both'
       })
     }
@@ -1546,6 +1614,13 @@ export function Launcher(): React.JSX.Element {
             aria-modal="true"
             aria-label="Flashcast"
             onPointerMove={(event) => {
+              const last = lastPointerRef.current
+              if (!last) {
+                lastPointerRef.current = { x: event.clientX, y: event.clientY }
+              } else if (Math.hypot(event.clientX - last.x, event.clientY - last.y) > 3) {
+                keyboardGuardRef.current = false
+                lastPointerRef.current = { x: event.clientX, y: event.clientY }
+              }
               const rect = event.currentTarget.getBoundingClientRect()
               const x = ((event.clientX - rect.left) / rect.width) * 100
               const y = ((event.clientY - rect.top) / rect.height) * 100
@@ -1585,7 +1660,7 @@ export function Launcher(): React.JSX.Element {
               }
             />
 
-            <div className="fc-views">
+            <div className="fc-views" ref={viewsRef}>
               <div className={`fc-global-view${isPluginView && !pluginLeaving ? ' is-obscured' : ''}`}>
                 {bootError ? (
                   <div className="fc-error-card" role="alert">

@@ -17,7 +17,7 @@ import type { ThemeDefinition, ThemeMode, ThemePreference } from '@shared/theme'
 import { supportedThemeModes } from '@shared/theme'
 import type { BootstrapData, ThemeInspection } from '@shared/types'
 import { api } from '../bridge'
-import { FluidSelectionPill } from '../components/FluidSelectionPill'
+import { GlassButton, GlassTabs } from '../components/liquid-glass'
 import { InlineSpinner, Modal, PageHeader, Section, StatusChip } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -141,7 +141,6 @@ export function AppearancePage({
   const [installError, setInstallError] = useState<string | null>(null)
   const [uninstallTarget, setUninstallTarget] = useState<ThemeDefinition | null>(null)
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
-  const segmentedRef = useRef<HTMLDivElement>(null)
 
   const themes = data.themes ?? []
   const errors = data.themeErrors ?? []
@@ -372,28 +371,33 @@ export function AppearancePage({
           description="主题决定启动器与设置窗口的颜色、材质与对比度。"
           actions={
             <div className="settings-theme-actions">
-              <button
-                type="button"
-                className="fc-btn"
+              <GlassButton
+                material="clear"
+                size="sm"
+                icon={
+                  busy === 'reload' ? (
+                    <span className="fc-spinner" aria-hidden="true" />
+                  ) : (
+                    <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
+                  )
+                }
+                iconPosition="start"
                 onClick={() => void reloadThemes()}
                 disabled={busy !== null}
               >
-                {busy === 'reload' ? (
-                  <span className="fc-spinner" aria-hidden="true" />
-                ) : (
-                  <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
-                )}
                 重新加载
-              </button>
-              <button
-                type="button"
-                className="fc-btn fc-btn--primary"
+              </GlassButton>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                icon={<Plus size={14} strokeWidth={2} aria-hidden="true" />}
+                iconPosition="start"
                 onClick={openInstall}
                 disabled={busy !== null}
               >
-                <Plus size={14} strokeWidth={2} aria-hidden="true" />
                 安装主题
-              </button>
+              </GlassButton>
             </div>
           }
         >
@@ -521,38 +525,24 @@ export function AppearancePage({
         <Section title="外观模式" description="选择主题使用深色还是浅色变体。">
           {dualMode ? (
             <>
-              <div className="settings-segmented" ref={segmentedRef} role="radiogroup" aria-label="外观模式">
-                <FluidSelectionPill
-                  containerRef={segmentedRef}
-                  activeSelector=".settings-segmented-item.is-active"
-                  activeKey={data.prefs.theme}
-                  axis="x"
-                  variant="segment"
-                />
-                {MODE_OPTIONS.map((option) => {
-                  const active = data.prefs.theme === option.value
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      className={`settings-segmented-item${active ? ' is-active' : ''}`}
-                      disabled={busy !== null}
-                      onClick={() => {
-                        if (active || busy !== null) return
-                        void updatePrefs(
-                          { theme: option.value },
-                          `外观模式已切换为${MODE_LABELS[option.value]}`
-                        )
-                      }}
-                    >
-                      {option.icon}
-                      <span>{option.label}</span>
-                    </button>
+              <GlassTabs
+                aria-label="外观模式"
+                value={data.prefs.theme}
+                size="md"
+                className="fc-mode-glass-tabs"
+                options={MODE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                  icon: option.icon
+                }))}
+                onValueChange={(nextValue) => {
+                  if (nextValue === data.prefs.theme || busy !== null) return
+                  void updatePrefs(
+                    { theme: nextValue },
+                    `外观模式已切换为${MODE_LABELS[nextValue]}`
                   )
-                })}
-              </div>
+                }}
+              />
               <p className="settings-hint">
                 跟随系统时使用系统当前模式，当前为{data.theme === 'dark' ? '深色' : '浅色'}。
               </p>

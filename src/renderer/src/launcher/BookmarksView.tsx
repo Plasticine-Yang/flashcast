@@ -2,9 +2,9 @@ import { Bookmark, Globe, RefreshCw, SearchX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChromeBookmarksPluginPage } from '@shared/types'
 import { api } from '../bridge'
-import { FluidSelectionPill } from '../components/FluidSelectionPill'
 import { Highlight, Keycap, SkeletonRows, ErrorCard, VirtualList, scrollRowIntoView } from '../components/ui'
 import type { BookmarkRowModel } from './helpers'
+import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function BookmarksView({
   page,
@@ -153,10 +153,10 @@ export function BookmarksView({
             id="fc-results"
             aria-label="Chrome 书签"
           >
-            <FluidSelectionPill
+            <LauncherGlassSelection
               containerRef={scrollRef}
-              activeSelector={rows.length > 0 ? `[data-index="${selectedIndex}"]` : null}
-              activeKey={rows.length > 0 ? `${selectedIndex}-${rows.length}` : null}
+              selectedIndex={rows.length > 0 ? selectedIndex : -1}
+              itemCount={rows.length}
             />
             {rows.map((row, index) => (
               <BookmarkRow

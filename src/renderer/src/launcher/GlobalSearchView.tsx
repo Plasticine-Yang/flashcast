@@ -1,8 +1,8 @@
 import { SearchX } from 'lucide-react'
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { FluidSelectionPill } from '../components/FluidSelectionPill'
 import { Glyph, Highlight, Keycap, SkeletonRows, scrollRowIntoView, useDelayedFlag } from '../components/ui'
 import type { GlobalResult, GlobalSection } from './helpers'
+import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function GlobalSearchView({
   sections,
@@ -34,10 +34,10 @@ export function GlobalSearchView({
 
   return (
     <div className="fc-global-scroll fc-scroll" ref={containerRef} id="fc-results" role="listbox" aria-label="搜索结果">
-      <FluidSelectionPill
+      <LauncherGlassSelection
         containerRef={containerRef}
-        activeSelector={items.length > 0 ? `[data-index="${selectedIndex}"]` : null}
-        activeKey={items.length > 0 ? `${showNonce}-${selectedIndex}-${items.length}` : null}
+        selectedIndex={items.length > 0 ? selectedIndex : -1}
+        itemCount={items.length}
       />
       <div className="fc-stagger fc-enter" key={showNonce}>
         {sections.map((section) => {

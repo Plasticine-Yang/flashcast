@@ -2,9 +2,9 @@ import { AlertTriangle, Code2, FolderGit2, RefreshCw, SearchX, Settings } from '
 import { useEffect, useRef } from 'react'
 import { relativeTime } from '@shared/time'
 import type { EditorVariant, VscodeLikeWorkspacePluginPage } from '@shared/types'
-import { FluidSelectionPill } from '../components/FluidSelectionPill'
 import { Glyph, Highlight, Keycap, SkeletonRows, VirtualList, scrollRowIntoView } from '../components/ui'
 import { editorSubtitle, type EditorRowModel, type WorkspaceRowModel } from './helpers'
+import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function VscodeLikeWorkspaceView({
   page,
@@ -167,10 +167,10 @@ export function VscodeLikeWorkspaceView({
             id="fc-results"
             aria-label={title}
           >
-            <FluidSelectionPill
+            <LauncherGlassSelection
               containerRef={scrollRef}
-              activeSelector={rowsCount > 0 ? `[data-index="${selectedIndex}"]` : null}
-              activeKey={rowsCount > 0 ? `${mode}-${selectedIndex}-${rowsCount}` : null}
+              selectedIndex={rowsCount > 0 ? selectedIndex : -1}
+              itemCount={rowsCount}
             />
             {mode === 'picker'
               ? editorRows.map((row, index) => (
