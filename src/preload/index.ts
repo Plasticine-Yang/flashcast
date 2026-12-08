@@ -20,6 +20,7 @@ import type {
   PlatformId,
   ShortcutError,
   ShortcutInfo,
+  SnippetItem,
   ThemeInspection,
   ThemePackError,
   UpdateState,
@@ -44,6 +45,7 @@ const eventNames = new Set<EventName>([
   'launcher:open-plugin',
   'apps:changed',
   'clipboard:changed',
+  'snippets:changed',
   'plugins:changed',
   'theme:changed',
   'themes:changed',
@@ -76,6 +78,14 @@ const api: FlashcastApi = {
     invoke<ActionResult>(IPC.activateClipboard, itemId, options),
   deleteClipboard: (itemId) => invoke<ActionResult>(IPC.deleteClipboard, itemId),
   clearClipboard: () => invoke<ActionResult>(IPC.clearClipboard),
+
+  getSnippets: () => invoke<SnippetItem[]>(IPC.getSnippets),
+  saveSnippet: (input) =>
+    invoke<{ item: SnippetItem; items: SnippetItem[] }>(IPC.saveSnippet, input),
+  deleteSnippet: (snippetId) =>
+    invoke<{ ok: boolean; items: SnippetItem[] }>(IPC.deleteSnippet, snippetId),
+  activateSnippet: (snippetId, options) =>
+    invoke<ActionResult>(IPC.activateSnippet, snippetId, options),
 
   openChromeBookmark: (bookmark) => invoke<ActionResult>(IPC.openChromeBookmark, bookmark),
   openEditorWorkspace: (workspaceId, options) =>

@@ -7,7 +7,10 @@ import type {
   PluginPage,
   PluginSettingsPage,
   PluginSummary,
-  SettingsField
+  SettingsField,
+  SnippetInput,
+  SnippetItem,
+  SnippetsPluginPage
 } from '@shared/types'
 import { join } from 'node:path'
 import type { ConfigStore } from './config-store'
@@ -19,6 +22,7 @@ import {
   CHROME_DEFAULTS,
   CLIPBOARD_DEFAULTS,
   CLIPBOARD_MANIFEST,
+  SNIPPETS_MANIFEST,
   VSCODE_LIKE_WORKSPACE_MANIFEST
 } from './builtins/manifests'
 import {
@@ -29,12 +33,14 @@ import {
   readChromeBookmarks
 } from './chrome-bookmarks'
 import { MAC_FULL_DISK_ACCESS_HINT } from './native-paste'
+import type { SnippetsService } from './snippets-service'
 import type { VscodeLikeWorkspaceService } from './vscode-like-workspace/service'
 
 export class PluginService {
   constructor(
     private readonly config: ConfigStore,
     private readonly clipboard: ClipboardService,
+    private readonly snippets: SnippetsService,
     private readonly external: ExternalPluginManager,
     private readonly editors: VscodeLikeWorkspaceService,
     private readonly platform: PlatformId
@@ -53,6 +59,7 @@ export class PluginService {
     if (pluginId === CLIPBOARD_MANIFEST.id) return this.clipboardPage()
     if (pluginId === CHROME_BOOKMARKS_MANIFEST.id) return this.chromePage()
     if (pluginId === VSCODE_LIKE_WORKSPACE_MANIFEST.id) return this.editors.getPage()
+    if (pluginId === SNIPPETS_MANIFEST.id) return this.snippetsPage()
     return this.external.getPage(pluginId, '')
   }
 
@@ -62,6 +69,17 @@ export class PluginService {
 
   async activateExternal(pluginId: string, itemId: string, alt: boolean): Promise<ActionResult> {
     return this.external.activate(pluginId, itemId, { alt })
+  }
+
+  private async snippetsPage(): Promise<SnippetsPluginPage> {
+    return {
+      kind: 'snippets',
+      pluginId: SNIPPETS_MANIFEST.id,
+      title: SNIPPETS_MANIFEST.name,
+      placeholder: '搜索快速片段…',
+      searchable: true,
+      items: this.snippets.getItems()
+    }
   }
 
   private async clipboardPage(): Promise<ClipboardPluginPage> {
@@ -285,6 +303,25 @@ export class PluginService {
   async clearClipboard(): Promise<ActionResult> {
     await this.clipboard.clear()
     return { ok: true, toast: { message: '已清空剪切板记录', tone: 'success' } }
+  }
+
+  getSnippets(): SnippetItem[] {
+    return this.snippets.getItems()
+  }
+
+  async saveSnippet(input: SnippetInput): Promise<{ item: SnippetItem; items: SnippetItem[] }> {
+    return this.snippets.save(input)
+  }
+
+  async deleteSnippet(id: string): Promise<{ ok: boolean; items: SnippetItem[] }> {
+    return this.snippets.delete(id)
+  }
+
+  async activateSnippet(id: string, paste: boolean): Promise<ActionResult> {
+    const result = await this.snippets.activate(id)
+    return result.ok
+      ? { ok: true, close: true, paste }
+      : { ok: false, error: result.error }
   }
 
   getProfiles(): Promise<{ profiles: ChromeProfile[]; userDataDir: string }> {

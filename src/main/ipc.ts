@@ -82,6 +82,27 @@ export function registerIpcHandlers(application: FlashcastApplication): void {
   )
   ipcMain.handle(IPC.clearClipboard, async () => application.clearClipboard())
 
+  ipcMain.handle(IPC.getSnippets, async () => application.getSnippets())
+  ipcMain.handle(IPC.saveSnippet, async (_event, input: unknown) => {
+    const record = asRecord(input, '快速片段')
+    return application.saveSnippet({
+      id: typeof record.id === 'string' && record.id ? record.id : undefined,
+      name: requireString(record.name, '片段名称'),
+      keyword: typeof record.keyword === 'string' ? record.keyword : undefined,
+      content: requireString(record.content, '片段内容')
+    })
+  })
+  ipcMain.handle(IPC.deleteSnippet, async (_event, snippetId: unknown) =>
+    application.deleteSnippet(requireString(snippetId, '片段 id'))
+  )
+  ipcMain.handle(IPC.activateSnippet, async (_event, snippetId: unknown, options: unknown) => {
+    const opts = asRecord(options ?? {}, '选项')
+    return application.activateSnippet(
+      requireString(snippetId, '片段 id'),
+      { paste: opts.paste === true }
+    )
+  })
+
   ipcMain.handle(IPC.openChromeBookmark, async (_event, bookmark: unknown) => {
     const record = asRecord(bookmark, '书签')
     return application.openChromeBookmark({

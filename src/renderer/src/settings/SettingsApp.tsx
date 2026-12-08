@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { BootstrapData } from '@shared/types'
 import { isUpdateActionable } from '@shared/update'
 import { api } from '../bridge'
-import { GlassLens } from '../components/liquid-glass'
+import { GlassButton, GlassLens } from '../components/liquid-glass'
 import { Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
@@ -158,9 +158,9 @@ export function SettingsApp(): React.JSX.Element {
           <Logo size={44} />
           <h1>无法打开设置</h1>
           <p>{error}</p>
-          <button type="button" className="fc-btn" onClick={() => void load()}>
+          <GlassButton material="clear" size="sm" onClick={() => void load()}>
             重试
-          </button>
+          </GlassButton>
         </div>
       </div>
     )

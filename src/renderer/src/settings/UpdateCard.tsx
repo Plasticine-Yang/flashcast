@@ -11,6 +11,7 @@ import type { BootstrapData, UpdateState } from '@shared/types'
 import { relativeTime } from '@shared/time'
 import { formatBytes, plainReleaseNotes, updatePercent } from '@shared/update'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
 import { InlineSpinner, Logo, StatusChip } from './components'
 
 type Tone = 'default' | 'success' | 'warning' | 'danger'
@@ -260,45 +261,60 @@ export function UpdateCard({
 
       <div className="settings-update-actions">
         {primary ? (
-          <button
-            type="button"
-            className="fc-btn fc-btn--primary"
+          <GlassButton
+            material="tinted"
+            size="sm"
+            className="fc-glass-btn-primary"
+            icon={primary.icon}
+            iconPosition="start"
             onClick={() => void run(primary.key)}
             disabled={busy !== null || (primary.key === 'install' && !update?.canInstall)}
           >
-            {primary.icon}
             {primary.label}
-          </button>
+          </GlassButton>
         ) : null}
 
         {(phase === 'idle' || phase === 'latest' || phase === 'unsupported') && (
-          <button
-            type="button"
-            className="fc-btn"
+          <GlassButton
+            material="clear"
+            size="sm"
+            icon={
+              busy === 'check' ? (
+                <span className="fc-spinner" aria-hidden="true" />
+              ) : (
+                <RefreshCw size={13} strokeWidth={2} aria-hidden="true" />
+              )
+            }
+            iconPosition="start"
             onClick={() => void run('check')}
             disabled={busy === 'check'}
           >
-            {busy === 'check' ? (
-              <span className="fc-spinner" aria-hidden="true" />
-            ) : (
-              <RefreshCw size={13} strokeWidth={2} aria-hidden="true" />
-            )}
             检查更新
-          </button>
+          </GlassButton>
         )}
 
         {phase === 'downloading' ? (
-          <button type="button" className="fc-btn fc-btn--ghost" onClick={() => void run('cancel')}>
-            <X size={13} strokeWidth={2} aria-hidden="true" />
+          <GlassButton
+            material="clear"
+            size="sm"
+            icon={<X size={13} strokeWidth={2} aria-hidden="true" />}
+            iconPosition="start"
+            onClick={() => void run('cancel')}
+          >
             取消下载
-          </button>
+          </GlassButton>
         ) : null}
 
         {phase === 'ready' ? (
-          <button type="button" className="fc-btn fc-btn--ghost" onClick={() => void run('reveal')}>
-            <FolderOpen size={13} strokeWidth={2} aria-hidden="true" />
+          <GlassButton
+            material="clear"
+            size="sm"
+            icon={<FolderOpen size={13} strokeWidth={2} aria-hidden="true" />}
+            iconPosition="start"
+            onClick={() => void run('reveal')}
+          >
             打开安装包位置
-          </button>
+          </GlassButton>
         ) : null}
 
         {(update?.releaseUrl ?? '') !== '' ? (

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import type { BootstrapData, PermissionStatus } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
+import { Switch } from '../components/ui'
 import { PageHeader, Section, Row, Select, InlineSpinner } from './components'
 
 export function GeneralPage({
@@ -76,28 +78,26 @@ export function GeneralPage({
                 : '登录系统后自动启动并常驻菜单栏 / 托盘。'
             }
           >
-            <button
-              type="button"
-              className="fc-switch"
-              role="switch"
-              aria-checked={data.prefs.launchAtLogin}
-              aria-label="开机自启"
+            <Switch
+              checked={data.prefs.launchAtLogin}
               disabled={busy}
-              onClick={() => void update({ launchAtLogin: !data.prefs.launchAtLogin })}
+              label="开机自启"
+              onChange={(next) => void update({ launchAtLogin: next })}
             />
           </Row>
           <Row
             label="全局快捷键"
             description={`${keycapParts(data.prefs.hotkeys.launcher, data.platform).join(' ')} 唤起启动器，可在快捷键页单独调整。`}
           >
-            <button
-              type="button"
-              className="settings-link-button"
+            <GlassButton
+              material="clear"
+              size="sm"
+              icon={<Keyboard size={14} strokeWidth={1.5} aria-hidden="true" />}
+              iconPosition="start"
               onClick={() => onNavigate('shortcuts')}
             >
-              <Keyboard size={14} strokeWidth={1.5} aria-hidden="true" />
               管理快捷键
-            </button>
+            </GlassButton>
           </Row>
         </Section>
 
@@ -116,28 +116,28 @@ export function GeneralPage({
               }
             >
               <div className="settings-inline-actions">
-                <button
-                  type="button"
-                  className="settings-link-button"
+                <GlassButton
+                  material="clear"
+                  size="sm"
                   onClick={() => void api.openSystemSettings('accessibility')}
                 >
                   打开辅助功能设置
-                </button>
-                <button
-                  type="button"
-                  className="settings-link-button"
+                </GlassButton>
+                <GlassButton
+                  material="clear"
+                  size="sm"
                   onClick={() => void refreshPermission()}
                 >
                   重新检查
-                </button>
+                </GlassButton>
                 {permission?.needsAttention ? (
-                  <button
-                    type="button"
-                    className="settings-link-button"
+                  <GlassButton
+                    material="clear"
+                    size="sm"
                     onClick={() => void resetPermission()}
                   >
                     重置旧授权
-                  </button>
+                  </GlassButton>
                 ) : null}
               </div>
             </Row>

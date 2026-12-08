@@ -1,9 +1,12 @@
-import { AlertTriangle, Check, Trash2 } from 'lucide-react'
+import { AlertTriangle, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EditorWorkspace } from '@shared/types'
 import { matchFields } from '@shared/fuzzy'
 import { relativeTime } from '@shared/time'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
+import { Checkbox as LiquidCheckbox } from '../components/liquid-glass/controls/Checkbox'
+import { useThemeGlassColors } from '../components/LiquidThemeBridge'
 import { Highlight, scrollRowIntoView } from '../components/ui'
 
 type Filter = 'all' | 'missing' | 'remote'
@@ -40,6 +43,7 @@ export function WorkspaceCleanupView({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const { mode, accentFill } = useThemeGlassColors()
 
   const workspaces = target.workspaces
   const running = target.running
@@ -171,21 +175,25 @@ export function WorkspaceCleanupView({
         </button>
         <h1 className="fc-settings-title">{target.name} · 工作区</h1>
         <div className="fc-plugin-head-actions">
-          <button
-            type="button"
-            className={`fc-btn${armed ? ' fc-btn--danger' : ''}`}
+          <GlassButton
+            material={armed ? 'tinted' : 'clear'}
+            size="sm"
+            className={armed ? 'fc-glass-btn-danger' : ''}
+            icon={
+              busy ? (
+                <span className="fc-spinner" aria-hidden="true" />
+              ) : (
+                <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
+              )
+            }
+            iconPosition="start"
             disabled={busy || selectedCount === 0}
             onClick={() => void remove()}
           >
-            {busy ? (
-              <span className="fc-spinner" aria-hidden="true" />
-            ) : (
-              <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
-            )}
             {armed
               ? `再按一次删除 ${selectedCount} 项`
               : `删除选中${selectedCount > 0 ? ` (${selectedCount})` : ''}`}
-          </button>
+          </GlassButton>
         </div>
       </div>
 
@@ -294,8 +302,18 @@ export function WorkspaceCleanupView({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => toggle(workspace.id)}
               >
-                <span className={`fc-checkbox${checked ? ' is-checked' : ''}`} aria-hidden="true">
-                  {checked ? <Check size={11} strokeWidth={2.5} /> : null}
+                <span
+                  className="fc-liquid-checkbox-wrap"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <LiquidCheckbox
+                    checked={checked}
+                    onChange={() => toggle(workspace.id)}
+                    label=""
+                    size="sm"
+                    theme={mode}
+                    color={accentFill}
+                  />
                 </span>
                 <span className="fc-cleanup-main">
                   <span className="fc-cleanup-name">

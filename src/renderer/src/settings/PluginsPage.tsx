@@ -12,6 +12,8 @@ import {
 import { useState } from 'react'
 import type { BootstrapData, PluginInspection, PluginSummary } from '@shared/types'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
+import { GlassInput } from '../components/liquid-glass/glass-input'
 import { Glyph, Switch } from '../components/ui'
 import {
   InlineSpinner,
@@ -145,10 +147,16 @@ export function PluginsPage({
         title="插件"
         description="安装、更新与启停扩展。插件自身的设置页由插件维护，不在这里显示。"
         actions={
-          <button type="button" className="settings-primary-button" onClick={() => setInstallOpen(true)}>
-            <Plus size={14} strokeWidth={2} aria-hidden="true" />
+          <GlassButton
+            material="tinted"
+            size="sm"
+            className="fc-glass-btn-primary"
+            icon={<Plus size={14} strokeWidth={2} aria-hidden="true" />}
+            iconPosition="start"
+            onClick={() => setInstallOpen(true)}
+          >
             安装插件
-          </button>
+          </GlassButton>
         }
       />
       <div className="settings-stack">
@@ -198,23 +206,27 @@ export function PluginsPage({
                     </StatusChip>
                     <Switch
                       checked={plugin.enabled}
+                      disabled={togglingId === plugin.id}
                       onChange={() => void toggle(plugin)}
                       label={`${plugin.enabled ? '停用' : '启用'} ${plugin.name}`}
                     />
                     {external ? (
-                      <button
-                        type="button"
-                        className="settings-ghost-button"
+                      <GlassButton
+                        material="clear"
+                        size="sm"
+                        icon={
+                          updatingId === plugin.id ? (
+                            <span className="fc-spinner" aria-hidden="true" />
+                          ) : (
+                            <RefreshCw size={12} strokeWidth={1.75} aria-hidden="true" />
+                          )
+                        }
+                        iconPosition="start"
                         onClick={() => void update(plugin)}
                         disabled={updatingId === plugin.id}
                       >
-                        {updatingId === plugin.id ? (
-                          <span className="fc-spinner" aria-hidden="true" />
-                        ) : (
-                          <RefreshCw size={12} strokeWidth={1.75} aria-hidden="true" />
-                        )}
                         更新
-                      </button>
+                      </GlassButton>
                     ) : null}
                     {external ? (
                       <div className="settings-menu-anchor">
@@ -286,33 +298,37 @@ export function PluginsPage({
         footer={
           inspection ? (
             <>
-              <button type="button" className="fc-btn" onClick={() => setInspection(null)} disabled={installing}>
+              <GlassButton material="clear" size="sm" onClick={() => setInspection(null)} disabled={installing}>
                 重新检查
-              </button>
-              <button
-                type="button"
-                className="fc-btn fc-btn--primary"
+              </GlassButton>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                icon={installing ? <span className="fc-spinner" aria-hidden="true" /> : <Download size={13} strokeWidth={1.75} aria-hidden="true" />}
+                iconPosition="start"
                 onClick={() => void install()}
                 disabled={installing || (inspection.alreadyInstalled && inspection.manifest.builtin)}
               >
-                {installing ? <span className="fc-spinner" aria-hidden="true" /> : <Download size={13} strokeWidth={1.75} />}
                 确认安装
-              </button>
+              </GlassButton>
             </>
           ) : (
             <>
-              <button type="button" className="fc-btn" onClick={closeInstall}>
+              <GlassButton material="clear" size="sm" onClick={closeInstall}>
                 取消
-              </button>
-              <button
-                type="button"
-                className="fc-btn fc-btn--primary"
+              </GlassButton>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                icon={inspecting ? <span className="fc-spinner" aria-hidden="true" /> : undefined}
+                iconPosition="start"
                 disabled={!installInput.trim() || inspecting}
                 onClick={() => void inspect()}
               >
-                {inspecting ? <span className="fc-spinner" aria-hidden="true" /> : null}
                 检查插件
-              </button>
+              </GlassButton>
             </>
           )
         }
@@ -322,9 +338,11 @@ export function PluginsPage({
             <label className="settings-field-label" htmlFor="plugin-source">
               插件来源
             </label>
-            <input
+            <GlassInput
               id="plugin-source"
-              className="settings-input"
+              size="md"
+              className="w-full"
+              clearLabel="清空来源"
               value={installInput}
               onChange={(event) => setInstallInput(event.target.value)}
               placeholder="https://github.com/user/flashcast-plugin 或 /path/to/plugin"
@@ -419,13 +437,19 @@ export function PluginsPage({
         width={420}
         footer={
           <>
-            <button type="button" className="fc-btn" onClick={() => setUninstallTarget(null)}>
+            <GlassButton material="clear" size="sm" onClick={() => setUninstallTarget(null)}>
               取消
-            </button>
-            <button type="button" className="fc-btn fc-btn--danger" onClick={() => void uninstall()}>
-              <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
+            </GlassButton>
+            <GlassButton
+              material="tinted"
+              size="sm"
+              className="fc-glass-btn-danger"
+              icon={<Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />}
+              iconPosition="start"
+              onClick={() => void uninstall()}
+            >
               确认卸载
-            </button>
+            </GlassButton>
           </>
         }
       >

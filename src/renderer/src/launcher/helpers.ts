@@ -7,10 +7,11 @@ import type {
   CommandEntry,
   EditorVariant,
   EditorWorkspace,
-  PluginSummary
+  PluginSummary,
+  SnippetItem
 } from '@shared/types'
 
-export type GlobalKind = 'plugin' | 'app' | 'command'
+export type GlobalKind = 'plugin' | 'snippet' | 'app' | 'command'
 
 /** Outranks any literal application match so triggers stay at the top. */
 const EXACT_TRIGGER_SCORE = 2400
@@ -41,10 +42,12 @@ export function buildGlobalSections(
   plugins: PluginSummary[],
   apps: AppEntry[] | null,
   commands: CommandEntry[],
-  query: string
+  query: string,
+  snippets: SnippetItem[] = []
 ): GlobalSection[] {
   const trimmed = query.trim()
   const enabledPlugins = plugins.filter((plugin) => plugin.enabled)
+  const snippetsEnabled = enabledPlugins.some((plugin) => plugin.id === 'snippets')
 
   const pluginItems = enabledPlugins
     .flatMap((plugin): GlobalResult[] => {
@@ -98,6 +101,42 @@ export function buildGlobalSections(
       ]
     })
 
+  const snippetItems: GlobalResult[] =
+    !trimmed || !snippetsEnabled
+      ? []
+      : snippets
+          .map((snippet): GlobalResult | null => {
+            const compactContent = snippet.content.replace(/\s+/g, ' ').trim()
+            const keywordPrefix = snippet.keyword ? `${snippet.keyword} · ` : ''
+            const subtitle = `${keywordPrefix}${compactContent}`
+            const match = matchFields(trimmed, [
+              snippet.name,
+              snippet.keyword ?? '',
+              compactContent
+            ])
+            if (!match) return null
+            const lower = trimmed.toLowerCase()
+            const exactKeyword =
+              Boolean(snippet.keyword) && snippet.keyword!.toLowerCase() === lower
+            const exactName = snippet.name.toLowerCase() === lower
+            const subtitleIndices = [
+              ...(match.indices[1] ?? []),
+              ...(match.indices[2] ?? []).map((index) => index + keywordPrefix.length)
+            ]
+            return {
+              id: `snippet:${snippet.id}`,
+              kind: 'snippet',
+              refId: snippet.id,
+              title: snippet.name,
+              subtitle,
+              iconKey: 'snippet',
+              titleIndices: match.indices[0] ?? [],
+              subtitleIndices,
+              score: exactKeyword || exactName ? EXACT_TRIGGER_SCORE : match.score + 120
+            }
+          })
+          .filter((item): item is GlobalResult => item !== null)
+
   const appItems = (apps ?? [])
     .map((app): GlobalResult | null => {
       const keywordText = app.keywords.join(' ')
@@ -145,11 +184,13 @@ export function buildGlobalSections(
     appItems.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'))
   } else {
     pluginItems.sort((a, b) => b.score - a.score)
+    snippetItems.sort((a, b) => b.score - a.score)
     appItems.sort((a, b) => b.score - a.score)
     commandItems.sort((a, b) => b.score - a.score)
   }
 
   const allSections: Array<GlobalSection & { best: number }> = [
+    { key: 'snippet', title: '快速片段', items: snippetItems, best: snippetItems[0]?.score ?? -1 },
     { key: 'plugin', title: '插件', items: pluginItems, best: pluginItems[0]?.score ?? -1 },
     { key: 'app', title: '应用', items: appItems, best: appItems[0]?.score ?? -1 },
     { key: 'command', title: '命令', items: commandItems, best: commandItems[0]?.score ?? -1 }
@@ -389,6 +430,37 @@ export function buildExternalRows(
       subtitleIndices: match?.indices[1] ?? []
     }
   })
+}
+
+export interface SnippetRowModel {
+  item: SnippetItem
+  titleIndices: number[]
+  subtitle: string
+  subtitleIndices: number[]
+  meta: string
+  score: number
+}
+
+export function buildSnippetRows(items: SnippetItem[], query: string): SnippetRowModel[] {
+  const trimmed = query.trim()
+  const rows: SnippetRowModel[] = []
+  for (const item of items) {
+    const compact = item.content.replace(/\s+/g, ' ').trim()
+    const match = trimmed
+      ? matchFields(trimmed, [item.name, item.keyword ?? '', compact])
+      : { score: 0, indices: [[], [], []] }
+    if (!match) continue
+    rows.push({
+      item,
+      titleIndices: match.indices[0] ?? [],
+      subtitle: compact,
+      subtitleIndices: match.indices[2] ?? [],
+      meta: item.keyword || (item.lastUsedAt ? relativeTime(item.lastUsedAt) : relativeTime(item.updatedAt)),
+      score: match.score
+    })
+  }
+  if (trimmed) rows.sort((a, b) => b.score - a.score)
+  return rows
 }
 
 export function mediaUrl(path: string | undefined): string | undefined {

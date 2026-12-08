@@ -1,7 +1,8 @@
-import { AlertTriangle, Check, ChevronDown, X } from 'lucide-react'
+import { AlertTriangle, Check, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { GitSyncState, PlatformId } from '@shared/types'
+import { GlassSelect } from '../components/liquid-glass/glass-select'
 
 export function Logo({ size = 28 }: { size?: number }): React.JSX.Element {
   return (
@@ -112,22 +113,17 @@ export function Select({
   label: string
 }): React.JSX.Element {
   return (
-    <div className="settings-select-wrap">
-      <select
-        className="settings-select"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        disabled={disabled}
-        aria-label={label}
-      >
-        {options.map((option) => (
-          <option value={option.value} key={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
-    </div>
+    <GlassSelect
+      label={label}
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next)
+      }}
+      options={options}
+      disabled={disabled}
+      tempo="quick"
+      className="fc-glass-select-inline"
+    />
   )
 }
 

@@ -2,6 +2,7 @@ import { AlertTriangle, Code2, FolderGit2, RefreshCw, SearchX, Settings } from '
 import { useEffect, useRef } from 'react'
 import { relativeTime } from '@shared/time'
 import type { EditorVariant, VscodeLikeWorkspacePluginPage } from '@shared/types'
+import { GlassButton } from '../components/liquid-glass'
 import { Glyph, Highlight, Keycap, SkeletonRows, VirtualList, scrollRowIntoView } from '../components/ui'
 import { editorSubtitle, type EditorRowModel, type WorkspaceRowModel } from './helpers'
 import { LauncherGlassSelection } from './LauncherGlassSelection'
@@ -84,13 +85,23 @@ export function VscodeLikeWorkspaceView({
               支持 VS Code、Trae、Cursor、Windsurf、VSCodium 等基于 VS Code 的产品。安装后重新扫描即可。
             </div>
             <div className="fc-empty-actions">
-              <button type="button" className="fc-btn fc-btn--primary" onClick={onSettings}>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                onClick={onSettings}
+              >
                 打开设置
-              </button>
-              <button type="button" className="fc-btn" onClick={onRetry}>
-                <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
+              </GlassButton>
+              <GlassButton
+                material="clear"
+                size="sm"
+                icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
+                iconPosition="start"
+                onClick={onRetry}
+              >
                 重新扫描
-              </button>
+              </GlassButton>
             </div>
           </div>
         ) : rowsCount === 0 ? (
@@ -114,14 +125,24 @@ export function VscodeLikeWorkspaceView({
                 在 {activeVariant?.name ?? '编辑器'} 中打开一个文件夹或 .code-workspace 文件后，这里会自动出现。
               </div>
               <div className="fc-empty-actions">
-                <button type="button" className="fc-btn" onClick={onRetry}>
-                  <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
+                <GlassButton
+                  material="clear"
+                  size="sm"
+                  icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
+                  iconPosition="start"
+                  onClick={onRetry}
+                >
                   重新扫描
-                </button>
-                <button type="button" className="fc-btn fc-btn--ghost" onClick={onSettings}>
-                  <Settings size={13} strokeWidth={1.75} aria-hidden="true" />
+                </GlassButton>
+                <GlassButton
+                  material="clear"
+                  size="sm"
+                  icon={<Settings size={13} strokeWidth={1.75} aria-hidden="true" />}
+                  iconPosition="start"
+                  onClick={onSettings}
+                >
                   设置
-                </button>
+                </GlassButton>
               </div>
             </div>
           )

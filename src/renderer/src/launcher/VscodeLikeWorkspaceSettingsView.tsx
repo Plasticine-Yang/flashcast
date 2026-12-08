@@ -7,6 +7,8 @@ import type {
   VscodeLikeWorkspaceSettingsPage
 } from '@shared/types'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
+import { Switch } from '../components/ui'
 import { WorkspaceCleanupView, type CleanupTarget } from './WorkspaceCleanupView'
 
 interface VariantDraft {
@@ -234,29 +236,34 @@ export function VscodeLikeWorkspaceSettingsView({
         </button>
         <h1 className="fc-settings-title">{page.title}</h1>
         <div className="fc-plugin-head-actions">
-          <button
-            type="button"
-            className="fc-btn fc-btn--ghost"
+          <GlassButton
+            material="clear"
+            size="sm"
+            icon={
+              <RefreshCw
+                size={13}
+                strokeWidth={1.75}
+                className={rescanning ? 'fc-spin' : undefined}
+                aria-hidden="true"
+              />
+            }
+            iconPosition="start"
             onClick={() => void rescan()}
             disabled={rescanning}
           >
-            <RefreshCw
-              size={13}
-              strokeWidth={1.75}
-              className={rescanning ? 'fc-spin' : undefined}
-              aria-hidden="true"
-            />
             重新扫描
-          </button>
-          <button
-            type="button"
-            className="fc-btn fc-btn--primary"
+          </GlassButton>
+          <GlassButton
+            material="tinted"
+            size="sm"
+            className="fc-glass-btn-primary"
+            icon={<Save size={13} strokeWidth={1.75} aria-hidden="true" />}
+            iconPosition="start"
             onClick={() => void save()}
             disabled={saving || !hasVariants}
           >
-            <Save size={13} strokeWidth={1.75} aria-hidden="true" />
             {saving ? '保存中…' : '保存'}
-          </button>
+          </GlassButton>
         </div>
       </div>
 
@@ -293,13 +300,10 @@ export function VscodeLikeWorkspaceSettingsView({
                           {variant.version ? `v${variant.version}` : '版本未知'}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        className="fc-switch"
-                        role="switch"
-                        aria-checked={draft.enabled}
-                        aria-label={`启用 ${variant.name}`}
-                        onClick={() => updateEnabled(variant.id, !draft.enabled)}
+                      <Switch
+                        checked={draft.enabled}
+                        label={`启用 ${variant.name}`}
+                        onChange={(next) => updateEnabled(variant.id, next)}
                       />
                     </div>
                     <div className="fc-editor-setting-path" title={variant.dataDir}>
@@ -383,9 +387,9 @@ export function VscodeLikeWorkspaceSettingsView({
                       ) : null}
                     </div>
                     <div className="fc-cleanup-setting-actions">
-                      <button
-                        type="button"
-                        className="fc-btn"
+                      <GlassButton
+                        material="clear"
+                        size="sm"
                         disabled={stats.total === 0}
                         onClick={() => {
                           setArmedMissing(null)
@@ -393,20 +397,24 @@ export function VscodeLikeWorkspaceSettingsView({
                         }}
                       >
                         选择并删除…
-                      </button>
-                      <button
-                        type="button"
-                        className={`fc-btn${armed ? ' fc-btn--danger' : ' fc-btn--ghost'}`}
+                      </GlassButton>
+                      <GlassButton
+                        material={armed ? 'tinted' : 'clear'}
+                        size="sm"
+                        className={armed ? 'fc-glass-btn-danger' : ''}
+                        icon={
+                          busy ? (
+                            <span className="fc-spinner" aria-hidden="true" />
+                          ) : (
+                            <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
+                          )
+                        }
+                        iconPosition="start"
                         disabled={stats.missing === 0 || busy}
                         onClick={() => void deleteMissing(variant.id)}
                       >
-                        {busy ? (
-                          <span className="fc-spinner" aria-hidden="true" />
-                        ) : (
-                          <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
-                        )}
                         {armed ? '再按一次确认' : `删除不存在的 (${stats.missing})`}
-                      </button>
+                      </GlassButton>
                     </div>
                   </section>
                 )
@@ -423,30 +431,24 @@ export function VscodeLikeWorkspaceSettingsView({
         <div className="fc-fields">
           <div className="fc-field">
             <span className="fc-field-label">包含远程工作区</span>
-            <button
-              type="button"
-              className="fc-switch"
-              role="switch"
-              aria-checked={options.includeRemote}
-              aria-label="包含远程工作区"
-              onClick={() => {
+            <Switch
+              checked={options.includeRemote}
+              label="包含远程工作区"
+              onChange={(next) => {
                 setSaved(false)
-                setOptions((current) => ({ ...current, includeRemote: !current.includeRemote }))
+                setOptions((current) => ({ ...current, includeRemote: next }))
               }}
             />
             <span className="fc-field-description">SSH、WSL、Dev Container 打开的工作区也会出现在列表里</span>
           </div>
           <div className="fc-field">
             <span className="fc-field-label">隐藏不存在的路径</span>
-            <button
-              type="button"
-              className="fc-switch"
-              role="switch"
-              aria-checked={options.hideMissing}
-              aria-label="隐藏不存在的路径"
-              onClick={() => {
+            <Switch
+              checked={options.hideMissing}
+              label="隐藏不存在的路径"
+              onChange={(next) => {
                 setSaved(false)
-                setOptions((current) => ({ ...current, hideMissing: !current.hideMissing }))
+                setOptions((current) => ({ ...current, hideMissing: next }))
               }}
             />
             <span className="fc-field-description">工作区目录已被删除时不显示</span>

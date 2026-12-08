@@ -3,6 +3,8 @@ import { useState } from 'react'
 import type { BootstrapData, GitDiffResult } from '@shared/types'
 import { formatDateTime, relativeTime } from '@shared/time'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
+import { Switch } from '../components/ui'
 import { InlineSpinner, Modal, PageHeader, Row, Section, SyncChip } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -85,10 +87,16 @@ export function WorkspacePage({
         title="工作区"
         description="工作区是一个 Git 仓库，集中保存 Flashcast 配置与每个插件的设置。"
         actions={
-          <button type="button" className="settings-ghost-button" onClick={() => void refresh()} disabled={busy}>
-            <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
+          <GlassButton
+            material="clear"
+            size="sm"
+            icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
+            iconPosition="start"
+            onClick={() => void refresh()}
+            disabled={busy}
+          >
             刷新状态
-          </button>
+          </GlassButton>
         }
       />
       <div className="settings-stack">
@@ -156,9 +164,11 @@ export function WorkspacePage({
           ) : null}
 
           <div className="settings-workspace-actions">
-            <button
-              type="button"
-              className="fc-btn"
+            <GlassButton
+              material="clear"
+              size="sm"
+              icon={<FolderOpen size={13} strokeWidth={1.75} aria-hidden="true" />}
+              iconPosition="start"
               onClick={async () => {
                 try {
                   await api.openWorkspaceFolder()
@@ -167,31 +177,39 @@ export function WorkspacePage({
                 }
               }}
             >
-              <FolderOpen size={13} strokeWidth={1.75} aria-hidden="true" />
               在文件管理器中打开
-            </button>
-            <button type="button" className="fc-btn" onClick={() => void openDiff()}>
+            </GlassButton>
+            <GlassButton material="clear" size="sm" onClick={() => void openDiff()}>
               查看差异
-            </button>
+            </GlassButton>
             {workspace.conflict ? (
-              <button
-                type="button"
-                className="fc-btn fc-btn--danger"
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-danger"
+                icon={<AlertTriangle size={13} strokeWidth={1.75} aria-hidden="true" />}
+                iconPosition="start"
                 onClick={() => void openDiff()}
               >
-                <AlertTriangle size={13} strokeWidth={1.75} aria-hidden="true" />
                 处理冲突
-              </button>
+              </GlassButton>
             ) : null}
-            <button
-              type="button"
-              className="fc-btn"
+            <GlassButton
+              material="clear"
+              size="sm"
+              icon={
+                choosing ? (
+                  <span className="fc-spinner" aria-hidden="true" />
+                ) : (
+                  <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
+                )
+              }
+              iconPosition="start"
               onClick={() => void choose()}
               disabled={choosing}
             >
-              {choosing ? <span className="fc-spinner" aria-hidden="true" /> : <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />}
               重新关联仓库
-            </button>
+            </GlassButton>
           </div>
         </div>
 
@@ -205,14 +223,11 @@ export function WorkspacePage({
           >
             <span className="settings-row-inline">
               {autoCommitBusy ? <InlineSpinner /> : null}
-              <button
-                type="button"
-                className="fc-switch"
-                role="switch"
-                aria-checked={workspace.autoCommit}
-                aria-label="自动提交并推送"
+              <Switch
+                checked={workspace.autoCommit}
                 disabled={autoCommitBusy || !workspace.isRepo}
-                onClick={() => void toggleAutoCommit()}
+                label="自动提交并推送"
+                onChange={() => void toggleAutoCommit()}
               />
             </span>
           </Row>
@@ -245,9 +260,9 @@ export function WorkspacePage({
         onClose={() => setDiffOpen(false)}
         width={700}
         footer={
-          <button type="button" className="fc-btn" onClick={() => setDiffOpen(false)}>
+          <GlassButton material="clear" size="sm" onClick={() => setDiffOpen(false)}>
             关闭
-          </button>
+          </GlassButton>
         }
       >
         {diffLoading ? (

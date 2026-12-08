@@ -1,7 +1,9 @@
-import { AlertTriangle, ArrowLeft, Check, ChevronDown, Minus, Plus } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { GenericPluginSettingsPage, SettingsField } from '@shared/types'
 import { api } from '../bridge'
+import { GlassSelect } from '../components/liquid-glass/glass-select'
+import { Switch } from '../components/ui'
 
 type Values = Record<string, string | number | boolean | null>
 
@@ -186,30 +188,26 @@ function FieldControl({
   const id = `fc-field-${field.key}`
 
   if (field.type === 'select') {
+    const options =
+      field.options.length > 0
+        ? field.options
+        : [{ value: '', label: '未检测到可用项', disabled: true }]
     return (
-      <label className="fc-field" htmlFor={id}>
+      <div className="fc-field">
         <span className="fc-field-label">{field.label}</span>
-        <div className="fc-select-wrap">
-          <select
-            id={id}
-            className="fc-select"
-            value={typeof value === 'string' ? value : ''}
-            disabled={field.disabled}
-            data-settings-field
-            onChange={(event) => onChange(event.target.value)}
-            onBlur={onBlur}
-          >
-            {field.options.length === 0 ? <option value="">未检测到可用项</option> : null}
-            {field.options.map((option) => (
-              <option value={option.value} key={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
-        </div>
+        <GlassSelect
+          label={field.label}
+          value={typeof value === 'string' ? value : ''}
+          options={options}
+          disabled={field.disabled}
+          tempo="quick"
+          className="fc-glass-select-inline"
+          onValueChange={(next) => {
+            if (next !== null) onChange(next)
+          }}
+        />
         {field.description ? <span className="fc-field-description">{field.description}</span> : null}
-      </label>
+      </div>
     )
   }
 
@@ -264,14 +262,11 @@ function FieldControl({
       <div className="fc-field">
         <span className="fc-field-label">{field.label}</span>
         <div className="fc-field-control">
-          <button
-            type="button"
-            className="fc-switch"
-            role="switch"
-            aria-checked={value === true}
-            aria-label={field.label}
-            data-settings-field
-            onClick={() => onChange(!(value === true))}
+          <Switch
+            checked={value === true}
+            disabled={field.disabled}
+            label={field.label}
+            onChange={(next) => onChange(next)}
           />
         </div>
         {field.description ? <span className="fc-field-description">{field.description}</span> : null}

@@ -12,6 +12,8 @@ import {
   type PluginSettingsPage,
   type PluginSummary,
   type PluginTrigger,
+  type SnippetInput,
+  type SnippetItem,
   type VscodeLikeWorkspacePluginPage
 } from '@shared/types'
 import {
@@ -21,6 +23,7 @@ import {
   primaryActionModifier
 } from '@shared/shortcuts'
 import { api, isMock } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
 import { SkeletonRows, Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
 import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
@@ -33,6 +36,7 @@ import { HelpOverlay } from './HelpOverlay'
 import { PermissionGuide } from './PermissionGuide'
 import { PluginSettingsView } from './PluginSettingsView'
 import { SearchBar } from './SearchBar'
+import { SnippetsView, type SnippetEditorMode } from './SnippetsView'
 import { VscodeLikeWorkspaceSettingsView } from './VscodeLikeWorkspaceSettingsView'
 import { VscodeLikeWorkspaceView } from './VscodeLikeWorkspaceView'
 import {
@@ -41,6 +45,7 @@ import {
   buildEditorRows,
   buildExternalRows,
   buildGlobalSections,
+  buildSnippetRows,
   buildWorkspaceRows,
   flattenSections,
   type BookmarkRowModel,
@@ -48,6 +53,7 @@ import {
   type EditorRowModel,
   type ExternalRowModel,
   type GlobalResult,
+  type SnippetRowModel,
   type WorkspaceRowModel
 } from './helpers'
 
@@ -84,6 +90,8 @@ export function Launcher(): React.JSX.Element {
   const [externalItems, setExternalItems] = useState<ExternalPluginItem[] | null>(null)
   const [clipboardItems, setClipboardItems] = useState<ClipboardItem[]>([])
   const [clipboardMax, setClipboardMax] = useState(10)
+  const [snippets, setSnippets] = useState<SnippetItem[]>([])
+  const [snippetEditor, setSnippetEditor] = useState<SnippetEditorMode>({ kind: 'closed' })
   const [helpOpen, setHelpOpen] = useState(false)
   const [permissionStatus, setPermissionStatus] = useState<PermissionStatus | null>(null)
   const [permissionOpen, setPermissionOpen] = useState(false)
@@ -116,7 +124,7 @@ export function Launcher(): React.JSX.Element {
   const autoSettingsRef = useRef(false)
   const lastEntranceRef = useRef(0)
   const permissionPromptedRef = useRef(false)
-  const pendingPasteRef = useRef<string | null>(null)
+  const pendingPasteRef = useRef<{ kind: 'clipboard' | 'snippet'; id: string } | null>(null)
 
   activePluginIdRef.current = activePluginId
   bootstrapRef.current = bootstrap
@@ -128,8 +136,9 @@ export function Launcher(): React.JSX.Element {
   const isClipboard = activePluginId === 'clipboard'
   const isBookmarks = activePluginId === 'chrome-bookmarks'
   const isVscodeLike = activePluginId === 'vscode-like-workspace'
+  const isSnippets = activePluginId === 'snippets'
   const isExternal =
-    activePluginId !== null && !isClipboard && !isBookmarks && !isVscodeLike
+    activePluginId !== null && !isClipboard && !isBookmarks && !isVscodeLike && !isSnippets
 
   const isPluginView = activePluginId !== null
   const globalSections = useMemo(
@@ -138,15 +147,20 @@ export function Launcher(): React.JSX.Element {
         bootstrap?.plugins ?? [],
         apps,
         bootstrap?.commands ?? [],
-        query
+        query,
+        snippets
       ),
-    [bootstrap?.plugins, bootstrap?.commands, apps, query]
+    [bootstrap?.plugins, bootstrap?.commands, apps, query, snippets]
   )
   const globalItems = useMemo(() => flattenSections(globalSections), [globalSections])
 
   const clipboardRows = useMemo(
     () => (isClipboard ? buildClipboardRows(clipboardItems, query) : []),
     [isClipboard, clipboardItems, query]
+  )
+  const snippetRows = useMemo(
+    () => (isSnippets ? buildSnippetRows(snippets, query) : []),
+    [isSnippets, snippets, query]
   )
   const bookmarkPage = pluginPage?.kind === 'bookmarks' ? pluginPage : null
   const bookmarkRows = useMemo(
@@ -189,23 +203,26 @@ export function Launcher(): React.JSX.Element {
     [isVscodeLike, vscodePage, vscodeMode, query]
   )
 
-  const currentCount = settingsOpen
+  const currentCount = settingsOpen || (isSnippets && snippetEditor.kind !== 'closed')
     ? 0
     : !isPluginView
       ? globalItems.length
       : isClipboard
         ? clipboardRows.length
-        : isBookmarks
-          ? bookmarkRows.length
-          : isVscodeLike
-            ? vscodeMode === 'picker'
-              ? editorRows.length
-              : workspaceRows.length
-            : externalRows.length
+        : isSnippets
+          ? snippetRows.length
+          : isBookmarks
+            ? bookmarkRows.length
+            : isVscodeLike
+              ? vscodeMode === 'picker'
+                ? editorRows.length
+                : workspaceRows.length
+              : externalRows.length
 
   const currentIndex = Math.min(selection, Math.max(0, currentCount - 1))
   const selectedGlobal: GlobalResult | null = !isPluginView ? globalItems[currentIndex] ?? null : null
   const selectedClipboard: ClipboardRowModel | null = isClipboard ? clipboardRows[currentIndex] ?? null : null
+  const selectedSnippet: SnippetRowModel | null = isSnippets ? snippetRows[currentIndex] ?? null : null
   const selectedBookmark: BookmarkRowModel | null = isBookmarks ? bookmarkRows[currentIndex] ?? null : null
   const selectedEditor: EditorRowModel | null =
     isVscodeLike && vscodeMode === 'picker' ? editorRows[currentIndex] ?? null : null
@@ -291,6 +308,8 @@ export function Launcher(): React.JSX.Element {
       if (page.kind === 'clipboard') {
         setClipboardItems(page.items)
         setClipboardMax(page.maxItems)
+      } else if (page.kind === 'snippets') {
+        setSnippets(page.items)
       }
     } catch (error) {
       if (request !== pageRequestRef.current) return
@@ -323,6 +342,7 @@ export function Launcher(): React.JSX.Element {
     if (clearTimerRef.current) window.clearTimeout(clearTimerRef.current)
     setSettingsOpen(false)
     setSettingsPage(null)
+    setSnippetEditor({ kind: 'closed' })
     setPluginLeaving(false)
     setQuery(options?.initialQuery ?? '')
     setActiveScope(options?.scope ?? null)
@@ -461,7 +481,7 @@ export function Launcher(): React.JSX.Element {
         // PostEvent can fall back to AppleScript; only a missing Accessibility
         // grant makes the paste impossible.
         if (!status.accessibility) {
-          pendingPasteRef.current = itemId
+          pendingPasteRef.current = { kind: 'clipboard', id: itemId }
           const copied = await api.activateClipboard(itemId, { paste: false })
           if (!copied.ok) {
             showToast({ message: copied.error ?? '无法活跃剪切板项', tone: 'danger' })
@@ -478,6 +498,58 @@ export function Launcher(): React.JSX.Element {
       return
     }
     await closeLauncher(paste)
+  }
+
+  const runSnippetActivation = async (snippetId: string, paste: boolean): Promise<void> => {
+    if (paste) {
+      const status = await api.getPermissionStatus().catch(() => null)
+      if (status) {
+        setPermissionStatus(status)
+        if (!status.accessibility) {
+          pendingPasteRef.current = { kind: 'snippet', id: snippetId }
+          const copied = await api.activateSnippet(snippetId, { paste: false })
+          if (!copied.ok) {
+            showToast({ message: copied.error ?? '无法输入快速片段', tone: 'danger' })
+            return
+          }
+          setPermissionOpen(true)
+          return
+        }
+      }
+    }
+    const result = await api.activateSnippet(snippetId, { paste })
+    if (!result.ok) {
+      showToast({ message: result.error ?? '无法输入快速片段', tone: 'danger' })
+      return
+    }
+    await closeLauncher(paste)
+  }
+
+  const handleSaveSnippet = async (input: SnippetInput): Promise<boolean> => {
+    try {
+      const result = await api.saveSnippet(input)
+      setSnippets(result.items)
+      showToast({ message: input.id ? '片段已更新' : '片段已创建', tone: 'success' })
+      return true
+    } catch (error) {
+      showToast({ message: (error as Error).message, tone: 'danger' })
+      return false
+    }
+  }
+
+  const handleDeleteSnippet = (item: SnippetItem): void => {
+    setDeletingId(item.id)
+    window.setTimeout(async () => {
+      try {
+        const result = await api.deleteSnippet(item.id)
+        setSnippets(result.items)
+        showToast({ message: `已删除「${item.name}」`, tone: 'success' })
+      } catch (error) {
+        showToast({ message: (error as Error).message, tone: 'danger' })
+      } finally {
+        setDeletingId(null)
+      }
+    }, 120)
   }
 
   const dismissPermission = (): void => {
@@ -502,7 +574,8 @@ export function Launcher(): React.JSX.Element {
         const pending = pendingPasteRef.current
         pendingPasteRef.current = null
         if (pending) {
-          void runClipboardActivation(pending, true)
+          if (pending.kind === 'snippet') void runSnippetActivation(pending.id, true)
+          else void runClipboardActivation(pending.id, true)
         } else {
           showToast({ message: '已授权，自动粘贴可以使用了', tone: 'success' })
         }
@@ -592,6 +665,10 @@ export function Launcher(): React.JSX.Element {
         })
         return
       }
+      if (item.kind === 'snippet') {
+        void runSnippetActivation(item.refId, !alt)
+        return
+      }
       if (item.kind === 'app') {
         void api.launchApp(item.refId).then(async (result) => {
           if (!result.ok) showToast({ message: result.error ?? '启动应用失败', tone: 'danger' })
@@ -627,6 +704,11 @@ export function Launcher(): React.JSX.Element {
     }
     if (isClipboard) {
       if (selectedClipboard) void runClipboardActivation(selectedClipboard.item.id, alt)
+      return
+    }
+    if (isSnippets) {
+      if (snippetEditor.kind !== 'closed') return
+      if (selectedSnippet) void runSnippetActivation(selectedSnippet.item.id, !alt)
       return
     }
     if (isBookmarks) {
@@ -861,6 +943,7 @@ export function Launcher(): React.JSX.Element {
         const data = await api.getBootstrap()
         if (cancelled) return
         setBootstrap(data)
+        setSnippets(data.snippets ?? [])
         setClipboardMax((current) => (current > 0 ? current : 10))
         applyTheme(themeById(data.themes, data.themeId), data.theme, data.platform)
         document.documentElement.dataset.preview = isMock ? 'true' : 'false'
@@ -870,8 +953,16 @@ export function Launcher(): React.JSX.Element {
           autoScenarioRef.current = true
           if (preview === 'help') {
             window.setTimeout(() => setHelpOpen(true), 260)
-          } else if (preview.startsWith('clipboard') || preview.startsWith('bookmarks')) {
-            const pluginId = preview.startsWith('clipboard') ? 'clipboard' : 'chrome-bookmarks'
+          } else if (
+            preview.startsWith('clipboard') ||
+            preview.startsWith('bookmarks') ||
+            preview === 'snippets'
+          ) {
+            const pluginId = preview.startsWith('clipboard')
+              ? 'clipboard'
+              : preview === 'snippets'
+                ? 'snippets'
+                : 'chrome-bookmarks'
             autoSettingsRef.current = preview.endsWith('-settings')
             window.setTimeout(() => openPluginRef.current(pluginId), 160)
           }
@@ -1018,6 +1109,11 @@ export function Launcher(): React.JSX.Element {
     offs.push(
       api.on('clipboard:changed', (items) => {
         setClipboardItems(items)
+      })
+    )
+    offs.push(
+      api.on('snippets:changed', (items) => {
+        setSnippets(items)
       })
     )
     offs.push(
@@ -1260,6 +1356,29 @@ export function Launcher(): React.JSX.Element {
       return
     }
 
+    if (isSnippets && snippetEditor.kind !== 'closed') {
+      return
+    }
+
+    if (isSnippets && primaryModifier && !secondaryModifier && !event.altKey && !event.shiftKey) {
+      if (key.toLowerCase() === 'n') {
+        event.preventDefault()
+        setSnippetEditor({ kind: 'create' })
+        return
+      }
+      if (key.toLowerCase() === 'e' && selectedSnippet) {
+        event.preventDefault()
+        setSnippetEditor({ kind: 'edit', item: selectedSnippet.item })
+        return
+      }
+    }
+
+    if (event.ctrlKey && !event.altKey && !event.metaKey && key === 'Backspace' && isSnippets) {
+      event.preventDefault()
+      if (selectedSnippet) handleDeleteSnippet(selectedSnippet.item)
+      return
+    }
+
     if (event.ctrlKey && !event.altKey && !event.metaKey && key === 'Backspace' && isClipboard) {
       event.preventDefault()
       deleteSelectedClipboard()
@@ -1345,6 +1464,21 @@ export function Launcher(): React.JSX.Element {
           { keys: ['esc'], label: directClipboardRef.current ? '关闭' : '退出' }
         ]
       }
+      if (isSnippets) {
+        if (snippetEditor.kind !== 'closed') {
+          return [
+            { keys: [platform === 'darwin' ? '⌘' : 'Ctrl', '↵'], label: '保存片段' },
+            { keys: ['esc'], label: '取消' }
+          ]
+        }
+        return [
+          { keys: ['↵'], label: '输入并关闭' },
+          { keys: [primaryActionModifier(platform), '↵'], label: '仅复制' },
+          { keys: [platform === 'darwin' ? '⌘' : 'Ctrl', 'N'], label: '新建' },
+          { keys: [platform === 'darwin' ? '⌘' : 'Ctrl', 'E'], label: '编辑' },
+          { keys: ['esc'], label: '退出' }
+        ]
+      }
       if (isBookmarks) {
         return [
           { keys: ['↵'], label: '在 Chrome 打开' },
@@ -1397,12 +1531,12 @@ export function Launcher(): React.JSX.Element {
                 <div className="fc-error-heading">设置读取失败</div>
                 <div className="fc-error-description">{settingsError}</div>
                 <div className="fc-error-actions">
-                  <button type="button" className="fc-btn" onClick={() => void openPluginSettings()}>
+                  <GlassButton material="clear" size="sm" onClick={() => void openPluginSettings()}>
                     重试
-                  </button>
-                  <button type="button" className="fc-btn fc-btn--ghost" onClick={backToPlugin}>
+                  </GlassButton>
+                  <GlassButton material="clear" size="sm" onClick={backToPlugin}>
                     返回插件
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             </div>
@@ -1444,9 +1578,9 @@ export function Launcher(): React.JSX.Element {
               <div className="fc-error-heading">插件加载失败</div>
               <div className="fc-error-description">{pluginError.message}</div>
               <div className="fc-error-actions">
-                <button type="button" className="fc-btn" onClick={retryPlugin}>
+                <GlassButton material="clear" size="sm" onClick={retryPlugin}>
                   重试
-                </button>
+                </GlassButton>
               </div>
             </div>
           </div>
@@ -1464,6 +1598,31 @@ export function Launcher(): React.JSX.Element {
             <SkeletonRows count={4} />
           </div>
         </div>
+      )
+    }
+
+    if (isSnippets && pluginPage?.kind === 'snippets') {
+      return (
+        <SnippetsView
+          rows={snippetRows}
+          totalCount={snippets.length}
+          query={query}
+          platform={platform}
+          selectedIndex={currentIndex}
+          scrollNonce={clipboardScrollNonce}
+          deletingId={deletingId}
+          editor={snippetEditor}
+          onEditorChange={setSnippetEditor}
+          onHover={setCurrentSelection}
+          onActivate={(index) => {
+            const row = snippetRows[index]
+            if (row) void runSnippetActivation(row.item.id, true)
+          }}
+          onCopyOnly={(item) => void runSnippetActivation(item.id, false)}
+          onSave={handleSaveSnippet}
+          onDelete={handleDeleteSnippet}
+          onRequestFocusSearch={focusInput}
+        />
       )
     }
 
@@ -1646,9 +1805,9 @@ export function Launcher(): React.JSX.Element {
                     <div className="fc-error-heading">Flashcast 无法初始化</div>
                     <div className="fc-error-description">{bootError}</div>
                     <div className="fc-error-actions">
-                      <button type="button" className="fc-btn" onClick={() => window.location.reload()}>
+                      <GlassButton material="clear" size="sm" onClick={() => window.location.reload()}>
                         重试
-                      </button>
+                      </GlassButton>
                     </div>
                   </div>
                 ) : (
@@ -1669,8 +1828,9 @@ export function Launcher(): React.JSX.Element {
                         openPlugin(item.refId, {
                           scope: editor ? { editor, label: item.scopeLabel } : null
                         })
-                      }
-                      else if (item.kind === 'app') {
+                      } else if (item.kind === 'snippet') {
+                        void runSnippetActivation(item.refId, true)
+                      } else if (item.kind === 'app') {
                         void api.launchApp(item.refId).then(async (result) => {
                           if (!result.ok) showToast({ message: result.error ?? '启动应用失败', tone: 'danger' })
                           else await closeLauncher(false, false)

@@ -1,6 +1,7 @@
 import { ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { PermissionStatus } from '@shared/types'
+import { GlassButton } from '../components/liquid-glass'
 import { IconButton } from '../components/ui'
 
 /**
@@ -83,18 +84,23 @@ export function PermissionGuide({
           </div>
 
           <div className="fc-permission-actions">
-            <button type="button" className="fc-btn fc-btn--primary" onClick={onOpenSettings}>
+            <GlassButton
+              material="tinted"
+              size="sm"
+              className="fc-glass-btn-primary"
+              onClick={onOpenSettings}
+            >
               打开辅助功能设置
-            </button>
-            <button type="button" className="fc-btn" disabled={busy} onClick={onRecheck}>
+            </GlassButton>
+            <GlassButton material="clear" size="sm" disabled={busy} onClick={onRecheck}>
               重新检查
-            </button>
-            <button type="button" className="fc-btn" disabled={busy} onClick={onReset}>
+            </GlassButton>
+            <GlassButton material="clear" size="sm" disabled={busy} onClick={onReset}>
               重置旧授权并重新授权
-            </button>
-            <button type="button" className="fc-btn fc-btn--ghost" disabled={busy} onClick={onRestart}>
+            </GlassButton>
+            <GlassButton material="clear" size="sm" disabled={busy} onClick={onRestart}>
               重启 Flashcast
-            </button>
+            </GlassButton>
           </div>
           <p className="fc-permission-note">
             「重置旧授权」只会清除 Flashcast 自己在这一项上的记录，不会影响其他应用；之后仍然需要你在系统设置里打开开关。

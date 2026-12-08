@@ -29,6 +29,8 @@ import type {
   PluginSummary,
   ShortcutError,
   ShortcutInfo,
+  SnippetInput,
+  SnippetItem,
   SystemSettingsPane,
   ThemeInspection,
   ThemePackError,
@@ -62,11 +64,14 @@ import { COMMANDS, PluginService } from './plugin-service'
 import {
   CHROME_DEFAULTS,
   CLIPBOARD_DEFAULTS,
+  SNIPPETS_DEFAULTS,
+  SNIPPETS_MANIFEST,
   VSCODE_LIKE_DEFAULTS,
   VSCODE_LIKE_WORKSPACE_MANIFEST
 } from './builtins/manifests'
 import { VscodeLikeWorkspaceService } from './vscode-like-workspace/service'
 import { ShortcutManager } from './shortcut-manager'
+import { SnippetsService } from './snippets-service'
 import { ThemeManager } from './theme-manager'
 import { UpdateService } from './update-service'
 import { readDesktopWallpaper } from './wallpaper'
@@ -92,6 +97,7 @@ export class FlashcastApplication {
   private config!: ConfigStore
   private workspace!: WorkspaceService
   private clipboard!: ClipboardService
+  private snippets!: SnippetsService
   private external!: ExternalPluginManager
   private plugins!: PluginService
   private editors!: VscodeLikeWorkspaceService
@@ -128,6 +134,9 @@ export class FlashcastApplication {
     this.clipboard = new ClipboardService(this.config, this.platform, layout)
     await this.clipboard.init()
 
+    this.snippets = new SnippetsService(this.config, this.clipboard)
+    await this.snippets.init()
+
     this.favicons = new FaviconService(layout.faviconDir)
     this.editors = new VscodeLikeWorkspaceService(this.config, this.platform)
     await this.editors.init()
@@ -144,10 +153,12 @@ export class FlashcastApplication {
     await this.config.getPluginConfig('clipboard', CLIPBOARD_DEFAULTS)
     await this.config.getPluginConfig('chrome-bookmarks', CHROME_DEFAULTS)
     await this.config.getPluginConfig(VSCODE_LIKE_WORKSPACE_MANIFEST.id, VSCODE_LIKE_DEFAULTS)
+    await this.config.getPluginConfig(SNIPPETS_MANIFEST.id, SNIPPETS_DEFAULTS)
     await this.workspace.finalizeInitialCommit()
     this.plugins = new PluginService(
       this.config,
       this.clipboard,
+      this.snippets,
       this.external,
       this.editors,
       this.platform
@@ -216,6 +227,9 @@ export class FlashcastApplication {
   private wireEvents(): void {
     this.clipboard.on('changed', (items) => {
       this.broadcast(IPC.clipboardChanged, items)
+    })
+    this.snippets.on('changed', (items) => {
+      this.broadcast(IPC.snippetsChanged, items)
     })
     this.workspace.on('changed', (summary: WorkspaceSummary) => {
       this.broadcast(IPC.workspaceChanged, summary)
@@ -320,6 +334,7 @@ export class FlashcastApplication {
       shortcutErrors: this.shortcutErrors(),
       plugins: this.plugins.getSummaries(),
       commands: COMMANDS,
+      snippets: this.snippets.getItems(),
       workspace: this.workspace.getSummary(),
       chromeProfiles,
       launchAtLoginSupported: true,
@@ -462,6 +477,22 @@ export class FlashcastApplication {
     return result
   }
 
+  getSnippets(): SnippetItem[] {
+    return this.plugins.getSnippets()
+  }
+
+  async saveSnippet(input: SnippetInput): Promise<{ item: SnippetItem; items: SnippetItem[] }> {
+    return this.plugins.saveSnippet(input)
+  }
+
+  async deleteSnippet(snippetId: string): Promise<{ ok: boolean; items: SnippetItem[] }> {
+    return this.plugins.deleteSnippet(snippetId)
+  }
+
+  async activateSnippet(snippetId: string, options: { paste: boolean }): Promise<ActionResult> {
+    return this.plugins.activateSnippet(snippetId, options?.paste === true)
+  }
+
   async openEditorWorkspace(
     workspaceId: string,
     options: { newWindow: boolean }
@@ -551,6 +582,7 @@ export class FlashcastApplication {
     this.broadcast(IPC.prefsChanged, this.config.getPrefs())
 
     await this.clipboard.setWorkspace(layout)
+    await this.snippets.reload()
     await this.external.setLayout(layout)
     await this.external.reload()
     this.editors.invalidate()

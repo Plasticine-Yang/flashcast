@@ -346,10 +346,41 @@ export interface EditorCleanupResult {
   toast?: ToastMessage
 }
 
+export interface SnippetItem {
+  id: string
+  /** Memorable title matched in global search, e.g. "browser debugger". */
+  name: string
+  /** Optional short keyword/alias, e.g. "bdbg". */
+  keyword?: string
+  /** Text or code pasted when activated. */
+  content: string
+  createdAt: number
+  updatedAt: number
+  lastUsedAt?: number
+  useCount?: number
+}
+
+export interface SnippetInput {
+  id?: string
+  name: string
+  keyword?: string
+  content: string
+}
+
+export interface SnippetsPluginPage {
+  kind: 'snippets'
+  pluginId: string
+  title: string
+  placeholder: string
+  searchable: true
+  items: SnippetItem[]
+}
+
 export type PluginPage =
   | ClipboardPluginPage
   | ChromeBookmarksPluginPage
   | VscodeLikeWorkspacePluginPage
+  | SnippetsPluginPage
   | ExternalPluginPage
 
 export type SettingsField =
@@ -448,6 +479,7 @@ export interface BootstrapData {
   shortcutErrors: ShortcutError[]
   plugins: PluginSummary[]
   commands: CommandEntry[]
+  snippets: SnippetItem[]
   workspace: WorkspaceSummary
   chromeProfiles: ChromeProfile[]
   launchAtLoginSupported: boolean
@@ -536,6 +568,7 @@ export interface FlashcastEvents {
   'launcher:open-plugin': { pluginId: string }
   'apps:changed': AppEntry[]
   'clipboard:changed': ClipboardItem[]
+  'snippets:changed': SnippetItem[]
   'plugins:changed': PluginSummary[]
   'theme:changed': {
     theme: ResolvedTheme
@@ -586,6 +619,14 @@ export interface FlashcastApi {
   ): Promise<ActionResult>
   deleteClipboard(itemId: string): Promise<ActionResult>
   clearClipboard(): Promise<ActionResult>
+
+  getSnippets(): Promise<SnippetItem[]>
+  saveSnippet(input: SnippetInput): Promise<{ item: SnippetItem; items: SnippetItem[] }>
+  deleteSnippet(snippetId: string): Promise<{ ok: boolean; items: SnippetItem[] }>
+  activateSnippet(
+    snippetId: string,
+    options: { paste: boolean }
+  ): Promise<ActionResult>
 
   openChromeBookmark(bookmark: { id: string; url: string; title: string }): Promise<ActionResult>
   openEditorWorkspace(
@@ -656,7 +697,8 @@ export const CLIPBOARD_MEDIA_PREFIX = 'media/'
 export const BUILTIN_PLUGIN_IDS = [
   'clipboard',
   'chrome-bookmarks',
-  'vscode-like-workspace'
+  'vscode-like-workspace',
+  'snippets'
 ] as const
 export type BuiltinPluginId = (typeof BUILTIN_PLUGIN_IDS)[number]
 

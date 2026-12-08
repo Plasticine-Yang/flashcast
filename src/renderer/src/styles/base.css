@@ -122,10 +122,46 @@
   color: var(--fc-on-accent);
 }
 
+.fc-glass-btn-danger {
+  background-color: var(--fc-danger);
+  color: var(--fc-on-accent);
+}
+
 .fc-liquid-switch-wrap {
   display: inline-flex;
   align-items: center;
   line-height: 1;
+}
+
+.fc-glass-select-inline {
+  width: auto !important;
+  min-width: 170px;
+  gap: 0 !important;
+}
+
+.fc-glass-select-inline > :not(button) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fc-glass-select-inline > button {
+  height: 36px;
+  font-size: 13px;
+  padding-left: 14px;
+  padding-right: 12px;
+}
+
+.fc-liquid-checkbox-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
 }
 
 .fc-mode-glass-tabs {

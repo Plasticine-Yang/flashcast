@@ -77,7 +77,7 @@ export function GlobalSearchView({
             </div>
             <div className="fc-no-results-title">没有找到「{query}」</div>
             <div className="fc-no-results-hint">
-              试试应用名首字母，或插件关键字，如 <kbd>fbb</kbd>、<kbd>book</kbd>、<kbd>剪贴板</kbd>
+              试试应用名首字母、快速片段名称或插件关键字，如 <kbd>debugger</kbd>、<kbd>剪贴板</kbd>
             </div>
           </div>
         ) : null}
@@ -105,7 +105,7 @@ function ResultRow({
   const letter = item.title.trim().charAt(0).toUpperCase()
   const isLetter = item.kind === 'app' && !item.icon
   const iconClass =
-    item.kind === 'plugin' || item.kind === 'command'
+    item.kind === 'plugin' || item.kind === 'command' || item.kind === 'snippet'
       ? 'fc-row-icon fc-row-icon--accent'
       : `fc-row-icon${isLetter ? ' fc-row-icon--letter' : ''}`
   return (

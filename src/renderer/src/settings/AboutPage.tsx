@@ -2,6 +2,7 @@ import { ExternalLink, Power, ScrollText } from 'lucide-react'
 import { useState } from 'react'
 import type { BootstrapData, UpdateState } from '@shared/types'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
 import { Modal, PageHeader, PlatformName, Section, Logo, StatusChip } from './components'
 import { UpdateCard } from './UpdateCard'
 
@@ -89,26 +90,33 @@ export function AboutPage({
                 Flashcast 使用了 Electron、React、Lucide、开源字体与多套开源主题调色板。
               </div>
             </div>
-            <button type="button" className="fc-btn" onClick={() => setLicensesOpen(true)}>
-              <ScrollText size={13} strokeWidth={1.75} aria-hidden="true" />
+            <GlassButton
+              material="clear"
+              size="sm"
+              icon={<ScrollText size={13} strokeWidth={1.75} aria-hidden="true" />}
+              iconPosition="start"
+              onClick={() => setLicensesOpen(true)}
+            >
               查看许可
-            </button>
+            </GlassButton>
           </div>
         </Section>
 
         <div className="settings-about-footer">
-          <button
-            type="button"
-            className="fc-btn fc-btn--danger"
+          <GlassButton
+            material="tinted"
+            size="sm"
+            className="fc-glass-btn-danger"
+            icon={<Power size={13} strokeWidth={1.75} aria-hidden="true" />}
+            iconPosition="start"
             disabled={quitBusy}
             onClick={() => {
               setQuitBusy(true)
               api.quit()
             }}
           >
-            <Power size={13} strokeWidth={1.75} aria-hidden="true" />
             退出 Flashcast
-          </button>
+          </GlassButton>
           <span className="settings-hint">
             退出后将停止监听全局快捷键与剪贴板。可以随时重新启动。
           </span>
@@ -122,9 +130,9 @@ export function AboutPage({
         onClose={() => setLicensesOpen(false)}
         width={540}
         footer={
-          <button type="button" className="fc-btn" onClick={() => setLicensesOpen(false)}>
+          <GlassButton material="clear" size="sm" onClick={() => setLicensesOpen(false)}>
             关闭
-          </button>
+          </GlassButton>
         }
       >
         <div className="settings-license-list">

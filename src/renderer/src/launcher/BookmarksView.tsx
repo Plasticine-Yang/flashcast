@@ -2,6 +2,7 @@ import { Bookmark, Globe, RefreshCw, SearchX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChromeBookmarksPluginPage } from '@shared/types'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
 import { Highlight, Keycap, SkeletonRows, ErrorCard, VirtualList, scrollRowIntoView } from '../components/ui'
 import type { BookmarkRowModel } from './helpers'
 import { LauncherGlassSelection } from './LauncherGlassSelection'
@@ -88,23 +89,34 @@ export function BookmarksView({
             }
           >
             {permissionDenied ? (
-              <button
-                type="button"
-                className="fc-btn fc-btn--primary"
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
                 onClick={() => void api.openSystemSettings('full-disk-access')}
               >
                 打开完全磁盘访问权限
-              </button>
+              </GlassButton>
             ) : null}
             {missingProfile ? (
-              <button type="button" className="fc-btn fc-btn--primary" onClick={onSettings}>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                onClick={onSettings}
+              >
                 选择 Profile
-              </button>
+              </GlassButton>
             ) : null}
-            <button type="button" className="fc-btn" onClick={onRetry}>
-              <RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />
+            <GlassButton
+              material="clear"
+              size="sm"
+              icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
+              iconPosition="start"
+              onClick={onRetry}
+            >
               重试
-            </button>
+            </GlassButton>
           </ErrorCard>
         ) : rows.length === 0 ? (
           query ? (
@@ -122,9 +134,9 @@ export function BookmarksView({
               </div>
               <div className="fc-empty-title">这个 Profile 还没有书签</div>
               <div className="fc-empty-description">在 Chrome 中添加书签后，会按书签栏顺序出现在这里。</div>
-              <button type="button" className="fc-btn" onClick={onRetry} style={{ marginTop: 8 }}>
+              <GlassButton material="clear" size="sm" onClick={onRetry} className="mt-2">
                 重新加载
-              </button>
+              </GlassButton>
             </div>
           )
         ) : showVirtual ? (

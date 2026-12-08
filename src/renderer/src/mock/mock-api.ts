@@ -25,6 +25,7 @@ import type {
   PluginPage,
   PluginSettingsPage,
   PluginSummary,
+  SnippetsPluginPage,
   UpdateState,
   VscodeLikeWorkspacePluginPage,
   VscodeLikeWorkspaceSettingsPage,
@@ -45,6 +46,7 @@ import {
   mockFavicons,
   mockPlugins,
   mockShortcuts,
+  mockSnippets,
   mockWorkspace
 } from './demo-data'
 
@@ -117,6 +119,7 @@ export function createMockApi(): FlashcastApi {
   }
   let shortcuts = mockShortcuts.map((shortcut) => ({ ...shortcut }))
   let clipboardItems = mockClipboardItems.map((item) => ({ ...item }))
+  let snippetItems = mockSnippets.map((item) => ({ ...item }))
   let plugins = mockPlugins.map((plugin) => ({ ...plugin }))
   let workspace: WorkspaceSummary = { ...mockWorkspace }
   let clipboardMax = mockClipboardConfig.maxItems
@@ -327,10 +330,20 @@ export function createMockApi(): FlashcastApi {
       themeErrors: [],
       shortcuts,
       plugins,
+      snippets: snippetItems,
       workspace,
       launchAtLoginSupported: true
     }
   }
+
+  const snippetsPage = (): SnippetsPluginPage => ({
+    kind: 'snippets',
+    pluginId: 'snippets',
+    title: '快速片段',
+    placeholder: '搜索快速片段…',
+    searchable: true,
+    items: snippetItems
+  })
 
   const clipboardPage = (): ClipboardPluginPage => ({
     kind: 'clipboard',
@@ -484,6 +497,7 @@ export function createMockApi(): FlashcastApi {
       if (pluginId === 'clipboard') return clipboardPage()
       if (pluginId === 'chrome-bookmarks') return chromePage()
       if (pluginId === 'vscode-like-workspace') return vscodePage()
+      if (pluginId === 'snippets') return snippetsPage()
       return {
         kind: 'external',
         pluginId,
@@ -587,6 +601,46 @@ export function createMockApi(): FlashcastApi {
       clipboardItems = []
       emit('clipboard:changed', clipboardItems)
       return { ok: true, toast: { message: '已清空剪切板记录', tone: 'success' } }
+    },
+
+    getSnippets: async () => snippetItems.map((item) => ({ ...item })),
+    saveSnippet: async (input) => {
+      const name = input.name.trim()
+      if (!name) throw new Error('片段名称不能为空')
+      if (!input.content || !input.content.trim()) throw new Error('片段内容不能为空')
+      const now = Date.now()
+      const existing = input.id ? snippetItems.find((entry) => entry.id === input.id) : undefined
+      const saved = existing
+        ? { ...existing, name, keyword: input.keyword?.trim() || undefined, content: input.content, updatedAt: now }
+        : {
+            id: `snip-${now}`,
+            name,
+            keyword: input.keyword?.trim() || undefined,
+            content: input.content,
+            createdAt: now,
+            updatedAt: now,
+            useCount: 0
+          }
+      snippetItems = existing
+        ? snippetItems.map((entry) => (entry.id === existing.id ? saved : entry))
+        : [saved, ...snippetItems]
+      emit('snippets:changed', snippetItems)
+      return { item: saved, items: snippetItems }
+    },
+    deleteSnippet: async (snippetId) => {
+      snippetItems = snippetItems.filter((entry) => entry.id !== snippetId)
+      emit('snippets:changed', snippetItems)
+      return { ok: true, items: snippetItems }
+    },
+    activateSnippet: async (snippetId, options) => {
+      const item = snippetItems.find((entry) => entry.id === snippetId)
+      if (!item) return { ok: false, error: '快速片段不存在' }
+      const now = Date.now()
+      snippetItems = snippetItems.map((entry) =>
+        entry.id === snippetId ? { ...entry, lastUsedAt: now, useCount: (entry.useCount ?? 0) + 1 } : entry
+      )
+      emit('snippets:changed', snippetItems)
+      return { ok: true, close: true, paste: options.paste }
     },
 
     openChromeBookmark: async () => ({ ok: true, close: true }),

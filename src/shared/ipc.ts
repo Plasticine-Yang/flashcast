@@ -19,6 +19,12 @@ export const IPC = {
   clearClipboard: 'clipboard:clear',
   clipboardChanged: 'clipboard:changed',
 
+  getSnippets: 'snippets:list',
+  saveSnippet: 'snippets:save',
+  deleteSnippet: 'snippets:delete',
+  activateSnippet: 'snippets:activate',
+  snippetsChanged: 'snippets:changed',
+
   openChromeBookmark: 'chrome:open-bookmark',
   getFavicons: 'chrome:favicons',
 

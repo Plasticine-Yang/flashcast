@@ -88,17 +88,23 @@ export function SearchBar({
           </button>
         ) : null}
         {activePlugin ? (
-          <button
-            type="button"
-            data-glass-host=""
-            className="fc-plugin-badge rounded-[9px]"
-            aria-label={settingsActive ? `返回${activePlugin.name}` : `打开${activePlugin.name}设置`}
-            title={settingsActive ? '返回插件' : '插件设置'}
-            onClick={onPluginClick}
-          >
-            <GlassLayer material="clear" />
-            <PluginIcon icon={activePlugin.icon} iconKey={activePlugin.iconKey} size={16} />
-          </button>
+          activePlugin.hasSettings ? (
+            <button
+              type="button"
+              data-glass-host=""
+              className="fc-plugin-badge rounded-[9px]"
+              aria-label={settingsActive ? `返回${activePlugin.name}` : `打开${activePlugin.name}设置`}
+              title={settingsActive ? '返回插件' : '插件设置'}
+              onClick={onPluginClick}
+            >
+              <GlassLayer material="clear" />
+              <PluginIcon icon={activePlugin.icon} iconKey={activePlugin.iconKey} size={16} />
+            </button>
+          ) : (
+            <span className="fc-plugin-badge rounded-[9px]" aria-hidden="true">
+              <PluginIcon icon={activePlugin.icon} iconKey={activePlugin.iconKey} size={16} />
+            </span>
+          )
         ) : null}
         {/* App settings live on the global page only: inside a plugin the
             top-right icon is the plugin's own settings, and a second gear next

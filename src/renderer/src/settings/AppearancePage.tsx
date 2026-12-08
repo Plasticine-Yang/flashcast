@@ -18,6 +18,7 @@ import { supportedThemeModes } from '@shared/theme'
 import type { BootstrapData, ThemeInspection } from '@shared/types'
 import { api } from '../bridge'
 import { GlassButton, GlassTabs } from '../components/liquid-glass'
+import { GlassInput } from '../components/liquid-glass/glass-input'
 import { InlineSpinner, Modal, PageHeader, Section, StatusChip } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -578,9 +579,9 @@ export function AppearancePage({
         footer={
           inspection ? (
             <>
-              <button
-                type="button"
-                className="fc-btn"
+              <GlassButton
+                material="clear"
+                size="sm"
                 onClick={() => {
                   setInspection(null)
                   setInstallError(null)
@@ -588,35 +589,41 @@ export function AppearancePage({
                 disabled={busy !== null}
               >
                 重新检查
-              </button>
-              <button
-                type="button"
-                className="fc-btn fc-btn--primary"
+              </GlassButton>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                icon={
+                  busy === 'install' ? (
+                    <span className="fc-spinner" aria-hidden="true" />
+                  ) : (
+                    <Download size={13} strokeWidth={1.75} aria-hidden="true" />
+                  )
+                }
+                iconPosition="start"
                 onClick={() => void installTheme()}
                 disabled={busy !== null}
               >
-                {busy === 'install' ? (
-                  <span className="fc-spinner" aria-hidden="true" />
-                ) : (
-                  <Download size={13} strokeWidth={1.75} aria-hidden="true" />
-                )}
                 确认安装
-              </button>
+              </GlassButton>
             </>
           ) : (
             <>
-              <button type="button" className="fc-btn" onClick={closeInstall}>
+              <GlassButton material="clear" size="sm" onClick={closeInstall}>
                 取消
-              </button>
-              <button
-                type="button"
-                className="fc-btn fc-btn--primary"
+              </GlassButton>
+              <GlassButton
+                material="tinted"
+                size="sm"
+                className="fc-glass-btn-primary"
+                icon={busy === 'inspect' ? <span className="fc-spinner" aria-hidden="true" /> : undefined}
+                iconPosition="start"
                 disabled={!installInput.trim() || busy !== null}
                 onClick={() => void inspectTheme()}
               >
-                {busy === 'inspect' ? <span className="fc-spinner" aria-hidden="true" /> : null}
                 检查主题
-              </button>
+              </GlassButton>
             </>
           )
         }
@@ -626,9 +633,11 @@ export function AppearancePage({
             <label className="settings-field-label" htmlFor="theme-source">
               主题来源
             </label>
-            <input
+            <GlassInput
               id="theme-source"
-              className="settings-input"
+              size="md"
+              className="w-full"
+              clearLabel="清空来源"
               value={installInput}
               onChange={(event) => setInstallInput(event.target.value)}
               placeholder="https://github.com/user/flashcast-theme 或 /path/to/theme"
@@ -738,27 +747,31 @@ export function AppearancePage({
         width={420}
         footer={
           <>
-            <button
-              type="button"
-              className="fc-btn"
+            <GlassButton
+              material="clear"
+              size="sm"
               onClick={() => setUninstallTarget(null)}
               disabled={busy === 'uninstall'}
             >
               取消
-            </button>
-            <button
-              type="button"
-              className="fc-btn fc-btn--danger"
+            </GlassButton>
+            <GlassButton
+              material="tinted"
+              size="sm"
+              className="fc-glass-btn-danger"
+              icon={
+                busy === 'uninstall' ? (
+                  <span className="fc-spinner" aria-hidden="true" />
+                ) : (
+                  <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
+                )
+              }
+              iconPosition="start"
               onClick={() => void uninstallTheme()}
               disabled={busy === 'uninstall'}
             >
-              {busy === 'uninstall' ? (
-                <span className="fc-spinner" aria-hidden="true" />
-              ) : (
-                <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
-              )}
               确认卸载
-            </button>
+            </GlassButton>
           </>
         }
       >

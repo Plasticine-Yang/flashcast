@@ -1,4 +1,4 @@
-import type { PluginManifest, VscodeLikeWorkspaceOptions } from '@shared/types'
+import type { PluginManifest, SnippetItem, VscodeLikeWorkspaceOptions } from '@shared/types'
 
 export interface VscodeLikeVariantConfig {
   enabled: boolean
@@ -10,8 +10,14 @@ export interface VscodeLikeConfig extends VscodeLikeWorkspaceOptions {
   [key: string]: unknown
 }
 
+export interface SnippetsConfig {
+  items: SnippetItem[]
+  [key: string]: unknown
+}
+
 export const CLIPBOARD_DEFAULTS = { maxItems: 10 }
 export const CHROME_DEFAULTS: { profile: string | null } = { profile: null }
+export const SNIPPETS_DEFAULTS: SnippetsConfig = { items: [] }
 export const VSCODE_LIKE_DEFAULTS: VscodeLikeConfig = {
   variants: {},
   includeRemote: true,
@@ -65,8 +71,24 @@ export const VSCODE_LIKE_WORKSPACE_MANIFEST: PluginManifest = {
   triggers: []
 }
 
+export const SNIPPETS_MANIFEST: PluginManifest = {
+  id: 'snippets',
+  name: '快速片段',
+  description: '记录常用文本或代码片段，启动台搜索回车即输入',
+  version: '1.0.0',
+  keywords: ['snippets', 'snippet', '快速片段', '代码片段', '快速输入', '短语', '模板'],
+  iconKey: 'snippet',
+  searchable: true,
+  primaryAction: '输入并关闭',
+  builtin: true,
+  hasSettings: false,
+  permissions: [],
+  layout: 'compact'
+}
+
 export const BUILTIN_MANIFESTS = [
   CLIPBOARD_MANIFEST,
   CHROME_BOOKMARKS_MANIFEST,
-  VSCODE_LIKE_WORKSPACE_MANIFEST
+  VSCODE_LIKE_WORKSPACE_MANIFEST,
+  SNIPPETS_MANIFEST
 ]

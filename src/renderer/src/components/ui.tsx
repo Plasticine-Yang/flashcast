@@ -3,6 +3,7 @@ import {
   AppWindow,
   ArrowDownToLine,
   Bookmark,
+  Braces,
   Check,
   Clipboard,
   Code2,
@@ -110,7 +111,8 @@ const ICONS: Record<string, LucideIcon> = {
   music: Music2,
   code: Code2,
   'file-code': FileCode2,
-  folder: FolderGit2
+  folder: FolderGit2,
+  snippet: Braces
 }
 
 const SCROLL_MARGIN = 8
@@ -245,18 +247,22 @@ export function KindGlyph({ kind, size = 16 }: { kind: ClipboardKind; size?: num
 export function Switch({
   checked,
   onChange,
-  label
+  label,
+  disabled = false
 }: {
   checked: boolean
   onChange: (next: boolean) => void
   label: string
+  disabled?: boolean
 }): React.JSX.Element {
   const { mode, accentFill } = useThemeGlassColors()
   return (
-    <span className="fc-liquid-switch-wrap" aria-label={label}>
+    <span className="fc-liquid-switch-wrap" aria-label={label} title={label}>
       <LiquidSwitch
         checked={checked}
         onChange={onChange}
+        label=""
+        disabled={disabled}
         theme={mode}
         color={accentFill}
         size="sm"

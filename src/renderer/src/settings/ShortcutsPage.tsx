@@ -8,6 +8,7 @@ import {
   keycapParts
 } from '@shared/shortcuts'
 import { api } from '../bridge'
+import { GlassButton } from '../components/liquid-glass'
 import { AcceleratorKeys, Keycaps } from '../components/ui'
 import { PageHeader, Section, Modal, InlineSpinner } from './components'
 
@@ -120,10 +121,22 @@ export function ShortcutsPage({
         title="快捷键"
         description="全局快捷键在任何应用中都生效；导航快捷键与选中移动在启动器内始终可用。"
         actions={
-          <button type="button" className="settings-ghost-button" onClick={() => void reset()} disabled={resetting}>
-            {resetting ? <span className="fc-spinner" aria-hidden="true" /> : <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />}
+          <GlassButton
+            material="clear"
+            size="sm"
+            icon={
+              resetting ? (
+                <span className="fc-spinner" aria-hidden="true" />
+              ) : (
+                <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
+              )
+            }
+            iconPosition="start"
+            onClick={() => void reset()}
+            disabled={resetting}
+          >
             恢复默认
-          </button>
+          </GlassButton>
         }
       />
       <div className="settings-stack">
@@ -193,14 +206,15 @@ export function ShortcutsPage({
                         恢复默认
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="fc-btn"
+                    <GlassButton
+                      material="clear"
+                      size="sm"
+                      icon={<Keyboard size={13} strokeWidth={1.75} aria-hidden="true" />}
+                      iconPosition="start"
                       onClick={() => startRecording(shortcut)}
                     >
-                      <Keyboard size={13} strokeWidth={1.75} aria-hidden="true" />
                       录制
-                    </button>
+                    </GlassButton>
                   </div>
                 </div>
               )
@@ -233,18 +247,20 @@ export function ShortcutsPage({
         width={460}
         footer={
           <>
-            <button type="button" className="fc-btn" onClick={() => setRecording(null)}>
+            <GlassButton material="clear" size="sm" onClick={() => setRecording(null)}>
               取消
-            </button>
-            <button
-              type="button"
-              className="fc-btn fc-btn--primary"
+            </GlassButton>
+            <GlassButton
+              material="tinted"
+              size="sm"
+              className="fc-glass-btn-primary"
+              icon={saving ? <span className="fc-spinner" aria-hidden="true" /> : undefined}
+              iconPosition="start"
               disabled={!candidate || Boolean(conflict) || saving}
               onClick={() => candidate && void save(candidate)}
             >
-              {saving ? <span className="fc-spinner" aria-hidden="true" /> : null}
               保存
-            </button>
+            </GlassButton>
           </>
         }
       >

@@ -14,6 +14,7 @@ import type {
   VscodeLikeWorkspaceSettingsPage,
   PluginSummary,
   ShortcutInfo,
+  SnippetItem,
   WorkspaceSummary
 } from '@shared/types'
 import { BUILTIN_THEMES } from '@shared/themes'
@@ -203,6 +204,55 @@ export const mockPlugins: PluginSummary[] = [
     enabled: true,
     status: 'ok',
     source: 'builtin'
+  },
+  {
+    id: 'snippets',
+    name: '快速片段',
+    description: '记录常用文本或代码片段，启动台搜索回车即输入',
+    version: '1.0.0',
+    keywords: ['snippets', 'snippet', '快速片段', '代码片段', '快速输入', '短语', '模板'],
+    iconKey: 'snippet',
+    searchable: true,
+    primaryAction: '输入并关闭',
+    builtin: true,
+    hasSettings: false,
+    permissions: [],
+    layout: 'compact',
+    enabled: true,
+    status: 'ok',
+    source: 'builtin'
+  }
+]
+
+export const mockSnippets: SnippetItem[] = [
+  {
+    id: 'snip-browser-debugger',
+    name: 'browser debugger',
+    keyword: 'bdbg',
+    content: 'setTimeout(() => { debugger }, 1000)',
+    createdAt: now - 3600_000 * 12,
+    updatedAt: now - 3600_000 * 2,
+    lastUsedAt: now - 600_000,
+    useCount: 14
+  },
+  {
+    id: 'snip-git-amend',
+    name: 'git commit amend no-edit',
+    keyword: 'gca',
+    content: 'git commit --amend --no-edit',
+    createdAt: now - 3600_000 * 24,
+    updatedAt: now - 3600_000 * 6,
+    lastUsedAt: now - 1800_000,
+    useCount: 9
+  },
+  {
+    id: 'snip-kill-port',
+    name: 'kill port 3000',
+    keyword: 'kp3',
+    content: 'lsof -ti:3000 | xargs kill -9',
+    createdAt: now - 3600_000 * 48,
+    updatedAt: now - 3600_000 * 20,
+    useCount: 4
   }
 ]
 
@@ -518,6 +568,7 @@ export const mockBootstrap: BootstrapData = {
   shortcutErrors: [],
   plugins: mockPlugins,
   commands: mockCommands,
+  snippets: mockSnippets,
   workspace: mockWorkspace,
   chromeProfiles: mockChromeProfiles,
   launchAtLoginSupported: true,
