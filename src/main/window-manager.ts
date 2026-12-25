@@ -33,6 +33,7 @@ export class WindowManager extends EventEmitter {
   private closing = false
   private closeTimer: NodeJS.Timeout | null = null
   private showGuardUntil = 0
+  private permissionHelperMode = false
   private pasteAfterHide = false
   private restoreFocusAfterHide = false
   /** App the launcher was opened from; used to restore focus before pasting. */
@@ -107,9 +108,11 @@ export class WindowManager extends EventEmitter {
 
     window.on('blur', () => {
       if (Date.now() < this.showGuardUntil) return
+      if (this.permissionHelperMode) return
       if (this.closing || !window.isVisible()) return
       setTimeout(() => {
         if (!this.launcher || this.launcher.isDestroyed()) return
+        if (this.permissionHelperMode) return
         if (this.launcher.isFocused() || this.launcher.webContents.isDevToolsFocused()) return
         if (this.launcher.isVisible()) this.requestClose()
       }, 100)
@@ -200,6 +203,7 @@ export class WindowManager extends EventEmitter {
     const window = this.launcher
     if (!window || window.isDestroyed()) return
     this.closing = false
+    this.permissionHelperMode = false
     if (this.closeTimer) {
       clearTimeout(this.closeTimer)
       this.closeTimer = null
@@ -209,6 +213,7 @@ export class WindowManager extends EventEmitter {
     if (this.platform === 'darwin' && app.isHidden()) app.show()
     const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
     const workArea = display.workArea
+    window.setMovable(false)
     window.setBounds(workArea)
     this.showGuardUntil = Date.now() + 300
     window.setAlwaysOnTop(true, 'screen-saver')
@@ -262,15 +267,51 @@ export class WindowManager extends EventEmitter {
     }, 420)
   }
 
+  /**
+   * Shrinks and docks the launcher to the right edge of the work area and
+   * disables blur-to-close so macOS System Settings stays uncovered and can
+   * receive a dragged `.app` icon.
+   */
+  enterPermissionHelperMode(): void {
+    const window = this.launcher
+    if (!window || window.isDestroyed() || this.permissionHelperMode) return
+    this.permissionHelperMode = true
+    const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+    const workArea = display.workArea
+    const width = Math.min(752, workArea.width - 32)
+    const height = Math.min(548, workArea.height - 48)
+    const x = workArea.x + Math.max(16, workArea.width - width - 24)
+    const y = workArea.y + Math.max(24, Math.round((workArea.height - height) / 2))
+    window.setMovable(true)
+    window.setAlwaysOnTop(true, 'floating')
+    window.setBounds({ x, y, width, height })
+  }
+
+  exitPermissionHelperMode(): void {
+    const window = this.launcher
+    if (!this.permissionHelperMode) return
+    this.permissionHelperMode = false
+    if (!window || window.isDestroyed()) return
+    window.setMovable(false)
+    window.setAlwaysOnTop(true, 'screen-saver')
+    if (window.isVisible()) {
+      const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+      window.setBounds(display.workArea)
+    }
+  }
+
   hideImmediately(paste = false, restoreFocus = false): void {
     if (this.closeTimer) clearTimeout(this.closeTimer)
     this.closeTimer = null
     this.closing = false
+    this.permissionHelperMode = false
     const shouldPaste = paste || this.pasteAfterHide
     const shouldRestore = restoreFocus || this.restoreFocusAfterHide || shouldPaste
     this.pasteAfterHide = false
     this.restoreFocusAfterHide = false
     if (this.launcher && !this.launcher.isDestroyed()) {
+      this.launcher.setMovable(false)
+      this.launcher.setAlwaysOnTop(true, 'screen-saver')
       this.launcher.hide()
     }
     const target: PasteTarget = { appName: this.previousAppName, pid: this.previousAppPid }

@@ -595,6 +595,8 @@ export interface FlashcastApi {
   deleteEditorWorkspaces(variantId: string, ids: string[]): Promise<EditorCleanupResult>
   getFavicons(domains: string[]): Promise<Record<string, string>>
   openSystemSettings(pane: SystemSettingsPane): Promise<void>
+  startAppDrag(): void
+  exitPermissionHelper(): void
   getPermissionStatus(): Promise<PermissionStatus>
   resetPermission(pane: SystemSettingsPane): Promise<PermissionResetResult>
   restartApp(): void

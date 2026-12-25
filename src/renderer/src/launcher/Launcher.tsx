@@ -391,6 +391,7 @@ export function Launcher(): React.JSX.Element {
 
   const exitPlugin = (): void => {
     if (!activePluginId || pluginLeaving) return
+    api.exitPermissionHelper()
     pageRequestRef.current += 1
     settingsRequestRef.current += 1
     directClipboardRef.current = false
@@ -548,6 +549,7 @@ export function Launcher(): React.JSX.Element {
   }
 
   const dismissPermission = (): void => {
+    api.exitPermissionHelper()
     if (permissionStatus) {
       window.localStorage.setItem('flashcast.permission-dismissed', permissionStatus.version)
     }
@@ -565,6 +567,7 @@ export function Launcher(): React.JSX.Element {
       const status = await api.getPermissionStatus()
       setPermissionStatus(status)
       if (!status.needsAttention) {
+        api.exitPermissionHelper()
         setPermissionOpen(false)
         const pending = pendingPasteRef.current
         pendingPasteRef.current = null
@@ -933,6 +936,11 @@ export function Launcher(): React.JSX.Element {
           autoScenarioRef.current = true
           if (preview === 'help') {
             window.setTimeout(() => setHelpOpen(true), 260)
+          } else if (preview === 'permission') {
+            void api.getPermissionStatus().then((status) => {
+              setPermissionStatus(status)
+              setPermissionOpen(true)
+            })
           } else if (
             preview.startsWith('clipboard') ||
             preview.startsWith('bookmarks') ||

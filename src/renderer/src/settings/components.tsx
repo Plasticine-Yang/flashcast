@@ -2,15 +2,10 @@ import { AlertTriangle, Check, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { GitSyncState, PlatformId } from '@shared/types'
-import { Select as BaseSelect } from '../components/ui'
+import { AppMark, Select as BaseSelect } from '../components/ui'
 
 export function Logo({ size = 28 }: { size?: number }): React.JSX.Element {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="var(--color-ink)" />
-      <path d="M36 9 L19 35 H30 L25 55 L46 27 H34 L41 9 Z" fill="var(--color-paper)" />
-    </svg>
-  )
+  return <AppMark size={size} />
 }
 
 export function PageHeader({

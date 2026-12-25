@@ -375,6 +375,11 @@ export function createMockApi(): FlashcastApi {
   const noop: FlashcastApi['openSettings'] = async () => {}
   const noopWithPane: FlashcastApi['openSystemSettings'] = async () => {}
 
+  const permissionScenario = params.get('permission') ?? ''
+  const previewParam = params.get('preview') ?? ''
+  const missingPermission =
+    permissionScenario === 'missing' || previewParam === 'permission'
+
   return {
     platform,
     getBootstrap: async () => bootstrap(),
@@ -576,15 +581,17 @@ export function createMockApi(): FlashcastApi {
     },
     getFavicons: async (domains) => mockFavicons(domains),
     openSystemSettings: noopWithPane,
+    startAppDrag: () => {},
+    exitPermissionHelper: () => {},
     getPermissionStatus: async () => ({
       platform,
-      accessibility: true,
-      postEvent: true,
-      needsAttention: false,
-      stale: false,
+      accessibility: !missingPermission,
+      postEvent: !missingPermission,
+      needsAttention: missingPermission,
+      stale: missingPermission,
       previouslyGranted: true,
       version: bootstrap().version,
-      lastGrantedVersion: bootstrap().version
+      lastGrantedVersion: missingPermission ? '0.5.5' : bootstrap().version
     }),
     resetPermission: async () => ({
       ok: true,

@@ -734,7 +734,7 @@ button.fc-plugin-badge:hover {
 /* Permission repair ------------------------------------------------------- */
 
 .fc-permission-panel {
-  width: min(540px, 100%);
+  width: min(480px, 100%);
 }
 
 .fc-permission-heading {
@@ -749,19 +749,16 @@ button.fc-plugin-badge:hover {
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-nested);
   background: var(--color-canvas);
   color: var(--color-ink);
 }
 
-.fc-permission-heading .fc-help-subtitle {
-  margin-left: 0;
-}
-
 .fc-permission-body {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
   min-height: 0;
   padding: 16px 20px 20px;
@@ -770,31 +767,16 @@ button.fc-plugin-badge:hover {
 
 .fc-permission-lead {
   margin: 0;
-  color: var(--color-ink-soft);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.fc-permission-steps {
-  margin: 0;
-  padding-left: 18px;
   color: var(--fc-text-muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.fc-permission-steps li + li {
-  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.43;
 }
 
 .fc-permission-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius-nested);
-  background: var(--color-canvas);
+  gap: 8px;
   color: var(--color-ink);
   font-size: 12px;
   font-weight: 500;
@@ -808,6 +790,10 @@ button.fc-plugin-badge:hover {
   color: var(--fc-danger);
 }
 
+.fc-permission-sep {
+  color: var(--fc-text-muted);
+}
+
 .fc-permission-version {
   margin-left: auto;
   color: var(--fc-text-muted);
@@ -816,20 +802,69 @@ button.fc-plugin-badge:hover {
 
 .fc-permission-actions {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.fc-permission-note {
-  margin: 0;
+.fc-permission-links {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fc-permission-link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
   color: var(--fc-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--fc-dur-fast) var(--fc-ease),
+    color var(--fc-dur-fast) var(--fc-ease);
+}
+
+.fc-permission-link:hover:not(:disabled) {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.fc-permission-link:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.fc-permission-link--inline {
+  margin-left: 2px;
 }
 
 /* Mobile Responsive ------------------------------------------------------- */
 
 @media (max-width: 620px) {
+  .fc-drag-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .fc-drag-arrow {
+    align-self: center;
+    transform: rotate(90deg);
+  }
+
+  .fc-permission-links {
+    margin-left: 0;
+  }
+
+  .fc-permission-link {
+    min-height: 44px;
+  }
   .fc-panel-anchor {
     --fc-panel-height: calc(100vh - 24px);
     width: calc(100vw - 16px);

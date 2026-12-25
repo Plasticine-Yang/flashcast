@@ -35,6 +35,8 @@ export const IPC = {
 
   openSettings: 'launcher:open-settings',
   openSystemSettings: 'app:open-system-settings',
+  startAppDrag: 'app:start-drag',
+  exitPermissionHelper: 'launcher:exit-permission-helper',
   permissionStatus: 'permissions:status',
   permissionReset: 'permissions:reset',
   permissionRestart: 'permissions:restart',

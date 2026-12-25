@@ -30,6 +30,7 @@ import type {
 } from '@shared/types'
 import { CLIPBOARD_MEDIA_SCHEME } from '@shared/types'
 import { AppDiscovery } from './apps'
+import { resolveAppBundlePath } from './app-bundle'
 import { discoverChromeProfiles, openInChrome } from './chrome-bookmarks'
 import { ClipboardService } from './clipboard-service'
 import { ConfigStore } from './config-store'
@@ -646,9 +647,37 @@ export class FlashcastApplication {
   }
 
   /** Deep-links to a System Settings pane; a no-op on platforms without one. */
-  async openSystemSettings(pane: SystemSettingsPane): Promise<void> {
+  async openSystemSettings(pane: SystemSettingsPane, fromLauncher = false): Promise<void> {
     if (this.platform !== 'darwin') return
+    if (fromLauncher) {
+      this.windows.enterPermissionHelperMode()
+    }
     await shell.openExternal(MAC_SETTINGS_URL[pane])
+  }
+
+  /**
+   * Starts a native macOS file drag for the enclosing `.app` bundle so the
+   * user can drop Flashcast straight into System Settings permission lists.
+   */
+  startAppDrag(sender: Electron.WebContents): void {
+    if (this.platform !== 'darwin') return
+    const bundlePath = resolveAppBundlePath(process.execPath)
+    if (!bundlePath || !existsSync(bundlePath)) {
+      log.warn('cannot start app drag: bundle not found for', process.execPath)
+      return
+    }
+    if (this.windows.getRole(sender.id) === 'launcher') {
+      this.windows.enterPermissionHelperMode()
+    }
+    const icon = nativeImage.createFromPath(join(assetsDir(), 'icon.png')).resize({
+      width: 56,
+      height: 56
+    })
+    sender.startDrag({ file: bundlePath, icon })
+  }
+
+  exitPermissionHelper(): void {
+    this.windows.exitPermissionHelperMode()
   }
 
   async getPermissionStatus() {

@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   AppWindow,
   ArrowDownToLine,
+  ArrowRight,
   Bookmark,
   Braces,
   Check,
@@ -12,6 +13,7 @@ import {
   FileText,
   FolderGit2,
   Globe,
+  GripVertical,
   Image as ImageIcon,
   Info,
   Music2,
@@ -40,6 +42,59 @@ import { createPortal } from 'react-dom'
 import { highlightSegments } from '@shared/fuzzy'
 import type { ClipboardKind, PlatformId } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
+import { api } from '../bridge'
+
+export function AppMark({ size = 28 }: { size?: number }): React.JSX.Element {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="var(--color-ink)" />
+      <path d="M35.5 13 L20 34.5 H29.5 L26 51 L44 29 H34 L39 13 Z" fill="var(--color-paper)" />
+    </svg>
+  )
+}
+
+export function MacPermissionDragStrip({
+  targetLabel,
+  onOpenSettings
+}: {
+  targetLabel: string
+  onOpenSettings: () => void
+}): React.JSX.Element {
+  return (
+    <div className="fc-drag-strip">
+      <div
+        className="fc-drag-source"
+        draggable
+        role="button"
+        tabIndex={0}
+        aria-label={`拖入 Flashcast.app 到系统设置的${targetLabel}`}
+        title="按住拖入系统设置列表"
+        onDragStart={(event) => {
+          event.preventDefault()
+          api.startAppDrag()
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            onOpenSettings()
+          }
+        }}
+      >
+        <AppMark size={28} />
+        <span className="fc-drag-source-copy">
+          <span className="fc-drag-source-name">Flashcast.app</span>
+          <span className="fc-drag-source-hint">按住拖入</span>
+        </span>
+        <GripVertical className="fc-drag-grip" size={14} strokeWidth={1.75} aria-hidden="true" />
+      </div>
+      <ArrowRight className="fc-drag-arrow" size={15} strokeWidth={1.75} aria-hidden="true" />
+      <button type="button" className="fc-drag-target" onClick={onOpenSettings}>
+        <span className="fc-drag-target-kicker">系统设置</span>
+        <span className="fc-drag-target-label">{targetLabel}</span>
+      </button>
+    </div>
+  )
+}
 
 export type ButtonVariant =
   | 'primary'

@@ -418,9 +418,18 @@
 
 .fc-error-actions {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.fc-error-action-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 6px;
 }
 
 .fc-inline-error {

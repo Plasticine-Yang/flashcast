@@ -2,7 +2,16 @@ import { Bookmark, Globe, RefreshCw, SearchX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChromeBookmarksPluginPage } from '@shared/types'
 import { api } from '../bridge'
-import { Button, Highlight, Keycap, SkeletonRows, ErrorCard, VirtualList, scrollRowIntoView } from '../components/ui'
+import {
+  Button,
+  Highlight,
+  Keycap,
+  MacPermissionDragStrip,
+  SkeletonRows,
+  ErrorCard,
+  VirtualList,
+  scrollRowIntoView
+} from '../components/ui'
 import type { BookmarkRowModel } from './helpers'
 
 export function BookmarksView({
@@ -82,32 +91,49 @@ export function BookmarksView({
               missingProfile
                 ? '请先安装 Google Chrome 并至少打开一次，或在插件设置中选择已存在的 Profile。'
                 : permissionDenied
-                  ? 'macOS 没有允许 Flashcast 读取 Chrome 的 Profile 目录。请在「系统设置 → 隐私与安全性 → 完全磁盘访问权限」里勾选 Flashcast；如果开关已经开着，先移除旧条目再重新添加，然后重启 Flashcast。'
+                  ? '打开完全磁盘访问权限，将下方图标拖入列表并勾选。'
                   : '可能是书签文件被占用或格式异常，请稍后重试。'
             }
           >
             {permissionDenied ? (
+              <MacPermissionDragStrip
+                targetLabel="完全磁盘访问权限"
+                onOpenSettings={() => void api.openSystemSettings('full-disk-access')}
+              />
+            ) : null}
+            <div className="fc-error-action-row">
+              {permissionDenied ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => void api.openSystemSettings('full-disk-access')}
+                >
+                  打开系统设置
+                </Button>
+              ) : null}
+              {missingProfile ? (
+                <Button variant="primary" size="sm" onClick={onSettings}>
+                  选择 Profile
+                </Button>
+              ) : null}
               <Button
-                variant="primary"
+                variant={permissionDenied || missingProfile ? 'secondary' : 'outline'}
                 size="sm"
-                onClick={() => void api.openSystemSettings('full-disk-access')}
+                icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
+                onClick={onRetry}
               >
-                打开完全磁盘访问权限
+                重试
               </Button>
-            ) : null}
-            {missingProfile ? (
-              <Button variant="primary" size="sm" onClick={onSettings}>
-                选择 Profile
-              </Button>
-            ) : null}
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
-              onClick={onRetry}
-            >
-              重试
-            </Button>
+              {permissionDenied ? (
+                <button
+                  type="button"
+                  className="fc-permission-link fc-permission-link--inline"
+                  onClick={() => api.restartApp()}
+                >
+                  重启
+                </button>
+              ) : null}
+            </div>
           </ErrorCard>
         ) : rows.length === 0 ? (
           query ? (

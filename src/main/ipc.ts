@@ -139,11 +139,13 @@ export function registerIpcHandlers(application: FlashcastApplication): void {
   ipcMain.handle(IPC.openSettings, async () => {
     application.openSettings()
   })
-  ipcMain.handle(IPC.openSystemSettings, async (_event, pane: unknown) => {
+  ipcMain.handle(IPC.openSystemSettings, async (event, pane: unknown) => {
     const match = SYSTEM_SETTINGS_PANES.find((candidate) => candidate === pane)
     if (!match) throw new Error('未知的系统设置面板')
-    await application.openSystemSettings(match)
+    await application.openSystemSettings(match, roleOf(application, event.sender.id) === 'launcher')
   })
+  ipcMain.on(IPC.startAppDrag, (event) => application.startAppDrag(event.sender))
+  ipcMain.on(IPC.exitPermissionHelper, () => application.exitPermissionHelper())
   ipcMain.handle(IPC.permissionStatus, async () => application.getPermissionStatus())
   ipcMain.handle(IPC.permissionReset, async (_event, pane: unknown) => {
     const match = SYSTEM_SETTINGS_PANES.find((candidate) => candidate === pane)

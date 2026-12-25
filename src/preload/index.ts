@@ -93,6 +93,8 @@ const api: FlashcastApi = {
     invoke<EditorCleanupResult>(IPC.deleteEditorWorkspaces, variantId, ids),
   getFavicons: (domains) => invoke<Record<string, string>>(IPC.getFavicons, domains),
   openSystemSettings: (pane) => invoke<void>(IPC.openSystemSettings, pane),
+  startAppDrag: () => ipcRenderer.send(IPC.startAppDrag),
+  exitPermissionHelper: () => ipcRenderer.send(IPC.exitPermissionHelper),
   getPermissionStatus: () => invoke<PermissionStatus>(IPC.permissionStatus),
   resetPermission: (pane) => invoke<PermissionResetResult>(IPC.permissionReset, pane),
   restartApp: () => ipcRenderer.send(IPC.permissionRestart),

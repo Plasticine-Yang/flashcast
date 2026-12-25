@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { BootstrapData, PermissionStatus } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
 import { api } from '../bridge'
-import { Button, Switch } from '../components/ui'
+import { Button, MacPermissionDragStrip, Switch } from '../components/ui'
 import { PageHeader, Section, Row, Select, InlineSpinner } from './components'
 
 export function GeneralPage({
@@ -103,44 +103,54 @@ export function GeneralPage({
 
         {data.platform === 'darwin' ? (
           <Section title="自动粘贴权限">
-            <Row
-              label="辅助功能"
-              description={
-                permission
-                  ? permission.needsAttention
-                    ? permission.stale
-                      ? 'Flashcast 更新后，旧授权已对不上当前版本；需要移除旧条目再重新添加。'
-                      : '当前没有辅助功能授权，自动粘贴不可用。'
-                    : '已授权，自动粘贴可用。'
-                  : '正在检查授权状态…'
-              }
-            >
-              <div className="settings-inline-actions">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void api.openSystemSettings('accessibility')}
-                >
-                  打开辅助功能设置
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void refreshPermission()}
-                >
-                  重新检查
-                </Button>
-                {permission?.needsAttention ? (
+            <div className="settings-group">
+              <Row
+                label="辅助功能"
+                description={
+                  permission
+                    ? permission.needsAttention
+                      ? permission.stale
+                        ? '更新后需移除旧条目，再将下方图标拖入列表。'
+                        : '将下方图标拖入辅助功能列表并勾选。'
+                      : '已授权，自动粘贴可用。'
+                    : '正在检查授权状态…'
+                }
+              >
+                <div className="settings-inline-actions">
                   <Button
-                    variant="danger"
+                    variant={permission?.needsAttention ? 'primary' : 'outline'}
                     size="sm"
-                    onClick={() => void resetPermission()}
+                    onClick={() => void api.openSystemSettings('accessibility')}
                   >
-                    重置旧授权
+                    打开系统设置
                   </Button>
-                ) : null}
-              </div>
-            </Row>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void refreshPermission()}
+                  >
+                    重新检查
+                  </Button>
+                  {permission?.needsAttention ? (
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={() => void resetPermission()}
+                    >
+                      重置旧授权
+                    </Button>
+                  ) : null}
+                </div>
+              </Row>
+              {permission?.needsAttention ? (
+                <div className="settings-permission-drag">
+                  <MacPermissionDragStrip
+                    targetLabel="辅助功能"
+                    onOpenSettings={() => void api.openSystemSettings('accessibility')}
+                  />
+                </div>
+              ) : null}
+            </div>
           </Section>
         ) : null}
 
