@@ -37,10 +37,17 @@ export function PermissionGuide({
 
   if (!open) return null
 
-  const title = status.stale ? '重新授权自动粘贴' : '开启自动粘贴权限'
-  const lead = status.stale
-    ? '更新后需移除旧条目，再将图标拖入辅助功能列表。'
-    : '打开系统设置，将下方图标拖入辅助功能列表并勾选。'
+  const needsRestart = status.accessibility && !status.postEvent
+  const title = needsRestart
+    ? '重启 Flashcast 使授权生效'
+    : status.stale
+      ? '重新授权自动粘贴'
+      : '开启自动粘贴权限'
+  const lead = needsRestart
+    ? '辅助功能已授权，重启后即可使用自动粘贴。'
+    : status.stale
+      ? '更新后需移除旧条目，再将图标拖入辅助功能列表。'
+      : '打开系统设置，将下方图标拖入辅助功能列表并勾选。'
 
   return (
     <div className="fc-help-layer" role="dialog" aria-modal="true" aria-label={title}>
@@ -61,41 +68,63 @@ export function PermissionGuide({
         <div className="fc-permission-body">
           <p className="fc-permission-lead">{lead}</p>
 
-          <MacPermissionDragStrip targetLabel="辅助功能" onOpenSettings={onOpenSettings} />
+          {!needsRestart ? (
+            <MacPermissionDragStrip targetLabel="辅助功能" onOpenSettings={onOpenSettings} />
+          ) : null}
 
           <div className="fc-permission-status" aria-live="polite">
-            <span className={status.accessibility ? 'is-ok' : 'is-bad'}>
-              辅助功能 {status.accessibility ? '已授权' : '未授权'}
-            </span>
-            <span className="fc-permission-sep" aria-hidden="true">
-              ·
-            </span>
-            <span className={status.postEvent ? 'is-ok' : 'is-bad'}>
-              按键权限 {status.postEvent ? '已授权' : '未授权'}
-            </span>
+            {needsRestart ? (
+              <>
+                <span className="is-ok">辅助功能 已授权</span>
+                <span className="fc-permission-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span className="fc-permission-sep">需重启生效</span>
+              </>
+            ) : (
+              <span className="is-bad">辅助功能 未授权</span>
+            )}
             <span className="fc-permission-version tnum">v{status.version}</span>
           </div>
 
           <div className="fc-permission-actions">
-            <Button variant="primary" size="md" onClick={onOpenSettings}>
-              打开系统设置
-            </Button>
-            <Button variant="secondary" size="md" disabled={busy} onClick={onRecheck}>
-              重新检查
-            </Button>
-            <div className="fc-permission-links">
-              <button
-                type="button"
-                className="fc-permission-link"
-                disabled={busy}
-                onClick={onReset}
-              >
-                重置旧授权
-              </button>
-              <button type="button" className="fc-permission-link" onClick={onRestart}>
-                重启
-              </button>
-            </div>
+            {needsRestart ? (
+              <>
+                <Button variant="primary" size="md" onClick={onRestart}>
+                  立即重启
+                </Button>
+                <Button variant="secondary" size="md" disabled={busy} onClick={onRecheck}>
+                  重新检查
+                </Button>
+                <div className="fc-permission-links">
+                  <button type="button" className="fc-permission-link" onClick={onClose}>
+                    稍后
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Button variant="primary" size="md" onClick={onOpenSettings}>
+                  打开系统设置
+                </Button>
+                <Button variant="secondary" size="md" disabled={busy} onClick={onRecheck}>
+                  重新检查
+                </Button>
+                <div className="fc-permission-links">
+                  <button
+                    type="button"
+                    className="fc-permission-link"
+                    disabled={busy}
+                    onClick={onReset}
+                  >
+                    重置旧授权
+                  </button>
+                  <button type="button" className="fc-permission-link" onClick={onRestart}>
+                    重启
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

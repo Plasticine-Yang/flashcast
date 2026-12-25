@@ -64,6 +64,8 @@ export function GeneralPage({
     }
   }
 
+  const needsRestart = Boolean(permission?.accessibility && !permission.postEvent)
+
   return (
     <>
       <PageHeader title="通用" description="启动行为与语言。所有设置都会保存到当前工作区。" />
@@ -108,41 +110,64 @@ export function GeneralPage({
                 label="辅助功能"
                 description={
                   permission
-                    ? permission.needsAttention
-                      ? permission.stale
-                        ? '更新后需移除旧条目，再将下方图标拖入列表。'
-                        : '将下方图标拖入辅助功能列表并勾选。'
-                      : '已授权，自动粘贴可用。'
+                    ? needsRestart
+                      ? '辅助功能已授权，重启 Flashcast 后生效。'
+                      : !permission.accessibility
+                        ? permission.stale
+                          ? '更新后需移除旧条目，再将下方图标拖入列表。'
+                          : '将下方图标拖入辅助功能列表并勾选。'
+                        : '已授权，自动粘贴可用。'
                     : '正在检查授权状态…'
                 }
               >
                 <div className="settings-inline-actions">
-                  <Button
-                    variant={permission?.needsAttention ? 'primary' : 'outline'}
-                    size="sm"
-                    onClick={() => void api.openSystemSettings('accessibility')}
-                  >
-                    打开系统设置
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void refreshPermission()}
-                  >
-                    重新检查
-                  </Button>
-                  {permission?.needsAttention ? (
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => void resetPermission()}
-                    >
-                      重置旧授权
-                    </Button>
-                  ) : null}
+                  {needsRestart ? (
+                    <>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => api.restartApp()}
+                      >
+                        重启 Flashcast
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void refreshPermission()}
+                      >
+                        重新检查
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        variant={permission?.needsAttention ? 'primary' : 'outline'}
+                        size="sm"
+                        onClick={() => void api.openSystemSettings('accessibility')}
+                      >
+                        打开系统设置
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void refreshPermission()}
+                      >
+                        重新检查
+                      </Button>
+                      {permission?.needsAttention ? (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          onClick={() => void resetPermission()}
+                        >
+                          重置旧授权
+                        </Button>
+                      ) : null}
+                    </>
+                  )}
                 </div>
               </Row>
-              {permission?.needsAttention ? (
+              {permission && !permission.accessibility ? (
                 <div className="settings-permission-drag">
                   <MacPermissionDragStrip
                     targetLabel="辅助功能"

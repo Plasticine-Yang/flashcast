@@ -377,6 +377,8 @@ export function createMockApi(): FlashcastApi {
 
   const permissionScenario = params.get('permission') ?? ''
   const previewParam = params.get('preview') ?? ''
+  const restartPermission =
+    permissionScenario === 'restart' || previewParam === 'permission-restart'
   const missingPermission =
     permissionScenario === 'missing' || previewParam === 'permission'
 
@@ -585,13 +587,14 @@ export function createMockApi(): FlashcastApi {
     exitPermissionHelper: () => {},
     getPermissionStatus: async () => ({
       platform,
-      accessibility: !missingPermission,
-      postEvent: !missingPermission,
-      needsAttention: missingPermission,
-      stale: missingPermission,
+      accessibility: restartPermission ? true : !missingPermission,
+      postEvent: restartPermission ? false : !missingPermission,
+      needsAttention: restartPermission || missingPermission,
+      stale: missingPermission && !restartPermission,
       previouslyGranted: true,
       version: bootstrap().version,
-      lastGrantedVersion: missingPermission ? '0.5.5' : bootstrap().version
+      lastGrantedVersion:
+        missingPermission || restartPermission ? '0.5.5' : bootstrap().version
     }),
     resetPermission: async () => ({
       ok: true,

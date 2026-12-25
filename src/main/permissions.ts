@@ -135,6 +135,14 @@ export class PermissionService {
     }
 
     if (pane === 'accessibility') {
+      // Clear stale PostEvent entries alongside Accessibility (best-effort;
+      // macOS couples PostEvent to Accessibility and older builds may lack it).
+      try {
+        await execFileAsync('/usr/bin/tccutil', ['reset', 'PostEvent', bundleId], { timeout: 5000 })
+      } catch (error) {
+        log.warn('tccutil reset PostEvent failed:', bundleId, (error as Error).message)
+      }
+
       // Ask the system to register the now-unlisted app and show the standard
       // "open System Settings" prompt. Opening the pane is the caller's job.
       try {

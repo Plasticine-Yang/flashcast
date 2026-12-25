@@ -936,7 +936,7 @@ export function Launcher(): React.JSX.Element {
           autoScenarioRef.current = true
           if (preview === 'help') {
             window.setTimeout(() => setHelpOpen(true), 260)
-          } else if (preview === 'permission') {
+          } else if (preview === 'permission' || preview === 'permission-restart') {
             void api.getPermissionStatus().then((status) => {
               setPermissionStatus(status)
               setPermissionOpen(true)
@@ -1006,6 +1006,30 @@ export function Launcher(): React.JSX.Element {
       cancelled = true
     }
   }, [bootstrap])
+
+  useEffect(() => {
+    if (!permissionOpen) return
+    let cancelled = false
+    const onFocus = (): void => {
+      void api
+        .getPermissionStatus()
+        .then((status) => {
+          if (cancelled) return
+          setPermissionStatus(status)
+          if (!status.needsAttention) {
+            api.exitPermissionHelper()
+            setPermissionOpen(false)
+            showToast({ message: '已授权，自动粘贴可以使用了', tone: 'success' })
+          }
+        })
+        .catch(() => {})
+    }
+    window.addEventListener('focus', onFocus)
+    return () => {
+      cancelled = true
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [permissionOpen])
 
   useEffect(() => {
     if (!bootstrap) return

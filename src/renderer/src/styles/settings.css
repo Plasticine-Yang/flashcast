@@ -1544,14 +1544,14 @@
     gap: 4px 12px;
   }
 
-  .fc-drag-strip {
+  .settings-root .fc-drag-strip {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
     padding: 10px;
   }
 
-  .fc-drag-arrow {
+  .settings-root .fc-drag-arrow {
     align-self: center;
     transform: rotate(90deg);
   }
