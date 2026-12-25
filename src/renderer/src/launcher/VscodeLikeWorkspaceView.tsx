@@ -2,10 +2,8 @@ import { AlertTriangle, Code2, FolderGit2, RefreshCw, SearchX, Settings } from '
 import { useEffect, useRef } from 'react'
 import { relativeTime } from '@shared/time'
 import type { EditorVariant, VscodeLikeWorkspacePluginPage } from '@shared/types'
-import { GlassButton } from '../components/liquid-glass'
-import { Glyph, Highlight, Keycap, SkeletonRows, VirtualList, scrollRowIntoView } from '../components/ui'
+import { Button, Glyph, Highlight, Keycap, SkeletonRows, VirtualList, scrollRowIntoView } from '../components/ui'
 import { editorSubtitle, type EditorRowModel, type WorkspaceRowModel } from './helpers'
-import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function VscodeLikeWorkspaceView({
   page,
@@ -85,23 +83,17 @@ export function VscodeLikeWorkspaceView({
               支持 VS Code、Trae、Cursor、Windsurf、VSCodium 等基于 VS Code 的产品。安装后重新扫描即可。
             </div>
             <div className="fc-empty-actions">
-              <GlassButton
-                material="tinted"
-                size="sm"
-                className="fc-glass-btn-primary"
-                onClick={onSettings}
-              >
+              <Button variant="primary" size="sm" onClick={onSettings}>
                 打开设置
-              </GlassButton>
-              <GlassButton
-                material="clear"
+              </Button>
+              <Button
+                variant="secondary"
                 size="sm"
                 icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
-                iconPosition="start"
                 onClick={onRetry}
               >
                 重新扫描
-              </GlassButton>
+              </Button>
             </div>
           </div>
         ) : rowsCount === 0 ? (
@@ -125,24 +117,22 @@ export function VscodeLikeWorkspaceView({
                 在 {activeVariant?.name ?? '编辑器'} 中打开一个文件夹或 .code-workspace 文件后，这里会自动出现。
               </div>
               <div className="fc-empty-actions">
-                <GlassButton
-                  material="clear"
+                <Button
+                  variant="secondary"
                   size="sm"
                   icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
-                  iconPosition="start"
                   onClick={onRetry}
                 >
                   重新扫描
-                </GlassButton>
-                <GlassButton
-                  material="clear"
+                </Button>
+                <Button
+                  variant="outline"
                   size="sm"
                   icon={<Settings size={13} strokeWidth={1.75} aria-hidden="true" />}
-                  iconPosition="start"
                   onClick={onSettings}
                 >
                   设置
-                </GlassButton>
+                </Button>
               </div>
             </div>
           )
@@ -188,11 +178,6 @@ export function VscodeLikeWorkspaceView({
             id="fc-results"
             aria-label={title}
           >
-            <LauncherGlassSelection
-              containerRef={scrollRef}
-              selectedIndex={rowsCount > 0 ? selectedIndex : -1}
-              itemCount={rowsCount}
-            />
             {mode === 'picker'
               ? editorRows.map((row, index) => (
                   <EditorRow

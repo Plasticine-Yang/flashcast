@@ -7,8 +7,7 @@ import type {
   VscodeLikeWorkspaceSettingsPage
 } from '@shared/types'
 import { api } from '../bridge'
-import { GlassButton } from '../components/liquid-glass'
-import { Switch } from '../components/ui'
+import { Button, Switch } from '../components/ui'
 import { WorkspaceCleanupView, type CleanupTarget } from './WorkspaceCleanupView'
 
 interface VariantDraft {
@@ -236,8 +235,8 @@ export function VscodeLikeWorkspaceSettingsView({
         </button>
         <h1 className="fc-settings-title">{page.title}</h1>
         <div className="fc-plugin-head-actions">
-          <GlassButton
-            material="clear"
+          <Button
+            variant="secondary"
             size="sm"
             icon={
               <RefreshCw
@@ -247,23 +246,20 @@ export function VscodeLikeWorkspaceSettingsView({
                 aria-hidden="true"
               />
             }
-            iconPosition="start"
             onClick={() => void rescan()}
             disabled={rescanning}
           >
             重新扫描
-          </GlassButton>
-          <GlassButton
-            material="tinted"
+          </Button>
+          <Button
+            variant="primary"
             size="sm"
-            className="fc-glass-btn-primary"
             icon={<Save size={13} strokeWidth={1.75} aria-hidden="true" />}
-            iconPosition="start"
             onClick={() => void save()}
             disabled={saving || !hasVariants}
           >
             {saving ? '保存中…' : '保存'}
-          </GlassButton>
+          </Button>
         </div>
       </div>
 
@@ -387,8 +383,8 @@ export function VscodeLikeWorkspaceSettingsView({
                       ) : null}
                     </div>
                     <div className="fc-cleanup-setting-actions">
-                      <GlassButton
-                        material="clear"
+                      <Button
+                        variant="outline"
                         size="sm"
                         disabled={stats.total === 0}
                         onClick={() => {
@@ -397,11 +393,10 @@ export function VscodeLikeWorkspaceSettingsView({
                         }}
                       >
                         选择并删除…
-                      </GlassButton>
-                      <GlassButton
-                        material={armed ? 'tinted' : 'clear'}
+                      </Button>
+                      <Button
+                        variant={armed ? 'danger-solid' : 'danger'}
                         size="sm"
-                        className={armed ? 'fc-glass-btn-danger' : ''}
                         icon={
                           busy ? (
                             <span className="fc-spinner" aria-hidden="true" />
@@ -409,12 +404,11 @@ export function VscodeLikeWorkspaceSettingsView({
                             <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
                           )
                         }
-                        iconPosition="start"
                         disabled={stats.missing === 0 || busy}
                         onClick={() => void deleteMissing(variant.id)}
                       >
                         {armed ? '再按一次确认' : `删除不存在的 (${stats.missing})`}
-                      </GlassButton>
+                      </Button>
                     </div>
                   </section>
                 )

@@ -2,30 +2,13 @@ import { AlertTriangle, Check, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { GitSyncState, PlatformId } from '@shared/types'
-import { GlassSelect } from '../components/liquid-glass/glass-select'
+import { Select as BaseSelect } from '../components/ui'
 
 export function Logo({ size = 28 }: { size?: number }): React.JSX.Element {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="fc-logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="oklch(0.30 0.065 256)" />
-          <stop offset="1" stopColor="oklch(0.17 0.036 258)" />
-        </linearGradient>
-        <radialGradient id="fc-logo-glow" cx="0.5" cy="0.35" r="0.6">
-          <stop offset="0" stopColor="oklch(0.66 0.17 256)" stopOpacity="0.45" />
-          <stop offset="1" stopColor="oklch(0.66 0.17 256)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="fc-logo-bolt" x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0" stopColor="oklch(0.94 0.03 245)" />
-          <stop offset="0.5" stopColor="oklch(0.73 0.14 254)" />
-          <stop offset="1" stopColor="oklch(0.55 0.21 262)" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#fc-logo-bg)" />
-      <rect width="64" height="64" rx="16" fill="url(#fc-logo-glow)" />
-      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="oklch(0.93 0.03 248)" strokeOpacity="0.16" />
-      <path d="M36 8 L19 35 H30 L25 56 L46 27 H34 L41 8 Z" fill="url(#fc-logo-bolt)" />
+      <rect width="64" height="64" rx="16" fill="var(--color-ink)" />
+      <path d="M36 9 L19 35 H30 L25 55 L46 27 H34 L41 9 Z" fill="var(--color-paper)" />
     </svg>
   )
 }
@@ -41,7 +24,7 @@ export function PageHeader({
 }): React.JSX.Element {
   return (
     <header className="settings-page-header">
-      <div>
+      <div className="settings-page-heading">
         <h1 className="settings-page-title">{title}</h1>
         {description ? <p className="settings-page-description">{description}</p> : null}
       </div>
@@ -113,16 +96,13 @@ export function Select({
   label: string
 }): React.JSX.Element {
   return (
-    <GlassSelect
+    <BaseSelect
       label={label}
       value={value}
-      onValueChange={(next) => {
-        if (next !== null) onChange(next)
-      }}
+      onChange={onChange}
       options={options}
       disabled={disabled}
-      tempo="quick"
-      className="fc-glass-select-inline"
+      className="settings-select-control"
     />
   )
 }
@@ -153,10 +133,10 @@ export function InlineStatus({
 }
 
 const SYNC_LABELS: Record<GitSyncState, { label: string; tone: string }> = {
-  synced: { label: '已同步', tone: 'success' },
-  dirty: { label: '有未提交改动', tone: 'warning' },
+  synced: { label: '已同步', tone: 'solid' },
+  dirty: { label: '有未提交改动', tone: 'outline' },
   conflict: { label: '存在冲突', tone: 'danger' },
-  'no-remote': { label: '未配置远程', tone: 'default' },
+  'no-remote': { label: '未配置远程', tone: 'soft' },
   error: { label: '同步失败', tone: 'danger' },
   'not-a-repo': { label: '非 Git 仓库', tone: 'danger' }
 }
@@ -165,7 +145,6 @@ export function SyncChip({ state }: { state: GitSyncState }): React.JSX.Element 
   const info = SYNC_LABELS[state]
   return (
     <span className={`settings-sync-status settings-sync-status--${info.tone}`}>
-      <span className="settings-sync-dot" aria-hidden="true" />
       <span>{info.label}</span>
     </span>
   )

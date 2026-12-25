@@ -2,8 +2,7 @@ import { AlertTriangle, ArrowLeft, Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { GenericPluginSettingsPage, SettingsField } from '@shared/types'
 import { api } from '../bridge'
-import { GlassSelect } from '../components/liquid-glass/glass-select'
-import { Switch } from '../components/ui'
+import { Select, Switch } from '../components/ui'
 
 type Values = Record<string, string | number | boolean | null>
 
@@ -195,16 +194,12 @@ function FieldControl({
     return (
       <div className="fc-field">
         <span className="fc-field-label">{field.label}</span>
-        <GlassSelect
+        <Select
           label={field.label}
           value={typeof value === 'string' ? value : ''}
           options={options}
           disabled={field.disabled}
-          tempo="quick"
-          className="fc-glass-select-inline"
-          onValueChange={(next) => {
-            if (next !== null) onChange(next)
-          }}
+          onChange={onChange}
         />
         {field.description ? <span className="fc-field-description">{field.description}</span> : null}
       </div>

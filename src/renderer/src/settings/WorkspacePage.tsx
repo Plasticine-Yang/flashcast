@@ -3,8 +3,7 @@ import { useState } from 'react'
 import type { BootstrapData, GitDiffResult } from '@shared/types'
 import { formatDateTime, relativeTime } from '@shared/time'
 import { api } from '../bridge'
-import { GlassButton } from '../components/liquid-glass'
-import { Switch } from '../components/ui'
+import { Button, Switch } from '../components/ui'
 import { InlineSpinner, Modal, PageHeader, Row, Section, SyncChip } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -87,16 +86,15 @@ export function WorkspacePage({
         title="工作区"
         description="工作区是一个 Git 仓库，集中保存 Flashcast 配置与每个插件的设置。"
         actions={
-          <GlassButton
-            material="clear"
-            size="sm"
+          <Button
+            variant="secondary"
+            size="md"
             icon={<RefreshCw size={13} strokeWidth={1.75} aria-hidden="true" />}
-            iconPosition="start"
             onClick={() => void refresh()}
             disabled={busy}
           >
             刷新状态
-          </GlassButton>
+          </Button>
         }
       />
       <div className="settings-stack">
@@ -166,11 +164,10 @@ export function WorkspacePage({
           ) : null}
 
           <div className="settings-workspace-actions">
-            <GlassButton
-              material="clear"
+            <Button
+              variant="secondary"
               size="sm"
               icon={<FolderOpen size={13} strokeWidth={1.75} aria-hidden="true" />}
-              iconPosition="start"
               onClick={async () => {
                 try {
                   await api.openWorkspaceFolder()
@@ -180,24 +177,22 @@ export function WorkspacePage({
               }}
             >
               在文件管理器中打开
-            </GlassButton>
-            <GlassButton material="clear" size="sm" onClick={() => void openDiff()}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => void openDiff()}>
               查看差异
-            </GlassButton>
+            </Button>
             {workspace.conflict ? (
-              <GlassButton
-                material="tinted"
+              <Button
+                variant="danger-solid"
                 size="sm"
-                className="fc-glass-btn-danger"
                 icon={<AlertTriangle size={13} strokeWidth={1.75} aria-hidden="true" />}
-                iconPosition="start"
                 onClick={() => void openDiff()}
               >
                 处理冲突
-              </GlassButton>
+              </Button>
             ) : null}
-            <GlassButton
-              material="clear"
+            <Button
+              variant="ghost"
               size="sm"
               icon={
                 choosing ? (
@@ -206,18 +201,17 @@ export function WorkspacePage({
                   <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
                 )
               }
-              iconPosition="start"
               onClick={() => void choose()}
               disabled={choosing}
             >
               重新关联仓库
-            </GlassButton>
+            </Button>
           </div>
         </div>
 
         <Section
           title="自动提交并推送"
-          description="只提交 Flashcast 管理的 config.json、plugins/、themes/、extensions/、README.md 与 .gitignore，不会改动仓库中的其他文件。"
+          description="只提交 Flashcast 管理的 config.json、plugins/、extensions/、README.md 与 .gitignore，不会改动仓库中的其他文件。"
         >
           <Row
             label="自动提交并推送"
@@ -237,7 +231,7 @@ export function WorkspacePage({
 
         <Section
           title="工作区文件"
-          description="state/ 是机器本地目录并已被忽略；themes/ 与 extensions/ 会纳入版本控制并自动提交。"
+          description="state/ 是机器本地目录并已被忽略；extensions/ 会纳入版本控制并自动提交。"
         >
           <div className="settings-group">
             <div className="settings-kv settings-kv--grouped">
@@ -252,7 +246,7 @@ export function WorkspacePage({
             </div>
           </div>
           <p className="settings-hint">
-            删除或移动工作区前请先关闭 Flashcast。重新关联后，主题与插件会从仓库中恢复，快捷键等设置会从新工作区加载。
+            删除或移动工作区前请先关闭 Flashcast。重新关联后，插件会从仓库中恢复，快捷键等设置会从新工作区加载。
           </p>
         </Section>
       </div>
@@ -264,9 +258,9 @@ export function WorkspacePage({
         onClose={() => setDiffOpen(false)}
         width={700}
         footer={
-          <GlassButton material="clear" size="sm" onClick={() => setDiffOpen(false)}>
+          <Button variant="secondary" size="sm" onClick={() => setDiffOpen(false)}>
             关闭
-          </GlassButton>
+          </Button>
         }
       >
         {diffLoading ? (

@@ -14,8 +14,6 @@ function layoutFor(root: string) {
     pluginConfigFile: (id: string) => join(root, 'plugins', id, 'config.json'),
     extensionsDir: join(root, 'extensions'),
     extensionDir: (id: string) => join(root, 'extensions', id),
-    themesDir: join(root, 'themes'),
-    themeDir: (id: string) => join(root, 'themes', id),
     stateDir: join(root, 'state'),
     clipboardDir: join(root, 'state', 'clipboard'),
     clipboardMediaDir: join(root, 'state', 'clipboard', 'media'),
@@ -36,69 +34,43 @@ describe('ConfigStore preferences', () => {
     await rm(root, { recursive: true, force: true })
   })
 
-  it('starts from defaults and persists theme changes', async () => {
+  it('starts from defaults and persists preference changes', async () => {
     const store = new ConfigStore(layoutFor(root), 'darwin')
     await store.init()
-    expect(store.getPrefs().theme).toBe('dark')
-    expect(store.getPrefs().themeId).toBe('blue-glass')
     expect(store.getPrefs().launchAtLogin).toBe(false)
+    expect(store.getPrefs().autoCommit).toBe(false)
+    expect(store.getPrefs().language).toBe('zh-CN')
 
-    await store.updatePrefs({ theme: 'light', themeId: 'midnight-azure' })
+    await store.updatePrefs({ launchAtLogin: true, autoCommit: true })
     const raw = JSON.parse(await readFile(join(root, 'config.json'), 'utf8')) as {
-      theme?: string
-      themeId?: string
+      launchAtLogin?: boolean
+      autoCommit?: boolean
     }
-    expect(raw.theme).toBe('light')
-    expect(raw.themeId).toBe('midnight-azure')
+    expect(raw.launchAtLogin).toBe(true)
+    expect(raw.autoCommit).toBe(true)
 
     const reopened = new ConfigStore(layoutFor(root), 'darwin')
     await reopened.init()
-    expect(reopened.getPrefs().theme).toBe('light')
-    expect(reopened.getPrefs().themeId).toBe('midnight-azure')
+    expect(reopened.getPrefs().launchAtLogin).toBe(true)
+    expect(reopened.getPrefs().autoCommit).toBe(true)
   })
 
-  it('falls back to defaults when the stored theme is invalid', async () => {
-    await writeFile(join(root, 'config.json'), JSON.stringify({ version: 1, theme: 'neon' }))
-    const store = new ConfigStore(layoutFor(root), 'linux')
-    await store.init()
-    expect(store.getPrefs().theme).toBe('dark')
-  })
-
-  it('falls back to blue-glass when the stored theme id is invalid', async () => {
+  it('drops unknown legacy theme and style keys on the next write', async () => {
     await writeFile(
       join(root, 'config.json'),
-      JSON.stringify({ version: 1, theme: 'dark', themeId: '   ' })
+      JSON.stringify({ version: 1, theme: 'light', themeId: 'blue-glass', glassIntensity: 80 })
     )
     const store = new ConfigStore(layoutFor(root), 'linux')
     await store.init()
-    expect(store.getPrefs().themeId).toBe('blue-glass')
-  })
-
-  it('rejects an empty theme id in updates without persisting it', async () => {
-    const store = new ConfigStore(layoutFor(root), 'linux')
-    await store.init()
-    await store.updatePrefs({ themeId: '  ' })
-    expect(store.getPrefs().themeId).toBe('blue-glass')
-    const raw = JSON.parse(await readFile(join(root, 'config.json'), 'utf8')) as {
-      themeId?: string
-    }
-    expect(raw.themeId).toBe('blue-glass')
-  })
-
-  it('drops unknown legacy keys on the next write', async () => {
-    await writeFile(
-      join(root, 'config.json'),
-      JSON.stringify({ version: 1, theme: 'light', glassIntensity: 80 })
-    )
-    const store = new ConfigStore(layoutFor(root), 'linux')
-    await store.init()
-    await store.updatePrefs({ theme: 'dark' })
+    await store.updatePrefs({ launchAtLogin: true })
 
     const raw = JSON.parse(await readFile(join(root, 'config.json'), 'utf8')) as Record<
       string,
       unknown
     >
+    expect(raw.theme).toBeUndefined()
+    expect(raw.themeId).toBeUndefined()
     expect(raw.glassIntensity).toBeUndefined()
-    expect(raw.theme).toBe('dark')
+    expect(raw.launchAtLogin).toBe(true)
   })
 })

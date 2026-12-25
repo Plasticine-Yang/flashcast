@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react'
 import type { BootstrapData, PermissionStatus } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
 import { api } from '../bridge'
-import { GlassButton } from '../components/liquid-glass'
-import { Switch } from '../components/ui'
+import { Button, Switch } from '../components/ui'
 import { PageHeader, Section, Row, Select, InlineSpinner } from './components'
 
 export function GeneralPage({
@@ -90,15 +89,14 @@ export function GeneralPage({
               label="全局快捷键"
               description={`${keycapParts(data.prefs.hotkeys.launcher, data.platform).join(' ')} 唤起启动器，可在快捷键页单独调整。`}
             >
-              <GlassButton
-                material="clear"
+              <Button
+                variant="secondary"
                 size="sm"
-                icon={<Keyboard size={14} strokeWidth={1.5} aria-hidden="true" />}
-                iconPosition="start"
+                icon={<Keyboard size={14} strokeWidth={1.75} aria-hidden="true" />}
                 onClick={() => onNavigate('shortcuts')}
               >
                 管理快捷键
-              </GlassButton>
+              </Button>
             </Row>
           </div>
         </Section>
@@ -118,28 +116,28 @@ export function GeneralPage({
               }
             >
               <div className="settings-inline-actions">
-                <GlassButton
-                  material="clear"
+                <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => void api.openSystemSettings('accessibility')}
                 >
                   打开辅助功能设置
-                </GlassButton>
-                <GlassButton
-                  material="clear"
+                </Button>
+                <Button
+                  variant="secondary"
                   size="sm"
                   onClick={() => void refreshPermission()}
                 >
                   重新检查
-                </GlassButton>
+                </Button>
                 {permission?.needsAttention ? (
-                  <GlassButton
-                    material="clear"
+                  <Button
+                    variant="danger"
                     size="sm"
                     onClick={() => void resetPermission()}
                   >
                     重置旧授权
-                  </GlassButton>
+                  </Button>
                 ) : null}
               </div>
             </Row>

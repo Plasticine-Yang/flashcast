@@ -1,8 +1,7 @@
 import { ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { PermissionStatus } from '@shared/types'
-import { GlassButton } from '../components/liquid-glass'
-import { IconButton } from '../components/ui'
+import { Button, IconButton } from '../components/ui'
 
 /**
  * Post-update TCC repair. macOS pins ad-hoc builds to their code hash, so an
@@ -84,23 +83,18 @@ export function PermissionGuide({
           </div>
 
           <div className="fc-permission-actions">
-            <GlassButton
-              material="tinted"
-              size="sm"
-              className="fc-glass-btn-primary"
-              onClick={onOpenSettings}
-            >
+            <Button variant="primary" size="sm" onClick={onOpenSettings}>
               打开辅助功能设置
-            </GlassButton>
-            <GlassButton material="clear" size="sm" disabled={busy} onClick={onRecheck}>
+            </Button>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={onRecheck}>
               重新检查
-            </GlassButton>
-            <GlassButton material="clear" size="sm" disabled={busy} onClick={onReset}>
+            </Button>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={onReset}>
               重置旧授权并重新授权
-            </GlassButton>
-            <GlassButton material="clear" size="sm" disabled={busy} onClick={onRestart}>
+            </Button>
+            <Button variant="outline" size="sm" disabled={busy} onClick={onRestart}>
               重启 Flashcast
-            </GlassButton>
+            </Button>
           </div>
           <p className="fc-permission-note">
             「重置旧授权」只会清除 Flashcast 自己在这一项上的记录，不会影响其他应用；之后仍然需要你在系统设置里打开开关。

@@ -19,7 +19,7 @@ describe('workspace git tracking', () => {
     await rm(root, { recursive: true, force: true })
   })
 
-  it('versions themes/extensions, ignores state and migrates legacy extensions ignore', async () => {
+  it('versions extensions, ignores state and migrates legacy extensions ignore', async () => {
     try {
       await execFileAsync('git', ['--version'])
     } catch {
@@ -50,15 +50,8 @@ describe('workspace git tracking', () => {
     expect(ignoreLines).toContain('.tmp/')
 
     const readme = await readFile(join(root, 'README.md'), 'utf8')
-    expect(readme).toContain('themes/<id>')
     expect(readme).toContain('extensions/<id>/')
 
-    await mkdir(join(root, 'themes', 'foo'), { recursive: true })
-    await writeFile(
-      join(root, 'themes', 'foo', 'theme.json'),
-      JSON.stringify({ schemaVersion: 1, id: 'foo' }),
-      'utf8'
-    )
     await mkdir(join(root, 'extensions', 'bar'), { recursive: true })
     await writeFile(join(root, 'extensions', 'bar', 'index.js'), 'module.exports = {}\n', 'utf8')
     await mkdir(join(root, 'state'), { recursive: true })
@@ -68,13 +61,12 @@ describe('workspace git tracking', () => {
     await git(root, ['config', 'user.name', 'Flashcast Tests'])
     await git(root, ['config', 'commit.gpgsign', 'false'])
 
-    const result = await commitWorkspace(root, 'test: version themes and extensions', false)
+    const result = await commitWorkspace(root, 'test: version extensions', false)
     expect(result.error).toBeNull()
     expect(result.committed).toBe(true)
 
     const shown = await git(root, ['show', '--name-only', '--pretty=format:'])
     const files = shown.stdout.split('\n').filter(Boolean)
-    expect(files).toContain('themes/foo/theme.json')
     expect(files).toContain('extensions/bar/index.js')
     expect(files.some((file) => file === 'state/machine.json' || file.startsWith('state/'))).toBe(
       false

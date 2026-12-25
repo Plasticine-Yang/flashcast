@@ -1,243 +1,97 @@
 /* ----------------------------------------------------------------------------
-   Flashcast design tokens — Liquid Slate (operate mode, motion 7)
-   Driven by DESIGN.md (--pd-color-* OKLCH tokens) with true translucent
-   Liquid Glass optics, crisp specular rims, and full --fc-* theme compatibility.
+   Flashcast design tokens — Clinical Blueprint on Frosted Paper (light-only)
+   Single monochromatic palette derived from DESIGN.md (--pd-* OKLCH tokens).
    -------------------------------------------------------------------------- */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Liquid Glass Window & Surfaces ----------------------------------------- */
-  --fc-window: color-mix(in oklch, var(--pd-color-bg) 82%, transparent);
-  --fc-window-solid: var(--pd-color-bg);
-  --fc-glass-opaque: color-mix(in oklch, var(--pd-color-surface) 92%, transparent);
-  --fc-frost: none;
-  --fc-frost-opacity: 0;
-  --fc-wallpaper-opacity: 0;
-  --fc-wallpaper-blur: 0px;
-  --fc-wallpaper-saturate: 1;
-  --fc-glass-sheen:
-    radial-gradient(
-      460px 260px at var(--fc-gx, 50%) var(--fc-gy, 0%),
-      rgba(255, 255, 255, 0.085),
-      transparent 68%
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 28%);
+  /* Named DESIGN.md Tokens ------------------------------------------------- */
+  --color-canvas: var(--pd-color-bg);
+  --color-paper: var(--pd-color-surface-raised);
+  --color-surface-alt: var(--pd-color-surface);
+  --color-ink: var(--pd-color-ink);
+  --color-ink-soft: var(--pd-color-accent);
+  --color-mid-gray: var(--pd-color-ink-muted);
+  --color-hairline: var(--pd-color-border);
+  --color-ember: var(--pd-color-danger);
 
-  --fc-surface-1: color-mix(in oklch, var(--pd-color-surface) 78%, transparent);
-  --fc-surface-2: color-mix(in oklch, var(--pd-color-surface-raised) 82%, transparent);
-  --fc-surface-hover: rgba(255, 255, 255, 0.06);
-  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 18%, rgba(255, 255, 255, 0.06));
-  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 26%, rgba(255, 255, 255, 0.08));
-  --fc-border-subtle: rgba(255, 255, 255, 0.11);
-  --fc-border-strong: rgba(255, 255, 255, 0.2);
-
-  /* Selected row / Liquid Glass pill tokens -------------------------------- */
-  --fc-row-selected-bg: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--pd-color-accent) 24%, rgba(255, 255, 255, 0.11)),
-    color-mix(in oklch, var(--pd-color-accent) 13%, rgba(255, 255, 255, 0.04))
-  );
-  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 42%, rgba(255, 255, 255, 0.22));
-  --fc-row-selected-glow: 0 8px 24px -10px color-mix(in oklch, var(--pd-color-accent) 52%, transparent);
-
-  /* Glass Edges & Optical Blur --------------------------------------------- */
-  --fc-glass-border: rgba(255, 255, 255, 0.18);
-  --fc-glass-rim-top: rgba(255, 255, 255, 0.34);
-  --fc-glass-rim-bottom: color-mix(in oklch, var(--pd-color-accent) 24%, rgba(255, 255, 255, 0.06));
-  --fc-glass-filter: blur(44px) saturate(1.85);
-  --fc-glass-filter-soft: blur(24px) saturate(1.6);
-  --fc-scrim: oklch(0.08 0.012 250 / 0.56);
-  --fc-preview-bg: color-mix(in oklch, var(--pd-color-surface) 58%, transparent);
-  --fc-preview-border: var(--fc-border-subtle);
+  /* Surface Stack ---------------------------------------------------------- */
+  --fc-canvas: var(--color-canvas);
+  --fc-sidebar: var(--color-surface-alt);
+  --fc-paper: var(--color-paper);
+  --fc-input-fill: var(--color-canvas);
+  --fc-hover: oklch(0.955 0 0);
+  --fc-selected: var(--color-canvas);
+  --fc-border: var(--color-hairline);
+  --fc-border-strong: oklch(0.84 0 0);
+  --fc-scrim: oklch(0.145 0 0 / 0.24);
 
   /* Text ------------------------------------------------------------------- */
-  --fc-text-primary: var(--pd-color-ink);
-  --fc-text-secondary: color-mix(in oklch, var(--pd-color-ink) 82%, var(--pd-color-bg));
-  --fc-text-tertiary: var(--pd-color-ink-muted);
+  --fc-text: var(--color-ink);
+  --fc-text-secondary: var(--color-ink-soft);
+  --fc-text-muted: var(--color-mid-gray);
+  --fc-on-ink: var(--color-surface-alt);
 
-  /* Single Accent ---------------------------------------------------------- */
-  --fc-accent: var(--pd-color-accent);
-  --fc-accent-strong: color-mix(in oklch, var(--pd-color-accent) 85%, white);
-  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 16%, transparent);
-  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 44%, transparent);
-  --fc-accent-fill: oklch(0.55 0.17 252);
-  --fc-accent-fill-hover: oklch(0.50 0.17 252);
-  --fc-accent-fill-deep: oklch(0.45 0.16 252);
-  --fc-accent-fill-hover-deep: oklch(0.41 0.16 252);
-  --fc-on-accent: oklch(0.99 0.002 252);
-
-  /* Semantic Feedback ------------------------------------------------------ */
-  --fc-success: var(--pd-color-success);
-  --fc-warning: var(--pd-color-warning);
-  --fc-danger: var(--pd-color-danger);
-  --fc-danger-soft: color-mix(in oklch, var(--pd-color-danger) 16%, transparent);
-  --fc-success-soft: color-mix(in oklch, var(--pd-color-success) 16%, transparent);
-  --fc-warning-soft: color-mix(in oklch, var(--pd-color-warning) 16%, transparent);
-  --fc-focus-ring: var(--pd-color-accent);
+  /* Destructive (sole chromatic hue in the system) ------------------------- */
+  --fc-danger: var(--color-ember);
+  --fc-on-danger: var(--color-paper);
 
   /* Typography ------------------------------------------------------------- */
   --fc-font-ui: var(--pd-font-body);
   --fc-font-mono: var(--pd-font-mono);
 
-  /* Shape (from DESIGN.md radius scale) ------------------------------------ */
-  --fc-radius-window: var(--pd-radius-lg);
-  --fc-radius-row: var(--pd-radius-md);
-  --fc-radius-preview: var(--pd-radius-md);
-  --fc-radius-button: var(--pd-radius-sm);
-  --fc-radius-keycap: var(--pd-radius-sm);
-  --fc-radius-icon: var(--pd-radius-sm);
+  /* Radii (strictly 6 / 10 / 18 / 24) -------------------------------------- */
+  --radius-small: var(--pd-radius-sm);
+  --radius-nested: var(--pd-radius-md);
+  --radius-control: var(--pd-radius-lg);
+  --radius-card: var(--pd-radius-xl);
 
-  /* Depth ------------------------------------------------------------------ */
-  --fc-shadow-window:
-    0 28px 68px -12px rgba(0, 0, 0, 0.58),
-    0 10px 24px -6px rgba(0, 0, 0, 0.36),
-    0 0 0 0.5px rgba(255, 255, 255, 0.12);
-  --fc-shadow-popover:
-    0 18px 46px -8px rgba(0, 0, 0, 0.52),
-    0 4px 14px -2px rgba(0, 0, 0, 0.3);
-  --fc-shadow-accent: 0 6px 18px -6px color-mix(in oklch, var(--pd-color-accent) 55%, transparent);
-  --fc-highlight-line:
-    inset 0 1px 0 var(--fc-glass-rim-top),
-    inset 0 -0.5px 0 var(--fc-glass-rim-bottom);
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.14);
+  /* Elevation (whisper-quiet stacked hairline + subtle lift) --------------- */
+  --shadow-card:
+    oklab(0.145 0 0 / 0.05) 0px 0px 0px 1px,
+    rgba(0, 0, 0, 0.06) 0px 1px 3px 0px,
+    rgba(0, 0, 0, 0.05) 0px 1px 2px -1px;
+  --shadow-floating:
+    oklab(0.145 0 0 / 0.06) 0px 0px 0px 1px,
+    rgba(0, 0, 0, 0.12) 0px 16px 40px -10px,
+    rgba(0, 0, 0, 0.06) 0px 4px 12px -2px;
+  --shadow-popover:
+    oklab(0.145 0 0 / 0.06) 0px 0px 0px 1px,
+    rgba(0, 0, 0, 0.1) 0px 10px 28px -6px,
+    rgba(0, 0, 0, 0.05) 0px 2px 8px -2px;
+
+  /* Focus ring ------------------------------------------------------------- */
+  --fc-focus-ring: 0 0 0 2px var(--color-paper), 0 0 0 3.5px var(--color-ink-soft);
 
   /* Scrollbars ------------------------------------------------------------- */
-  --fc-scrollbar-thumb: rgba(255, 255, 255, 0.18);
-  --fc-scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+  --fc-scrollbar: oklch(0.78 0 0);
+  --fc-scrollbar-hover: oklch(0.62 0 0);
 
-  /* Checkerboard behind transparent images --------------------------------- */
-  --fc-checker-a: rgba(255, 255, 255, 0.06);
-  --fc-checker-b: transparent;
-
-  /* Motion (motion: 7 — springy, responsive, fluid) ------------------------ */
-  --fc-dur-instant: 110ms;
+  /* Motion (calm, restrained: motion dial 2) ------------------------------- */
   --fc-dur-fast: var(--pd-motion-fast);
   --fc-dur-base: var(--pd-motion-base);
-  --fc-dur-slow: 280ms;
-  --fc-dur-slower: 360ms;
-  --fc-ease-out: var(--pd-motion-ease);
-  --fc-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --fc-ease-soft: var(--pd-motion-ease);
-  --fc-spring: var(--pd-motion-ease);
-
-  /* Settings background: subtle atmospheric radial depth (clean, no orbs) -- */
-  --fc-aurora:
-    radial-gradient(920px 520px at 14% -8%, color-mix(in oklch, var(--pd-color-accent) 12%, transparent), transparent 64%),
-    var(--pd-color-bg);
+  --fc-ease: var(--pd-motion-ease);
 
   /* Layout ----------------------------------------------------------------- */
-  --fc-sidebar-width: 204px;
-  --fc-content-padding: 28px;
+  --fc-sidebar-width: 220px;
+  --fc-content-padding: 24px;
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-
-  --fc-window: color-mix(in oklch, var(--pd-color-surface-raised) 84%, transparent);
-  --fc-window-solid: var(--pd-color-bg);
-  --fc-glass-opaque: color-mix(in oklch, var(--pd-color-surface-raised) 94%, transparent);
-  --fc-glass-sheen:
-    radial-gradient(
-      460px 260px at var(--fc-gx, 50%) var(--fc-gy, 0%),
-      rgba(255, 255, 255, 0.65),
-      transparent 68%
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, transparent 32%);
-
-  --fc-surface-1: color-mix(in oklch, var(--pd-color-surface) 82%, transparent);
-  --fc-surface-2: color-mix(in oklch, var(--pd-color-surface) 92%, var(--pd-color-ink));
-  --fc-surface-hover: rgba(15, 23, 42, 0.045);
-  --fc-surface-selected: color-mix(in oklch, var(--pd-color-accent) 12%, rgba(255, 255, 255, 0.85));
-  --fc-surface-selected-strong: color-mix(in oklch, var(--pd-color-accent) 18%, rgba(255, 255, 255, 0.9));
-  --fc-border-subtle: rgba(15, 23, 42, 0.1);
-  --fc-border-strong: rgba(15, 23, 42, 0.18);
-
-  --fc-row-selected-bg: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.92),
-    color-mix(in oklch, var(--pd-color-accent) 12%, rgba(255, 255, 255, 0.8))
-  );
-  --fc-row-selected-rim: color-mix(in oklch, var(--pd-color-accent) 32%, rgba(255, 255, 255, 0.9));
-  --fc-row-selected-glow: 0 8px 20px -10px color-mix(in oklch, var(--pd-color-accent) 34%, transparent);
-
-  --fc-glass-border: rgba(255, 255, 255, 0.78);
-  --fc-glass-rim-top: rgba(255, 255, 255, 0.96);
-  --fc-glass-rim-bottom: color-mix(in oklch, var(--pd-color-accent) 20%, rgba(15, 23, 42, 0.06));
-  --fc-scrim: oklch(0.18 0.015 245 / 0.28);
-  --fc-preview-bg: color-mix(in oklch, var(--pd-color-surface) 64%, transparent);
-  --fc-preview-border: var(--fc-border-subtle);
-
-  --fc-text-primary: var(--pd-color-ink);
-  --fc-text-secondary: color-mix(in oklch, var(--pd-color-ink) 74%, var(--pd-color-bg));
-  --fc-text-tertiary: var(--pd-color-ink-muted);
-
-  --fc-accent: var(--pd-color-accent);
-  --fc-accent-strong: color-mix(in oklch, var(--pd-color-accent) 82%, black);
-  --fc-accent-soft: color-mix(in oklch, var(--pd-color-accent) 11%, transparent);
-  --fc-accent-line: color-mix(in oklch, var(--pd-color-accent) 34%, transparent);
-  --fc-accent-fill: var(--pd-color-accent);
-  --fc-accent-fill-hover: color-mix(in oklch, var(--pd-color-accent) 88%, black);
-  --fc-accent-fill-deep: color-mix(in oklch, var(--pd-color-accent) 80%, black);
-  --fc-accent-fill-hover-deep: color-mix(in oklch, var(--pd-color-accent) 72%, black);
-  --fc-on-accent: var(--pd-color-accent-ink);
-
-  --fc-danger-soft: color-mix(in oklch, var(--pd-color-danger) 10%, transparent);
-  --fc-success-soft: color-mix(in oklch, var(--pd-color-success) 10%, transparent);
-  --fc-warning-soft: color-mix(in oklch, var(--pd-color-warning) 10%, transparent);
-
-  --fc-shadow-window:
-    0 24px 60px -12px rgba(15, 23, 42, 0.18),
-    0 6px 18px -4px rgba(15, 23, 42, 0.08),
-    0 0 0 0.5px rgba(15, 23, 42, 0.08);
-  --fc-shadow-popover:
-    0 16px 40px -8px rgba(15, 23, 42, 0.15),
-    0 4px 12px -2px rgba(15, 23, 42, 0.06);
-  --fc-keycap-highlight: rgba(255, 255, 255, 0.88);
-
-  --fc-scrollbar-thumb: rgba(15, 23, 42, 0.16);
-  --fc-scrollbar-thumb-hover: rgba(15, 23, 42, 0.28);
-  --fc-checker-a: rgba(15, 23, 42, 0.05);
-  --fc-aurora:
-    radial-gradient(920px 520px at 14% -8%, color-mix(in oklch, var(--pd-color-accent) 10%, transparent), transparent 64%),
-    var(--pd-color-bg);
-}
-
-/* Reduced transparency & high-contrast fallbacks --------------------------- */
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --fc-window: var(--pd-color-bg);
-    --fc-glass-opaque: var(--pd-color-surface);
-    --fc-glass-filter: none;
-    --fc-glass-filter-soft: none;
-    --fc-glass-sheen: none;
-  }
+/* Browser-only preview backdrop: quiet solid Canvas (#f5f5f5) */
+:root[data-preview='true'] {
+  background: var(--color-canvas);
 }
 
 :root[data-contrast='more'] {
-  --fc-window: var(--pd-color-bg);
-  --fc-glass-filter: none;
-  --fc-border-subtle: var(--pd-color-border);
-  --fc-border-strong: color-mix(in oklch, var(--pd-color-ink) 45%, transparent);
-  --fc-text-secondary: var(--pd-color-ink);
-  --fc-text-tertiary: color-mix(in oklch, var(--pd-color-ink) 82%, var(--pd-color-bg));
-}
-
-/* Browser-only preview backdrop: clean twilight tone (no decorative orbs) */
-:root[data-preview='true'] {
-  background: linear-gradient(155deg, oklch(0.14 0.018 250) 0%, oklch(0.10 0.012 250) 100%);
-}
-
-:root[data-preview='true'][data-theme='light'] {
-  background: linear-gradient(155deg, oklch(0.95 0.01 245) 0%, oklch(0.91 0.012 245) 100%);
+  --fc-border: oklch(0.72 0 0);
+  --fc-border-strong: oklch(0.5 0 0);
+  --fc-text-muted: oklch(0.38 0 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --fc-dur-instant: 60ms;
-    --fc-dur-fast: 80ms;
-    --fc-dur-base: 100ms;
-    --fc-dur-slow: 100ms;
-    --fc-dur-slower: 100ms;
+    --fc-dur-fast: 40ms;
+    --fc-dur-base: 60ms;
   }
 }

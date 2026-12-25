@@ -54,16 +54,14 @@ const README = `# Flashcast workspace
 
 This git repository keeps your Flashcast configuration:
 
-- \`config.json\` — app preferences, hotkeys and the selected theme
+- \`config.json\` — app preferences and hotkeys
 - \`plugins/<id>/config.json\` — per-plugin settings
-- \`themes/<id>/theme.json\` — installed theme packs, including their \`LICENSE\`
 - \`extensions/<id>/\` — installed external plugin code
 - \`README.md\` — this file
 
-Theme packs and external plugin code are versioned so another machine can
-restore the same setup after pulling. Machine-local runtime data lives in
-\`state/\` and is intentionally ignored by git; plugin settings remain under
-\`plugins/\`, and each theme pack keeps its own metadata in \`themes/<id>/\`.
+External plugin code is versioned so another machine can restore the same
+setup after pulling. Machine-local runtime data lives in \`state/\` and is
+intentionally ignored by git; plugin settings remain under \`plugins/\`.
 `
 
 const GITIGNORE_ENTRIES = [
@@ -83,7 +81,6 @@ const GITIGNORE_ENTRIES = [
 const COMMITTED_PATHS = [
   'config.json',
   'plugins',
-  'themes',
   'extensions',
   'README.md',
   '.gitignore'

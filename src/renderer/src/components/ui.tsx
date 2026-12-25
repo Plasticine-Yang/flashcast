@@ -5,6 +5,7 @@ import {
   Bookmark,
   Braces,
   Check,
+  ChevronDown,
   Clipboard,
   Code2,
   FileCode2,
@@ -20,15 +21,352 @@ import {
   RefreshCw,
   Settings,
   Terminal,
+  X,
   type LucideIcon
 } from 'lucide-react'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  Fragment,
+  forwardRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode
+} from 'react'
+import { createPortal } from 'react-dom'
 import { highlightSegments } from '@shared/fuzzy'
 import type { ClipboardKind, PlatformId } from '@shared/types'
 import { keycapParts } from '@shared/shortcuts'
-import { Switch as LiquidSwitch } from './liquid-glass/controls/Switch'
-import { useThemeGlassColors } from './LiquidThemeBridge'
-import { LauncherGlassSelection } from '../launcher/LauncherGlassSelection'
+
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'danger'
+  | 'danger-solid'
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant
+  size?: 'sm' | 'md'
+  icon?: ReactNode
+  iconPosition?: 'start' | 'end'
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = 'secondary',
+    size = 'sm',
+    icon,
+    iconPosition = 'start',
+    className = '',
+    type = 'button',
+    children,
+    ...rest
+  },
+  ref
+) {
+  const classes = `fc-btn fc-btn--${variant} fc-btn--${size}${className ? ` ${className}` : ''}`
+  return (
+    <button ref={ref} type={type} className={classes} {...rest}>
+      {icon && iconPosition === 'start' ? <span className="fc-btn-icon">{icon}</span> : null}
+      {children}
+      {icon && iconPosition === 'end' ? <span className="fc-btn-icon">{icon}</span> : null}
+    </button>
+  )
+})
+
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  size?: 'sm' | 'md'
+  clearLabel?: string
+  onClear?: () => void
+  className?: string
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { size = 'md', clearLabel, onClear, value, onChange, className = '', disabled, ...rest },
+  ref
+) {
+  const hasValue = typeof value === 'string' && value.length > 0
+  const showClear = Boolean(clearLabel && hasValue && !disabled)
+
+  const handleClear = (): void => {
+    if (onClear) {
+      onClear()
+      return
+    }
+    if (onChange) {
+      const synthetic = {
+        target: { value: '' },
+        currentTarget: { value: '' }
+      } as React.ChangeEvent<HTMLInputElement>
+      onChange(synthetic)
+    }
+  }
+
+  return (
+    <span className={`fc-input-wrap fc-input-wrap--${size}${disabled ? ' is-disabled' : ''}${className ? ` ${className}` : ''}`}>
+      <input
+        ref={ref}
+        className="fc-input-field"
+        value={value}
+        onChange={onChange}
+        disabled={disabled}
+        {...rest}
+      />
+      {showClear ? (
+        <button
+          type="button"
+          className="fc-input-clear"
+          aria-label={clearLabel}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={handleClear}
+        >
+          <X size={13} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      ) : null}
+    </span>
+  )
+})
+
+export interface SelectOption {
+  value: string
+  label: string
+  disabled?: boolean
+}
+
+export function Select({
+  value,
+  onChange,
+  options,
+  disabled = false,
+  label,
+  className = ''
+}: {
+  value: string
+  onChange: (value: string) => void
+  options: SelectOption[]
+  disabled?: boolean
+  label: string
+  className?: string
+}): React.JSX.Element {
+  const [open, setOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number; width: number } | null>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
+
+  const selected = options.find((opt) => opt.value === value) ?? options[0]
+
+  const updatePosition = (): void => {
+    const trigger = triggerRef.current
+    if (!trigger) return
+    const rect = trigger.getBoundingClientRect()
+    const estimatedHeight = Math.min(240, options.length * 36 + 12)
+    const spaceBelow = window.innerHeight - rect.bottom - 8
+    const openUp = spaceBelow < estimatedHeight && rect.top > estimatedHeight
+    setMenuPos({
+      top: openUp ? rect.top - estimatedHeight - 6 : rect.bottom + 6,
+      left: Math.min(rect.left, window.innerWidth - Math.max(rect.width, 180) - 8),
+      width: Math.max(rect.width, 180)
+    })
+  }
+
+  useLayoutEffect(() => {
+    if (!open) return
+    updatePosition()
+    const currentIndex = Math.max(
+      0,
+      options.findIndex((opt) => opt.value === value && !opt.disabled)
+    )
+    setActiveIndex(currentIndex)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, value])
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: MouseEvent): void => {
+      const target = event.target as Node
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return
+      setOpen(false)
+    }
+    const onResizeOrScroll = (): void => updatePosition()
+    window.addEventListener('mousedown', onPointerDown)
+    window.addEventListener('resize', onResizeOrScroll)
+    window.addEventListener('scroll', onResizeOrScroll, true)
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown)
+      window.removeEventListener('resize', onResizeOrScroll)
+      window.removeEventListener('scroll', onResizeOrScroll, true)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  const commit = (option: SelectOption | undefined): void => {
+    if (!option || option.disabled) return
+    onChange(option.value)
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+
+  const moveActive = (delta: number): void => {
+    if (options.length === 0) return
+    let idx = activeIndex
+    for (let step = 0; step < options.length; step++) {
+      idx = (idx + delta + options.length) % options.length
+      if (!options[idx]?.disabled) {
+        setActiveIndex(idx)
+        return
+      }
+    }
+  }
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>): void => {
+    if (disabled) return
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+      return
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      if (!open) setOpen(true)
+      else moveActive(1)
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!open) setOpen(true)
+      else moveActive(-1)
+      return
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      if (!open) setOpen(true)
+      else commit(options[activeIndex])
+    }
+  }
+
+  return (
+    <div className={`fc-select-root${className ? ` ${className}` : ''}`}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="fc-select-trigger"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        disabled={disabled}
+        onClick={() => setOpen((current) => !current)}
+        onKeyDown={onKeyDown}
+      >
+        <span className="fc-select-value">{selected?.label ?? '请选择'}</span>
+        <ChevronDown
+          size={14}
+          strokeWidth={1.75}
+          className={`fc-select-chevron${open ? ' is-open' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      {open && menuPos
+        ? createPortal(
+            <div
+              ref={menuRef}
+              id={listId}
+              role="listbox"
+              aria-label={label}
+              className="fc-select-menu"
+              style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
+            >
+              {options.map((option, index) => {
+                const isSelected = option.value === value
+                const isActive = index === activeIndex
+                return (
+                  <button
+                    key={`${option.value}-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    disabled={option.disabled}
+                    className={`fc-select-option${isSelected ? ' is-selected' : ''}${isActive ? ' is-active' : ''}`}
+                    onMouseEnter={() => {
+                      if (!option.disabled) setActiveIndex(index)
+                    }}
+                    onClick={() => commit(option)}
+                  >
+                    <span className="fc-truncate">{option.label}</span>
+                    {isSelected ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : null}
+                  </button>
+                )
+              })}
+            </div>,
+            document.body
+          )
+        : null}
+    </div>
+  )
+}
+
+export function Switch({
+  checked,
+  onChange,
+  label,
+  disabled = false
+}: {
+  checked: boolean
+  onChange: (next: boolean) => void
+  label: string
+  disabled?: boolean
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      className="fc-switch"
+      onClick={() => {
+        if (!disabled) onChange(!checked)
+      }}
+    />
+  )
+}
+
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+  disabled = false
+}: {
+  checked: boolean
+  onChange: (next: boolean) => void
+  label: string
+  disabled?: boolean
+}): React.JSX.Element {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      className={`fc-checkbox${checked ? ' is-checked' : ''}`}
+      onClick={() => {
+        if (!disabled) onChange(!checked)
+      }}
+    >
+      {checked ? <Check size={12} strokeWidth={2.5} aria-hidden="true" /> : null}
+    </button>
+  )
+}
 
 export function Keycap({ children }: { children: ReactNode }): React.JSX.Element {
   return <kbd className="fc-keycap">{children}</kbd>
@@ -159,8 +497,7 @@ export function smoothScrollTo(container: HTMLElement, targetTop: number): void 
       current.raf = 0
       return
     }
-    // Critically smooth exponential ease: buttery at 60Hz and 120Hz, zero stutter
-    const factor = 1 - Math.exp(-20 * dt)
+    const factor = 1 - Math.exp(-22 * dt)
     container.scrollTop += diff * factor
     current.raf = window.requestAnimationFrame(step)
   }
@@ -181,8 +518,6 @@ export function scrollRowIntoView(container: HTMLElement | null, index: number):
   const row = container.querySelector<HTMLElement>(`[data-index="${index}"]`)
   if (!row) return
 
-  // Compute row offset relative to scroll content (immune to ancestor transforms
-  // and mid-animation scrollTop).
   let rowTop = 0
   let node: HTMLElement | null = row
   while (node && node !== container) {
@@ -192,8 +527,6 @@ export function scrollRowIntoView(container: HTMLElement | null, index: number):
     node = parent
   }
 
-  // If this row is the first item under a section header (e.g. "插件", "应用"),
-  // include the header height so scrolling up always reveals the group title.
   const prev = row.previousElementSibling as HTMLElement | null
   const topWithHeader =
     prev && prev.classList.contains('fc-group-title') ? rowTop - prev.offsetHeight : rowTop
@@ -244,33 +577,6 @@ export function KindGlyph({ kind, size = 16 }: { kind: ClipboardKind; size?: num
   return <Music2 size={size} strokeWidth={1.5} aria-hidden="true" />
 }
 
-export function Switch({
-  checked,
-  onChange,
-  label,
-  disabled = false
-}: {
-  checked: boolean
-  onChange: (next: boolean) => void
-  label: string
-  disabled?: boolean
-}): React.JSX.Element {
-  const { mode, accentFill } = useThemeGlassColors()
-  return (
-    <span className="fc-liquid-switch-wrap" aria-label={label} title={label}>
-      <LiquidSwitch
-        checked={checked}
-        onChange={onChange}
-        label=""
-        disabled={disabled}
-        theme={mode}
-        color={accentFill}
-        size="sm"
-      />
-    </span>
-  )
-}
-
 export function IconButton({
   label,
   onClick,
@@ -285,7 +591,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`fc-icon-button ${className}`}
+      className={`fc-icon-button${className ? ` ${className}` : ''}`}
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -364,7 +670,12 @@ export function Toast({
   toast: { message: string; tone: 'default' | 'success' | 'warning' | 'danger' } | null
 }): React.JSX.Element | null {
   if (!toast) return null
-  const Icon = toast.tone === 'success' ? Check : toast.tone === 'danger' ? AlertTriangle : toast.tone === 'warning' ? AlertTriangle : Info
+  const Icon =
+    toast.tone === 'success'
+      ? Check
+      : toast.tone === 'danger' || toast.tone === 'warning'
+        ? AlertTriangle
+        : Info
   return (
     <div className="fc-toast" data-tone={toast.tone} role="status" aria-live="polite">
       <span className="fc-toast-icon">
@@ -402,11 +713,6 @@ export function useFlipAnimation<T>(items: T[]): {
   const containerRef = useRef<HTMLDivElement>(null)
   const positions = useRef(new Map<string, number>())
 
-  // Only item membership/order changes should schedule a FLIP. Measuring on
-  // every render (e.g. a hover or preview update re-render) makes rows chase
-  // their own running transforms and reads as flicker while the pointer moves.
-  // Layout offsets are also immune to ancestor entrance transforms and list
-  // scrolling, both of which changed getBoundingClientRect() mid-animation.
   useLayoutEffect(() => {
     const container = containerRef.current
     if (!container) return
@@ -421,7 +727,7 @@ export function useFlipAnimation<T>(items: T[]): {
       if (previous !== undefined && Math.abs(previous - top) > 0.5 && !reduced) {
         node.animate(
           [{ transform: `translateY(${previous - top}px)` }, { transform: 'translateY(0)' }],
-          { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          { duration: 150, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
         )
       }
       next.set(key, top)
@@ -486,11 +792,6 @@ export function VirtualList<T>({
       role="listbox"
       onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
-      <LauncherGlassSelection
-        containerRef={containerRef}
-        selectedIndex={items.length > 0 ? activeIndex : -1}
-        itemCount={items.length}
-      />
       <div className="fc-virtual-canvas" style={{ height: items.length * rowHeight }}>
         <div className="fc-virtual-window" style={{ transform: `translateY(${start * rowHeight}px)` }}>
           {visible.map((item, index) => renderRow(item, start + index))}

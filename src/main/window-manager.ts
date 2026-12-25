@@ -22,7 +22,6 @@ interface WindowCallbacks {
   onPasteAfterHide: (
     target: PasteTarget
   ) => Promise<{ ok: boolean; error?: string; settings?: PasteSettingsPane }>
-  theme: () => { themeId: string; mode: 'dark' | 'light'; background: string }
 }
 
 export class WindowManager extends EventEmitter {
@@ -137,7 +136,6 @@ export class WindowManager extends EventEmitter {
 
   createSettings(): BrowserWindow {
     if (this.settings && !this.settings.isDestroyed()) return this.settings
-    const theme = this.callbacks.theme()
     const window = new BrowserWindow({
       width: 920,
       height: 640,
@@ -145,7 +143,7 @@ export class WindowManager extends EventEmitter {
       minHeight: 540,
       show: false,
       title: 'Flashcast 设置',
-      backgroundColor: theme.background,
+      backgroundColor: '#f5f5f5',
       autoHideMenuBar: true,
       titleBarStyle: this.platform === 'darwin' ? 'hiddenInset' : 'default',
       icon: join(assetsDir(), 'icon.png'),
@@ -176,26 +174,16 @@ export class WindowManager extends EventEmitter {
   }
 
   private loadRenderer(window: BrowserWindow, role: WindowRole): void {
-    const theme = this.callbacks.theme()
     const devUrl = process.env['ELECTRON_RENDERER_URL']
     if (isDev() && devUrl) {
       const url = new URL(devUrl)
       url.searchParams.set('window', role)
-      url.searchParams.set('theme', theme.mode)
-      url.searchParams.set('themeId', theme.themeId)
       void window.loadURL(url.toString())
       return
     }
     void window.loadFile(join(__dirname, '../renderer/index.html'), {
-      query: { window: role, theme: theme.mode, themeId: theme.themeId }
+      query: { window: role }
     })
-  }
-
-  /** Updates the settings window backdrop while the theme is applied. */
-  setTheme(background: string): void {
-    if (this.settings && !this.settings.isDestroyed()) {
-      this.settings.setBackgroundColor(background)
-    }
   }
 
   showLauncher(pluginId?: string): void {

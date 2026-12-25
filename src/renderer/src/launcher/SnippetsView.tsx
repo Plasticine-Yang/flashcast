@@ -2,11 +2,8 @@ import { Braces, Check, Copy, Pencil, Plus, SearchX, Trash2 } from 'lucide-react
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PlatformId, SnippetInput, SnippetItem } from '@shared/types'
 import { relativeTime } from '@shared/time'
-import { GlassButton } from '../components/liquid-glass'
-import { GlassInput } from '../components/liquid-glass/glass-input'
-import { Highlight, Keycap, scrollRowIntoView, useFlipAnimation } from '../components/ui'
+import { Button, Highlight, Input, Keycap, scrollRowIntoView, useFlipAnimation } from '../components/ui'
 import type { SnippetRowModel } from './helpers'
-import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export type SnippetEditorMode =
   | { kind: 'closed' }
@@ -160,16 +157,14 @@ export function SnippetsView({
         <h1 className="fc-plugin-title">快速片段</h1>
         <span className="fc-plugin-head-meta tnum">{totalCount} 条</span>
         <div className="fc-plugin-head-actions">
-          <GlassButton
-            material="tinted"
+          <Button
+            variant="primary"
             size="sm"
-            className="fc-glass-btn-primary"
             icon={<Plus size={13} strokeWidth={2} aria-hidden="true" />}
-            iconPosition="start"
             onClick={() => onEditorChange({ kind: 'create' })}
           >
             新建片段
-          </GlassButton>
+          </Button>
         </div>
       </div>
 
@@ -186,7 +181,7 @@ export function SnippetsView({
               <label className="fc-field-label" htmlFor="fc-snippet-name">
                 名称
               </label>
-              <GlassInput
+              <Input
                 ref={nameInputRef}
                 id="fc-snippet-name"
                 size="sm"
@@ -202,7 +197,7 @@ export function SnippetsView({
               <label className="fc-field-label" htmlFor="fc-snippet-keyword">
                 缩写关键词（可选）
               </label>
-              <GlassInput
+              <Input
                 id="fc-snippet-keyword"
                 size="sm"
                 className="w-full"
@@ -234,13 +229,12 @@ export function SnippetsView({
             </div>
           ) : null}
           <div className="fc-snippet-editor-actions">
-            <GlassButton material="clear" size="sm" onClick={closeEditor} disabled={saving}>
+            <Button variant="secondary" size="sm" onClick={closeEditor} disabled={saving}>
               取消
-            </GlassButton>
-            <GlassButton
-              material="tinted"
+            </Button>
+            <Button
+              variant="primary"
               size="sm"
-              className="fc-glass-btn-primary"
               icon={
                 saving ? (
                   <span className="fc-spinner" aria-hidden="true" />
@@ -248,12 +242,11 @@ export function SnippetsView({
                   <Check size={13} strokeWidth={2} aria-hidden="true" />
                 )
               }
-              iconPosition="start"
               onClick={() => void submitEditor()}
               disabled={saving}
             >
               保存片段
-            </GlassButton>
+            </Button>
           </div>
         </div>
       ) : (
@@ -273,11 +266,6 @@ export function SnippetsView({
                 id="fc-results"
                 aria-label="快速片段列表"
               >
-                <LauncherGlassSelection
-                  containerRef={scrollRef}
-                  selectedIndex={rows.length > 0 ? selectedIndex : -1}
-                  itemCount={rows.length}
-                />
                 {rows.map((row, index) => {
                   const selected = index === selectedIndex
                   const item = row.item
@@ -333,34 +321,30 @@ export function SnippetsView({
                   更新于 {relativeTime(previewItem.updatedAt)}
                 </span>
                 <div className="fc-snippet-preview-actions">
-                  <GlassButton
-                    material="clear"
+                  <Button
+                    variant="secondary"
                     size="sm"
                     icon={<Copy size={12} strokeWidth={1.75} aria-hidden="true" />}
-                    iconPosition="start"
                     onClick={() => onCopyOnly(previewItem)}
                   >
                     复制
-                  </GlassButton>
-                  <GlassButton
-                    material="clear"
+                  </Button>
+                  <Button
+                    variant="secondary"
                     size="sm"
                     icon={<Pencil size={12} strokeWidth={1.75} aria-hidden="true" />}
-                    iconPosition="start"
                     onClick={() => onEditorChange({ kind: 'edit', item: previewItem })}
                   >
                     编辑
-                  </GlassButton>
-                  <GlassButton
-                    material="clear"
+                  </Button>
+                  <Button
+                    variant="danger"
                     size="sm"
-                    className="fc-glass-btn-danger-ghost"
                     icon={<Trash2 size={12} strokeWidth={1.75} aria-hidden="true" />}
-                    iconPosition="start"
                     onClick={() => onDelete(previewItem)}
                   >
                     删除
-                  </GlassButton>
+                  </Button>
                 </div>
               </div>
             </aside>
@@ -400,16 +384,14 @@ function SnippetsEmpty({
           ? '换个关键词试试，或直接新建一条片段。'
           : '记录常用代码或短语后，在启动台直接搜索名称并回车即可输入。'}
       </div>
-      <GlassButton
-        material="tinted"
+      <Button
+        variant="primary"
         size="sm"
-        className="fc-glass-btn-primary"
         icon={<Plus size={13} strokeWidth={2} aria-hidden="true" />}
-        iconPosition="start"
         onClick={onCreate}
       >
         新建片段
-      </GlassButton>
+      </Button>
     </div>
   )
 }

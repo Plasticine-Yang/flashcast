@@ -23,10 +23,8 @@ import {
   primaryActionModifier
 } from '@shared/shortcuts'
 import { api, isMock } from '../bridge'
-import { GlassButton } from '../components/liquid-glass'
-import { SkeletonRows, Toast, useToast } from '../components/ui'
+import { Button, SkeletonRows, Toast, useToast } from '../components/ui'
 import { useUpdateState } from '../hooks/useUpdateState'
-import { applyTheme, themeById, upsertThemeDefinition } from '../theme'
 import { BookmarksView } from './BookmarksView'
 import { ClipboardView } from './ClipboardView'
 import { ExternalPluginView } from './ExternalPluginView'
@@ -59,9 +57,9 @@ import {
 
 const GLOBAL_PLACEHOLDER = '搜索应用、插件或命令'
 const ANIMATION = {
-  openPanel: 380,
-  closePanel: 200,
-  closeHide: 205
+  openPanel: 150,
+  closePanel: 110,
+  closeHide: 115
 }
 
 interface PageError {
@@ -795,28 +793,17 @@ export function Launcher(): React.JSX.Element {
       : [
           {
             opacity: 0,
-            transform: 'translate3d(0, -18px, 0) scale(0.89)',
-            filter: 'blur(12px) brightness(1.16) saturate(1.25)',
-            offset: 0
+            transform: 'translate3d(0, -6px, 0) scale(0.988)'
           },
           {
             opacity: 1,
-            transform: 'translate3d(0, 2px, 0) scale(1.012)',
-            filter: 'blur(0px) brightness(1.03) saturate(1.05)',
-            offset: 0.68,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-          },
-          {
-            opacity: 1,
-            transform: 'translate3d(0, 0px, 0) scale(1)',
-            filter: 'blur(0px) brightness(1) saturate(1)',
-            offset: 1
+            transform: 'translate3d(0, 0px, 0) scale(1)'
           }
         ]
 
     const entrance = panel.animate(keyframes, {
-      duration: reduced ? 100 : ANIMATION.openPanel,
-      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      duration: reduced ? 80 : ANIMATION.openPanel,
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       fill: 'both'
     })
     entrance.onfinish = () => {
@@ -875,20 +862,16 @@ export function Launcher(): React.JSX.Element {
         : [
             {
               opacity: startOpacity,
-              transform: 'translate3d(0, 0px, 0) scale(1)',
-              filter: 'blur(0px) brightness(1)',
-              offset: 0
+              transform: 'translate3d(0, 0px, 0) scale(1)'
             },
             {
               opacity: 0,
-              transform: 'translate3d(0, -12px, 0) scale(0.925)',
-              filter: 'blur(10px) brightness(1.12)',
-              offset: 1
+              transform: 'translate3d(0, -4px, 0) scale(0.99)'
             }
           ]
       panel.animate(keyframes, {
-        duration: reduced ? 90 : ANIMATION.closePanel,
-        easing: 'cubic-bezier(0.32, 0, 0.2, 1)',
+        duration: reduced ? 70 : ANIMATION.closePanel,
+        easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
         fill: 'both'
       })
     }
@@ -942,7 +925,7 @@ export function Launcher(): React.JSX.Element {
         setBootstrap(data)
         setSnippets(data.snippets ?? [])
         setClipboardMax((current) => (current > 0 ? current : 10))
-        applyTheme(themeById(data.themes, data.themeId), data.theme, data.platform)
+        document.documentElement.dataset.platform = data.platform
         document.documentElement.dataset.preview = isMock ? 'true' : 'false'
         if (data.role === 'settings') return
         const preview = params.get('preview')
@@ -1019,7 +1002,7 @@ export function Launcher(): React.JSX.Element {
   useEffect(() => {
     if (!bootstrap) return
     bootstrapRef.current = bootstrap
-    applyTheme(themeById(bootstrap.themes, bootstrap.themeId), bootstrap.theme, bootstrap.platform)
+    document.documentElement.dataset.platform = bootstrap.platform
     if (pendingOpenRef.current) {
       const id = pendingOpenRef.current
       const direct = pendingDirectRef.current
@@ -1126,52 +1109,6 @@ export function Launcher(): React.JSX.Element {
             exitPluginRef.current()
           }
         }
-      })
-    )
-    offs.push(
-      api.on(
-        'theme:changed',
-        ({
-          theme,
-          setting,
-          themeId,
-          locked,
-          supportedModes,
-          definition,
-          requestedThemeId,
-          fallbackReason
-        }) => {
-          const data = bootstrapRef.current
-          applyTheme(definition, theme, data?.platform ?? platform)
-          if (!data) return
-          const next: BootstrapData = {
-            ...data,
-            theme,
-            themeId,
-            themeLocked: locked,
-            themeSupportedModes: supportedModes,
-            themeFallback: fallbackReason
-              ? { requestedId: requestedThemeId, reason: fallbackReason }
-              : null,
-            themes: upsertThemeDefinition(data.themes, definition),
-            prefs: { ...data.prefs, theme: setting, themeId: requestedThemeId }
-          }
-          // Keep the ref in step so a `themes:changed` emitted right after this
-          // event re-applies the new theme instead of the previous one.
-          bootstrapRef.current = next
-          setBootstrap(next)
-        }
-      )
-    )
-    offs.push(
-      api.on('themes:changed', ({ themes, errors }) => {
-        const data = bootstrapRef.current
-        if (!data) return
-        const next: BootstrapData = { ...data, themes, themeErrors: errors }
-        bootstrapRef.current = next
-        setBootstrap(next)
-        const active = themeById(themes, data.themeId)
-        if (active) applyTheme(active, data.theme, data.platform)
       })
     )
     offs.push(
@@ -1528,12 +1465,12 @@ export function Launcher(): React.JSX.Element {
                 <div className="fc-error-heading">设置读取失败</div>
                 <div className="fc-error-description">{settingsError}</div>
                 <div className="fc-error-actions">
-                  <GlassButton material="clear" size="sm" onClick={() => void openPluginSettings()}>
+                  <Button variant="primary" size="sm" onClick={() => void openPluginSettings()}>
                     重试
-                  </GlassButton>
-                  <GlassButton material="clear" size="sm" onClick={backToPlugin}>
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={backToPlugin}>
                     返回插件
-                  </GlassButton>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -1575,9 +1512,9 @@ export function Launcher(): React.JSX.Element {
               <div className="fc-error-heading">插件加载失败</div>
               <div className="fc-error-description">{pluginError.message}</div>
               <div className="fc-error-actions">
-                <GlassButton material="clear" size="sm" onClick={retryPlugin}>
+                <Button variant="outline" size="sm" onClick={retryPlugin}>
                   重试
-                </GlassButton>
+                </Button>
               </div>
             </div>
           </div>
@@ -1756,14 +1693,8 @@ export function Launcher(): React.JSX.Element {
                 keyboardGuardRef.current = false
                 lastPointerRef.current = { x: event.clientX, y: event.clientY }
               }
-              const rect = event.currentTarget.getBoundingClientRect()
-              const x = ((event.clientX - rect.left) / rect.width) * 100
-              const y = ((event.clientY - rect.top) / rect.height) * 100
-              event.currentTarget.style.setProperty('--fc-gx', `${x.toFixed(1)}%`)
-              event.currentTarget.style.setProperty('--fc-gy', `${y.toFixed(1)}%`)
             }}
           >
-            <div className="fc-panel-glint" key={showNonce} aria-hidden="true" />
             <div className="fc-panel-inner">
             <SearchBar
               inputRef={inputRef}
@@ -1802,9 +1733,9 @@ export function Launcher(): React.JSX.Element {
                     <div className="fc-error-heading">Flashcast 无法初始化</div>
                     <div className="fc-error-description">{bootError}</div>
                     <div className="fc-error-actions">
-                      <GlassButton material="clear" size="sm" onClick={() => window.location.reload()}>
+                      <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
                         重试
-                      </GlassButton>
+                      </Button>
                     </div>
                   </div>
                 ) : (

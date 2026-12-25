@@ -8,8 +8,7 @@ import {
   keycapParts
 } from '@shared/shortcuts'
 import { api } from '../bridge'
-import { GlassButton } from '../components/liquid-glass'
-import { AcceleratorKeys, Keycaps } from '../components/ui'
+import { AcceleratorKeys, Button, Keycaps } from '../components/ui'
 import { PageHeader, Section, Modal, InlineSpinner } from './components'
 
 type ToastTone = 'default' | 'success' | 'warning' | 'danger'
@@ -121,9 +120,9 @@ export function ShortcutsPage({
         title="快捷键"
         description="全局快捷键在任何应用中都生效；导航快捷键与选中移动在启动器内始终可用。"
         actions={
-          <GlassButton
-            material="clear"
-            size="sm"
+          <Button
+            variant="secondary"
+            size="md"
             icon={
               resetting ? (
                 <span className="fc-spinner" aria-hidden="true" />
@@ -131,12 +130,11 @@ export function ShortcutsPage({
                 <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
               )
             }
-            iconPosition="start"
             onClick={() => void reset()}
             disabled={resetting}
           >
             恢复默认
-          </GlassButton>
+          </Button>
         }
       />
       <div className="settings-stack">
@@ -204,15 +202,14 @@ export function ShortcutsPage({
                         恢复默认
                       </button>
                     )}
-                    <GlassButton
-                      material="clear"
+                    <Button
+                      variant="outline"
                       size="sm"
                       icon={<Keyboard size={13} strokeWidth={1.75} aria-hidden="true" />}
-                      iconPosition="start"
                       onClick={() => startRecording(shortcut)}
                     >
                       录制
-                    </GlassButton>
+                    </Button>
                   </div>
                 </div>
               )
@@ -245,20 +242,18 @@ export function ShortcutsPage({
         width={460}
         footer={
           <>
-            <GlassButton material="clear" size="sm" onClick={() => setRecording(null)}>
+            <Button variant="secondary" size="sm" onClick={() => setRecording(null)}>
               取消
-            </GlassButton>
-            <GlassButton
-              material="tinted"
+            </Button>
+            <Button
+              variant="primary"
               size="sm"
-              className="fc-glass-btn-primary"
               icon={saving ? <span className="fc-spinner" aria-hidden="true" /> : undefined}
-              iconPosition="start"
               disabled={!candidate || Boolean(conflict) || saving}
               onClick={() => candidate && void save(candidate)}
             >
               保存
-            </GlassButton>
+            </Button>
           </>
         }
       >

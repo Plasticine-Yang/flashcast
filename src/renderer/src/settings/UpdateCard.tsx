@@ -11,22 +11,10 @@ import type { BootstrapData, UpdateState } from '@shared/types'
 import { relativeTime } from '@shared/time'
 import { formatBytes, plainReleaseNotes, updatePercent } from '@shared/update'
 import { api } from '../bridge'
-import { GlassButton } from '../components/liquid-glass'
-import { InlineSpinner, Logo, StatusChip } from './components'
+import { Button } from '../components/ui'
+import { InlineSpinner, Logo } from './components'
 
 type Tone = 'default' | 'success' | 'warning' | 'danger'
-
-const CHIP_TONE: Record<UpdateState['phase'], 'success' | 'warning' | 'danger' | 'default' | 'accent'> = {
-  unsupported: 'default',
-  idle: 'default',
-  checking: 'accent',
-  latest: 'success',
-  available: 'warning',
-  downloading: 'accent',
-  ready: 'success',
-  installing: 'accent',
-  error: 'danger'
-}
 
 const STEP_LABELS = ['检查', '下载', '安装'] as const
 
@@ -191,9 +179,6 @@ export function UpdateCard({
         <div className="settings-update-copy">
           <div className="settings-update-title">
             {phaseTitle(update ?? placeholderState(data))}
-            {update?.latestVersion ? (
-              <StatusChip tone={CHIP_TONE[phase]}>v{update.latestVersion}</StatusChip>
-            ) : null}
           </div>
           <div className="settings-update-meta" aria-live="polite">
             {meta}
@@ -261,22 +246,20 @@ export function UpdateCard({
 
       <div className="settings-update-actions">
         {primary ? (
-          <GlassButton
-            material="tinted"
+          <Button
+            variant="primary"
             size="sm"
-            className="fc-glass-btn-primary"
             icon={primary.icon}
-            iconPosition="start"
             onClick={() => void run(primary.key)}
             disabled={busy !== null || (primary.key === 'install' && !update?.canInstall)}
           >
             {primary.label}
-          </GlassButton>
+          </Button>
         ) : null}
 
         {(phase === 'idle' || phase === 'latest' || phase === 'unsupported') && (
-          <GlassButton
-            material="clear"
+          <Button
+            variant="secondary"
             size="sm"
             icon={
               busy === 'check' ? (
@@ -285,36 +268,33 @@ export function UpdateCard({
                 <RefreshCw size={13} strokeWidth={2} aria-hidden="true" />
               )
             }
-            iconPosition="start"
             onClick={() => void run('check')}
             disabled={busy === 'check'}
           >
             检查更新
-          </GlassButton>
+          </Button>
         )}
 
         {phase === 'downloading' ? (
-          <GlassButton
-            material="clear"
+          <Button
+            variant="secondary"
             size="sm"
             icon={<X size={13} strokeWidth={2} aria-hidden="true" />}
-            iconPosition="start"
             onClick={() => void run('cancel')}
           >
             取消下载
-          </GlassButton>
+          </Button>
         ) : null}
 
         {phase === 'ready' ? (
-          <GlassButton
-            material="clear"
+          <Button
+            variant="outline"
             size="sm"
             icon={<FolderOpen size={13} strokeWidth={2} aria-hidden="true" />}
-            iconPosition="start"
             onClick={() => void run('reveal')}
           >
             打开安装包位置
-          </GlassButton>
+          </Button>
         ) : null}
 
         {(update?.releaseUrl ?? '') !== '' ? (

@@ -12,9 +12,7 @@ import {
 import { useState } from 'react'
 import type { BootstrapData, PluginInspection, PluginSummary } from '@shared/types'
 import { api } from '../bridge'
-import { GlassButton } from '../components/liquid-glass'
-import { GlassInput } from '../components/liquid-glass/glass-input'
-import { Glyph, Switch } from '../components/ui'
+import { Button, Glyph, Input, Switch } from '../components/ui'
 import {
   InlineSpinner,
   Modal,
@@ -147,16 +145,14 @@ export function PluginsPage({
         title="插件"
         description="安装、更新与启停扩展。插件自身的设置页由插件维护，不在这里显示。"
         actions={
-          <GlassButton
-            material="tinted"
-            size="sm"
-            className="fc-glass-btn-primary"
+          <Button
+            variant="primary"
+            size="md"
             icon={<Plus size={14} strokeWidth={2} aria-hidden="true" />}
-            iconPosition="start"
             onClick={() => setInstallOpen(true)}
           >
             安装插件
-          </GlassButton>
+          </Button>
         }
       />
       <div className="settings-stack">
@@ -211,8 +207,8 @@ export function PluginsPage({
                       label={`${plugin.enabled ? '停用' : '启用'} ${plugin.name}`}
                     />
                     {external ? (
-                      <GlassButton
-                        material="clear"
+                      <Button
+                        variant="outline"
                         size="sm"
                         icon={
                           updatingId === plugin.id ? (
@@ -221,12 +217,11 @@ export function PluginsPage({
                             <RefreshCw size={12} strokeWidth={1.75} aria-hidden="true" />
                           )
                         }
-                        iconPosition="start"
                         onClick={() => void update(plugin)}
                         disabled={updatingId === plugin.id}
                       >
                         更新
-                      </GlassButton>
+                      </Button>
                     ) : null}
                     {external ? (
                       <div className="settings-menu-anchor">
@@ -298,37 +293,33 @@ export function PluginsPage({
         footer={
           inspection ? (
             <>
-              <GlassButton material="clear" size="sm" onClick={() => setInspection(null)} disabled={installing}>
+              <Button variant="secondary" size="sm" onClick={() => setInspection(null)} disabled={installing}>
                 重新检查
-              </GlassButton>
-              <GlassButton
-                material="tinted"
+              </Button>
+              <Button
+                variant="primary"
                 size="sm"
-                className="fc-glass-btn-primary"
                 icon={installing ? <span className="fc-spinner" aria-hidden="true" /> : <Download size={13} strokeWidth={1.75} aria-hidden="true" />}
-                iconPosition="start"
                 onClick={() => void install()}
                 disabled={installing || (inspection.alreadyInstalled && inspection.manifest.builtin)}
               >
                 确认安装
-              </GlassButton>
+              </Button>
             </>
           ) : (
             <>
-              <GlassButton material="clear" size="sm" onClick={closeInstall}>
+              <Button variant="secondary" size="sm" onClick={closeInstall}>
                 取消
-              </GlassButton>
-              <GlassButton
-                material="tinted"
+              </Button>
+              <Button
+                variant="primary"
                 size="sm"
-                className="fc-glass-btn-primary"
                 icon={inspecting ? <span className="fc-spinner" aria-hidden="true" /> : undefined}
-                iconPosition="start"
                 disabled={!installInput.trim() || inspecting}
                 onClick={() => void inspect()}
               >
                 检查插件
-              </GlassButton>
+              </Button>
             </>
           )
         }
@@ -338,7 +329,7 @@ export function PluginsPage({
             <label className="settings-field-label" htmlFor="plugin-source">
               插件来源
             </label>
-            <GlassInput
+            <Input
               id="plugin-source"
               size="md"
               className="w-full"
@@ -437,19 +428,17 @@ export function PluginsPage({
         width={420}
         footer={
           <>
-            <GlassButton material="clear" size="sm" onClick={() => setUninstallTarget(null)}>
+            <Button variant="secondary" size="sm" onClick={() => setUninstallTarget(null)}>
               取消
-            </GlassButton>
-            <GlassButton
-              material="tinted"
+            </Button>
+            <Button
+              variant="danger-solid"
               size="sm"
-              className="fc-glass-btn-danger"
               icon={<Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />}
-              iconPosition="start"
               onClick={() => void uninstall()}
             >
               确认卸载
-            </GlassButton>
+            </Button>
           </>
         }
       >

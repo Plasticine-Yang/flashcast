@@ -4,7 +4,6 @@ import type { ClipboardItem } from '@shared/types'
 import { kindLabel, relativeTime } from '@shared/time'
 import { Highlight, Keycap, scrollRowIntoView, useFlipAnimation } from '../components/ui'
 import { mediaUrl, type ClipboardRowModel } from './helpers'
-import { LauncherGlassSelection } from './LauncherGlassSelection'
 
 export function ClipboardView({
   rows,
@@ -73,11 +72,6 @@ export function ClipboardView({
               id="fc-results"
               aria-label="剪切板记录"
             >
-              <LauncherGlassSelection
-                containerRef={scrollRef}
-                selectedIndex={rows.length > 0 ? selectedIndex : -1}
-                itemCount={rows.length}
-              />
               {rows.map((row, index) => {
                 const selected = index === selectedIndex
                 const item = row.item

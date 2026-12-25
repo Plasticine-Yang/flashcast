@@ -4,14 +4,6 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { extname, join } from 'node:path'
 import { IPC } from '@shared/ipc'
-import {
-  BLUE_GLASS_THEME,
-  resolveThemeState,
-  supportedThemeModes,
-  type ResolvedThemeState,
-  type ThemeDefinition,
-  type ThemeMode
-} from '@shared/theme'
 import type {
   ActionResult,
   AppEntry,
@@ -32,13 +24,11 @@ import type {
   SnippetInput,
   SnippetItem,
   SystemSettingsPane,
-  ThemeInspection,
-  ThemePackError,
   UpdateState,
   WindowRole,
   WorkspaceSummary
 } from '@shared/types'
-import { CLIPBOARD_MEDIA_SCHEME, DESKTOP_WALLPAPER_SCHEME } from '@shared/types'
+import { CLIPBOARD_MEDIA_SCHEME } from '@shared/types'
 import { AppDiscovery } from './apps'
 import { discoverChromeProfiles, openInChrome } from './chrome-bookmarks'
 import { ClipboardService } from './clipboard-service'
@@ -72,10 +62,7 @@ import {
 import { VscodeLikeWorkspaceService } from './vscode-like-workspace/service'
 import { ShortcutManager } from './shortcut-manager'
 import { SnippetsService } from './snippets-service'
-import { ThemeManager } from './theme-manager'
 import { UpdateService } from './update-service'
-import { readDesktopWallpaper } from './wallpaper'
-import { wallpaperRequestTheme } from './wallpaper-path'
 import { WindowManager } from './window-manager'
 import { WorkspaceService } from './workspace-service'
 import { registerIpcHandlers } from './ipc'
@@ -107,7 +94,6 @@ export class FlashcastApplication {
   private shortcuts!: ShortcutManager
   private windows!: WindowManager
   private updates!: UpdateService
-  private themes!: ThemeManager
   private tray: Tray | null = null
   private ready = false
 
@@ -124,12 +110,6 @@ export class FlashcastApplication {
     await this.workspace.init()
 
     const layout = this.workspace.workspaceLayout
-    this.themes = new ThemeManager(
-      layout,
-      (snapshot) => this.broadcast(IPC.themesChanged, snapshot),
-      (message, tone = 'default') => this.toast(message, tone)
-    )
-    await this.themes.init()
 
     this.clipboard = new ClipboardService(this.config, this.platform, layout)
     await this.clipboard.init()
@@ -166,12 +146,11 @@ export class FlashcastApplication {
     this.apps = new AppDiscovery(this.platform)
     this.permissions = new PermissionService(this.platform)
 
-    this.setupTheme()
+    nativeTheme.themeSource = 'light'
     await this.applyLaunchAtLogin(this.config.getPrefs().launchAtLogin)
 
     this.windows = new WindowManager(this.platform, {
-      onPasteAfterHide: (target) => pasteIntoActiveApp(this.platform, target),
-      theme: () => this.themeForWindow()
+      onPasteAfterHide: (target) => pasteIntoActiveApp(this.platform, target)
     })
     this.shortcuts = new ShortcutManager(this.platform, {
       launcher: () => this.windows.toggleLauncher(),
@@ -180,7 +159,6 @@ export class FlashcastApplication {
 
     this.wireEvents()
     this.registerMediaProtocol()
-    this.registerWallpaperProtocol()
     this.setupMenu()
 
     registerIpcHandlers(this)
@@ -234,102 +212,17 @@ export class FlashcastApplication {
     this.workspace.on('changed', (summary: WorkspaceSummary) => {
       this.broadcast(IPC.workspaceChanged, summary)
     })
-    nativeTheme.on('updated', () => {
-      if (!this.themes) return
-      const requested = this.themes.getTheme(this.config.getPrefs().themeId)
-      // A single-variant theme ignores the OS setting, so reacting would only
-      // re-apply the same state and can loop with nativeTheme updates.
-      if (supportedThemeModes(requested).length === 1) return
-      this.applyThemeState(true)
-    })
-  }
-
-  private setupTheme(): void {
-    this.applyThemeState(false)
-  }
-
-  private computeThemeState(): {
-    state: ResolvedThemeState
-    definition: ThemeDefinition
-    fallbackReason: string | null
-  } {
-    const prefs = this.config.getPrefs()
-    const requested = this.themes.getTheme(prefs.themeId)
-    const supported = supportedThemeModes(requested)
-    const desiredThemeSource = supported.length === 1 ? supported[0] : prefs.theme
-    if (nativeTheme.themeSource !== desiredThemeSource) {
-      nativeTheme.themeSource = desiredThemeSource
-    }
-    const systemMode: ThemeMode = nativeTheme.shouldUseDarkColors ? 'dark' : 'light'
-    const state = resolveThemeState(requested, prefs.theme, systemMode, BLUE_GLASS_THEME)
-    const definition = this.themes.getTheme(state.themeId) ?? BLUE_GLASS_THEME
-    const fallbackReason =
-      state.themeId === prefs.themeId
-        ? null
-        : requested
-          ? '主题包没有可用的深色或浅色变体'
-          : '未找到主题包，或主题包校验失败'
-    return { state, definition, fallbackReason }
-  }
-
-  private applyThemeState(broadcast = true): {
-    state: ResolvedThemeState
-    definition: ThemeDefinition
-    fallbackReason: string | null
-  } {
-    const computed = this.computeThemeState()
-    const variant = computed.definition.variants[computed.state.mode]
-    const background =
-      variant?.tokens.windowSolid ?? BLUE_GLASS_THEME.variants.dark!.tokens.windowSolid
-    this.windows?.setTheme(background)
-    if (broadcast) {
-      const prefs = this.config.getPrefs()
-      this.broadcast(IPC.themeChanged, {
-        theme: computed.state.mode,
-        setting: prefs.theme,
-        themeId: computed.state.themeId,
-        locked: computed.state.locked,
-        supportedModes: computed.state.supportedModes,
-        definition: computed.definition,
-        requestedThemeId: prefs.themeId,
-        fallbackReason: computed.fallbackReason
-      })
-      this.broadcast(IPC.themesChanged, this.themes.snapshot())
-    }
-    return computed
-  }
-
-  private themeForWindow(): { themeId: string; mode: ThemeMode; background: string } {
-    const { state, definition } = this.computeThemeState()
-    return {
-      themeId: definition.id,
-      mode: state.mode,
-      background:
-        definition.variants[state.mode]?.tokens.windowSolid ??
-        BLUE_GLASS_THEME.variants.dark!.tokens.windowSolid
-    }
   }
 
   async getBootstrap(role: WindowRole): Promise<BootstrapData> {
     const chromeProfiles =
       role === 'settings' ? (await discoverChromeProfiles(this.platform)).profiles : []
-    const { state, fallbackReason } = this.computeThemeState()
     const prefs = this.config.getPrefs()
     return {
       role,
       platform: this.platform,
       version: appVersion(),
       prefs,
-      theme: state.mode,
-      themeId: state.themeId,
-      themeLocked: state.locked,
-      themeSupportedModes: state.supportedModes,
-      themeFallback:
-        fallbackReason === null
-          ? null
-          : { requestedId: prefs.themeId, reason: fallbackReason },
-      themes: this.themes.getThemes(),
-      themeErrors: this.themes.getErrors(),
       shortcuts: this.shortcuts.getInfo(),
       shortcutErrors: this.shortcutErrors(),
       plugins: this.plugins.getSummaries(),
@@ -535,17 +428,9 @@ export class FlashcastApplication {
   }
 
   async updatePrefs(
-    patch: Partial<Pick<AppPrefs, 'theme' | 'themeId' | 'launchAtLogin' | 'autoCommit'>>
+    patch: Partial<Pick<AppPrefs, 'launchAtLogin' | 'autoCommit'>>
   ): Promise<BootstrapData> {
     const configPatch: Partial<AppPrefs> = {}
-    if (patch.theme && ['system', 'dark', 'light'].includes(patch.theme)) configPatch.theme = patch.theme
-    if (patch.themeId !== undefined) {
-      const themeId = typeof patch.themeId === 'string' ? patch.themeId.trim() : ''
-      if (!themeId || !this.themes.hasTheme(themeId)) {
-        throw new Error('主题不存在或不可用')
-      }
-      configPatch.themeId = themeId
-    }
     if (typeof patch.launchAtLogin === 'boolean') configPatch.launchAtLogin = patch.launchAtLogin
     if (Object.keys(configPatch).length > 0) {
       await this.config.updatePrefs(configPatch)
@@ -559,7 +444,6 @@ export class FlashcastApplication {
 
     const prefs = this.config.getPrefs()
     this.broadcast(IPC.prefsChanged, prefs)
-    this.applyThemeState(true)
     this.broadcast(IPC.workspaceChanged, this.workspace.getSummary())
     return this.getBootstrap('settings')
   }
@@ -575,10 +459,6 @@ export class FlashcastApplication {
 
   private async applyWorkspaceChange(): Promise<void> {
     const layout = this.workspace.workspaceLayout
-    // The new workspace's config is already loaded; resolve its theme before
-    // touching windows so the new workspace's themes/ directory wins.
-    await this.themes.setLayout(layout)
-    this.applyThemeState(true)
     this.broadcast(IPC.prefsChanged, this.config.getPrefs())
 
     await this.clipboard.setWorkspace(layout)
@@ -611,73 +491,6 @@ export class FlashcastApplication {
 
   async getGitDiff(): Promise<{ status: string; diff: string; error: string | null }> {
     return this.workspace.diff()
-  }
-
-  /* --------------------------------- themes ------------------------------- */
-
-  async inspectTheme(input: string): Promise<ThemeInspection> {
-    return this.themes.inspect(input)
-  }
-
-  async installTheme(token: string): Promise<{
-    theme: ThemeDefinition
-    themes: ThemeDefinition[]
-    errors: ThemePackError[]
-  }> {
-    const theme = await this.themes.install(token)
-    await this.requestWorkspaceCommit(`theme: install ${theme.id}@${theme.version}`)
-    this.applyThemeState(true)
-    if (!this.config.getPrefs().autoCommit) {
-      this.toast('已写入工作区；提交并推送后可在其他电脑恢复', 'success')
-    }
-    return {
-      theme,
-      themes: this.themes.getThemes(),
-      errors: this.themes.getErrors()
-    }
-  }
-
-  async updateTheme(themeId: string): Promise<ActionResult> {
-    const result = await this.themes.update(themeId)
-    if (!result.ok) return result
-    await this.requestWorkspaceCommit(`theme: update ${themeId}`)
-    this.applyThemeState(true)
-    if (result.toast) this.broadcast(IPC.toast, result.toast)
-    if (!this.config.getPrefs().autoCommit) {
-      this.toast('已写入工作区；提交并推送后可在其他电脑恢复', 'success')
-    }
-    return result
-  }
-
-  async uninstallTheme(themeId: string): Promise<ActionResult> {
-    const previous = this.config.getPrefs().themeId
-    if (previous === themeId) {
-      await this.config.updatePrefs({ themeId: BLUE_GLASS_THEME.id })
-    }
-    const result = await this.themes.uninstall(themeId)
-    if (!result.ok) {
-      if (previous === themeId && this.themes.hasTheme(previous)) {
-        await this.config.updatePrefs({ themeId: previous })
-      }
-      return result
-    }
-    await this.requestWorkspaceCommit(`theme: remove ${themeId}`)
-    this.applyThemeState(true)
-    if (result.toast) this.broadcast(IPC.toast, result.toast)
-    if (!this.config.getPrefs().autoCommit) {
-      this.toast('已写入工作区；提交并推送后可在其他电脑恢复', 'success')
-    }
-    return result
-  }
-
-  async openThemeDirectory(themeId: string): Promise<void> {
-    await this.themes.openDirectory(themeId)
-  }
-
-  async reloadThemes(): Promise<{ themes: ThemeDefinition[]; errors: ThemePackError[] }> {
-    const snapshot = await this.themes.reload()
-    this.applyThemeState(true)
-    return snapshot
   }
 
   private async requestWorkspaceCommit(message: string): Promise<void> {
@@ -940,30 +753,6 @@ export class FlashcastApplication {
       { role: 'editMenu' }
     ])
     Menu.setApplicationMenu(menu)
-  }
-
-  /**
-   * Serves the current desktop wallpaper as a downscaled JPEG. A transparent
-   * Electron window cannot sample the desktop behind it, so the launcher uses
-   * this image (heavily blurred in CSS) as the frosted backdrop instead.
-   */
-  private registerWallpaperProtocol(): void {
-    protocol.handle(DESKTOP_WALLPAPER_SCHEME, async (request) => {
-      try {
-        const theme = wallpaperRequestTheme(request.url)
-        if (!theme) return new Response('Not found', { status: 404 })
-        const wallpaper = await readDesktopWallpaper(theme)
-        if (!wallpaper) return new Response('Not found', { status: 404 })
-        return new Response(new Uint8Array(wallpaper.data), {
-          headers: {
-            'Content-Type': wallpaper.contentType,
-            'Cache-Control': 'no-cache'
-          }
-        })
-      } catch {
-        return new Response('Not found', { status: 404 })
-      }
-    })
   }
 
   private registerMediaProtocol(): void {
