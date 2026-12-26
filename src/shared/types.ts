@@ -99,7 +99,7 @@ export interface AppEntry {
   subtitle: string
   keywords: string[]
   icon?: string
-  iconKey: 'app'
+  iconKey: 'app' | 'settings'
 }
 
 export type ClipboardKind = 'text' | 'image' | 'video' | 'music'

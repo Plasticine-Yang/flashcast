@@ -1,8 +1,16 @@
+import { EventEmitter } from 'node:events'
 import { mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppRecord } from './apps'
+
+const spawnMock = vi.hoisted(() => vi.fn())
+
+vi.mock('node:child_process', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:child_process')>()
+  return { ...actual, spawn: spawnMock }
+})
 
 vi.mock('electron', () => ({
   app: { getPath: () => tmpdir(), isPackaged: false, getAppPath: () => tmpdir() },
@@ -97,5 +105,40 @@ describe('AppDiscovery.sync', () => {
 
     expect((await discovery.refresh()).map((entry) => entry.name)).toEqual(['One'])
     expect(counter.scans).toBe(2)
+  })
+
+  it('launches command-type entries with detached spawn and args', async () => {
+    const child = Object.assign(new EventEmitter(), { unref: vi.fn() })
+    spawnMock.mockImplementationOnce(() => {
+      queueMicrotask(() => child.emit('spawn'))
+      return child
+    })
+
+    const discovery = new AppDiscovery('win32', {
+      discover: async () => [
+        {
+          id: 'cpl-programs',
+          name: '程序和功能',
+          subtitle: '控制面板',
+          keywords: ['Programs and Features'],
+          iconKey: 'settings',
+          launch: {
+            type: 'command',
+            path: 'C:\\Windows\\System32\\control.exe',
+            args: ['/name', 'Microsoft.ProgramsAndFeatures']
+          }
+        }
+      ],
+      touchPoints: async () => []
+    })
+
+    const result = await discovery.launch('cpl-programs')
+    expect(result).toEqual({ ok: true })
+    expect(spawnMock).toHaveBeenCalledWith(
+      'C:\\Windows\\System32\\control.exe',
+      ['/name', 'Microsoft.ProgramsAndFeatures'],
+      { detached: true, stdio: 'ignore' }
+    )
+    expect(child.unref).toHaveBeenCalled()
   })
 })

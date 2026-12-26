@@ -97,7 +97,7 @@ function ResultRow({
   onActivate: (index: number) => void
 }): React.JSX.Element {
   const letter = item.title.trim().charAt(0).toUpperCase()
-  const isLetter = item.kind === 'app' && !item.icon
+  const isLetter = item.kind === 'app' && !item.icon && (!item.iconKey || item.iconKey === 'app')
   const iconClass =
     item.kind === 'plugin' || item.kind === 'command' || item.kind === 'snippet'
       ? 'fc-row-icon fc-row-icon--accent'

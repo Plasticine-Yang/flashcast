@@ -3,7 +3,13 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { detectVariants, type VariantRecord } from './detect'
+import {
+  detectVariants,
+  dirsFromWindowsPath,
+  parseRegInstallDirs,
+  shortcutTargetDirs,
+  type VariantRecord
+} from './detect'
 import { indexVariant } from './indexer'
 import { parseWorkspaceUri } from './uri'
 
@@ -121,6 +127,98 @@ describe('VS Code-like detection', () => {
     expect(variants).toHaveLength(1)
     expect(variants[0].version).toBe('1.0.0')
     expect(variants[0].hasUserData).toBe(true)
+  })
+
+  it('detects Windows editors outside default roots via winHints and falls back to appVersion', async () => {
+    const customApp = join(root, 'D_apps', 'Trae CN')
+    const appDir = join(customApp, 'resources', 'app')
+    await write(
+      join(appDir, 'product.json'),
+      JSON.stringify({
+        applicationName: 'trae-cn',
+        nameShort: 'Trae CN',
+        nameLong: 'Trae CN',
+        dataFolderName: '.trae-cn',
+        urlProtocol: 'trae-cn',
+        version: '1.107.1',
+        appVersion: '3.4.25'
+      })
+    )
+    await write(join(appDir, 'package.json'), JSON.stringify({ name: 'Trae CN', version: '1.107.1' }))
+    await write(join(appDir, 'out', 'cli.js'), '')
+    await write(join(customApp, 'Trae CN.exe'), '')
+
+    const roaming = join(root, 'Roaming')
+    await mkdir(join(roaming, 'Trae CN', 'User'), { recursive: true })
+
+    const variants = await detectVariants({
+      platform: 'win32',
+      home: root,
+      env: { APPDATA: roaming },
+      roots: [],
+      winHints: async () => [customApp]
+    })
+
+    expect(variants).toHaveLength(1)
+    expect(variants[0]).toMatchObject({
+      id: 'trae-cn',
+      name: 'Trae CN',
+      version: '3.4.25',
+      appPath: customApp,
+      executable: join(customApp, 'Trae CN.exe'),
+      cliScript: join(appDir, 'out', 'cli.js'),
+      launchKind: 'exe',
+      hasUserData: true,
+      dataDir: join(roaming, 'Trae CN')
+    })
+  })
+
+  it('parses Windows Uninstall registry output for InstallLocation and DisplayIcon', () => {
+    const locationStdout = [
+      'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TraeCN',
+      '    InstallLocation    REG_SZ    D:\\apps\\Trae CN\\',
+      '    InstallLocation    REG_EXPAND_SZ    "%LOCALAPPDATA%\\Programs\\Code\\"'
+    ].join('\r\n')
+    expect(
+      parseRegInstallDirs(locationStdout, 'dir', { LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local' })
+    ).toEqual(['D:\\apps\\Trae CN', 'C:\\Users\\me\\AppData\\Local\\Programs\\Code'])
+
+    const iconStdout = [
+      'HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TraeCN',
+      '    DisplayIcon    REG_SZ    "D:\\apps\\Trae CN\\Trae CN.exe",0',
+      '    DisplayIcon    REG_SZ    C:\\Windows\\System32\\imageres.dll,-27'
+    ].join('\r\n')
+    expect(parseRegInstallDirs(iconStdout, 'icon', {})).toEqual(['D:\\apps\\Trae CN'])
+  })
+
+  it('extracts parent directories from Windows PATH bin entries', () => {
+    const dirs = dirsFromWindowsPath('D:\\apps\\Trae CN\\bin;"C:\\Program Files\\Microsoft VS Code\\bin\\";', {})
+    expect(dirs).toEqual([
+      'D:\\apps\\Trae CN\\bin',
+      'D:\\apps\\Trae CN',
+      'C:\\Program Files\\Microsoft VS Code\\bin',
+      'C:\\Program Files\\Microsoft VS Code'
+    ])
+  })
+
+  it('parses Start Menu .lnk files to discover target parent directories', async () => {
+    const startMenu = join(root, 'Start Menu')
+    await mkdir(startMenu, { recursive: true })
+    const target = 'D:\\apps\\Trae CN\\Trae CN.exe'
+    const envTarget = Buffer.alloc(260 + 520)
+    envTarget.write(target, 0, 'latin1')
+    envTarget.write(target, 260, 'utf16le')
+    const extraBlock = Buffer.alloc(8 + envTarget.length)
+    extraBlock.writeUInt32LE(extraBlock.length, 0)
+    extraBlock.writeUInt32LE(0xa0000001, 4)
+    envTarget.copy(extraBlock, 8)
+    const header = Buffer.alloc(0x4c)
+    header.writeUInt32LE(0x4c, 0)
+    header.writeUInt32LE(1 << 7, 20)
+    const term = Buffer.alloc(4)
+    await writeFile(join(startMenu, 'TRAE CN.lnk'), Buffer.concat([header, extraBlock, term]))
+
+    expect(await shortcutTargetDirs([startMenu], {})).toEqual(['D:\\apps\\Trae CN'])
   })
 })
 

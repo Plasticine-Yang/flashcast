@@ -11,12 +11,17 @@ import { log } from './logger'
 import { aliasTargetsFromBytes } from './mac-alias'
 import { resolveMacAppName } from './mac-app-name'
 import { userDataDir } from './paths'
+import {
+  discoverWindowsControlPanel,
+  resolveWindowsShortcutMeta
+} from './windows-control-panel'
 import { parseInternetShortcut, parseShellLink, shortcutIconCandidates } from './windows-shortcuts'
 
 export interface LaunchDescriptor {
-  type: 'desktop' | 'bundle' | 'shortcut'
+  type: 'desktop' | 'bundle' | 'shortcut' | 'command'
   path: string
   exec?: string
+  args?: string[]
 }
 
 export interface AppRecord extends AppEntry {
@@ -685,25 +690,76 @@ async function windowsAppIcon(shortcutPath: string): Promise<string | undefined>
   }
 }
 
+async function windowsExecutableIcon(exePath: string): Promise<string | undefined> {
+  try {
+    const info = await stat(exePath)
+    if (!info.isFile()) return undefined
+    const key = createHash('sha1')
+      .update(`${WIN_ICON_CACHE_VERSION}:exe:${exePath}:${info.mtimeMs}`)
+      .digest('hex')
+      .slice(0, 20)
+    const cacheFile = join(userDataDir(), 'app-icons', `win-${key}.png`)
+    try {
+      const cached = await readFile(cacheFile)
+      if (cached.length) return dataUrlFor(cached, '.png')
+    } catch {
+      // 首次运行还没有缓存。
+    }
+    const buffer = await extractWindowsIcon(exePath)
+    if (!buffer) return undefined
+    await mkdir(dirname(cacheFile), { recursive: true })
+    const temp = `${cacheFile}.${process.pid}.tmp`
+    await writeFile(temp, buffer)
+    await rename(temp, cacheFile)
+    return dataUrlFor(buffer, '.png')
+  } catch (error) {
+    log.warn('windows exe icon failed:', basename(exePath), (error as Error).message)
+    return undefined
+  }
+}
+
 async function listWindowsApps(): Promise<AppRecord[]> {
-  const files = (
-    await Promise.all(startMenuDirs().map((dir) => walkShortcuts(dir)))
-  ).flat()
-  const visible = files.filter((file) => {
-    const name = basename(file).replace(/\.(lnk|url)$/i, '')
-    return Boolean(name) && !/uninstall|readme/i.test(name)
-  })
+  const [files, controlPanelEntries] = await Promise.all([
+    Promise.all(startMenuDirs().map((dir) => walkShortcuts(dir))).then((lists) => lists.flat()),
+    discoverWindowsControlPanel()
+  ])
+  const visible = files
+    .map((file) => {
+      const rawName = basename(file).replace(/\.(lnk|url)$/i, '')
+      const meta = resolveWindowsShortcutMeta(rawName)
+      return { file, rawName, meta }
+    })
+    .filter(({ rawName, meta }) => Boolean(rawName) && !/uninstall|readme/i.test(rawName) && !meta.skip)
+
   // 每个图标都要读快捷方式并可能调用 shell，限制并发避免拖慢首次发现。
-  const icons = await mapLimit(visible, 6, windowsAppIcon)
-  return visible.map((file, index): AppRecord => ({
+  const [icons, cpIcons] = await Promise.all([
+    mapLimit(visible, 6, ({ file }) => windowsAppIcon(file)),
+    mapLimit(controlPanelEntries, 2, (entry) =>
+      entry.iconSource ? windowsExecutableIcon(entry.iconSource) : Promise.resolve(undefined)
+    )
+  ])
+
+  const shortcutRecords = visible.map(({ file, meta }, index): AppRecord => ({
     id: stableId(file),
-    name: basename(file).replace(/\.(lnk|url)$/i, ''),
+    name: meta.name,
     subtitle: '应用',
-    keywords: [],
+    keywords: meta.keywords,
     icon: icons[index],
     iconKey: 'app',
     launch: { type: 'shortcut', path: file }
   }))
+
+  const controlPanelRecords = controlPanelEntries.map((entry, index): AppRecord => ({
+    id: stableId(`win-cpl:${entry.id}`),
+    name: entry.name,
+    subtitle: entry.subtitle,
+    keywords: entry.keywords,
+    icon: cpIcons[index],
+    iconKey: entry.iconKey,
+    launch: { type: 'command', path: entry.command, args: entry.args }
+  }))
+
+  return [...shortcutRecords, ...controlPanelRecords]
 }
 
 /* ------------------------------- discovery ------------------------------- */
@@ -798,6 +854,10 @@ export class AppDiscovery {
         await shell.openPath(record.launch.path)
         return { ok: true }
       }
+      if (record.launch.type === 'command') {
+        await this.launchCommand(record.launch.path, record.launch.args ?? [])
+        return { ok: true }
+      }
       await this.launchDesktopFile(record.launch)
       return { ok: true }
     } catch (error) {
@@ -832,6 +892,21 @@ export class AppDiscovery {
       })
     )
     return stamps.sort().join('\n')
+  }
+
+  private launchCommand(command: string, args: string[]): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!command) {
+        reject(new Error('应用启动命令为空'))
+        return
+      }
+      const child = spawn(command, args, { detached: true, stdio: 'ignore' })
+      child.on('error', reject)
+      child.on('spawn', () => {
+        child.unref()
+        resolve()
+      })
+    })
   }
 
   private launchDesktopFile(launch: LaunchDescriptor): Promise<void> {

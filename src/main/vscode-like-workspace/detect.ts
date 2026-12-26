@@ -1,8 +1,13 @@
+import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { readFile, readdir } from 'node:fs/promises'
+import { readFile, readdir, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, win32 as win32Path } from 'node:path'
+import { promisify } from 'node:util'
 import type { EditorVariant, PlatformId } from '@shared/types'
+import { expandWindowsEnv, parseShellLink, splitIconLocation } from '../windows-shortcuts'
+
+const execFileAsync = promisify(execFile)
 
 export interface VariantRecord extends EditorVariant {
   appPath: string
@@ -19,6 +24,8 @@ export interface DetectOptions {
   home?: string
   env?: NodeJS.ProcessEnv
   roots?: string[]
+  /** Injection point for tests: replaces Windows shortcut/registry/PATH directory hints. */
+  winHints?: () => Promise<string[]>
 }
 
 interface ProductInfo {
@@ -28,6 +35,7 @@ interface ProductInfo {
   dataFolderName?: string
   urlProtocol?: string
   version?: string
+  appVersion?: string
 }
 
 interface PackageInfo {
@@ -61,6 +69,14 @@ const SKIP_DIRS = new Set([
 ])
 
 const MAX_SCAN_ENTRIES = 4000
+const MAX_SHORTCUT_BYTES = 1024 * 1024
+const WIN_REG_TIMEOUT_MS = 3000
+
+const WIN_UNINSTALL_KEYS = [
+  'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall',
+  'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall',
+  'HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall'
+]
 
 async function readJson<T>(path: string): Promise<T | null> {
   try {
@@ -87,6 +103,169 @@ function candidateRoots(platform: PlatformId, home: string, env: NodeJS.ProcessE
     ].filter(Boolean)
   }
   return ['/usr/share', '/usr/local/share', '/opt', join(home, '.local/share')]
+}
+
+function directCandidate(dir: string): AppCandidate | null {
+  const appDir = join(dir, 'resources', 'app')
+  const productPath = join(appDir, 'product.json')
+  if (!has(productPath)) return null
+  return {
+    appPath: dir,
+    appDir,
+    productPath,
+    packagePath: join(appDir, 'package.json')
+  }
+}
+
+function stripQuotesAndTrailingSlashes(value: string): string {
+  return value.trim().replace(/^"(.*)"$/, '$1').trim().replace(/[\\/]+$/, '')
+}
+
+/**
+ * Parses `InstallLocation` or `DisplayIcon` values from `reg.exe query` output.
+ * For `icon` entries, strips any `,index` suffix and returns the parent directory of `.exe` files.
+ */
+export function parseRegInstallDirs(
+  stdout: string,
+  kind: 'dir' | 'icon',
+  env: NodeJS.ProcessEnv = process.env
+): string[] {
+  const dirs: string[] = []
+  const pattern = /^\s+\S+\s+REG_(?:EXPAND_)?SZ\s+(.+)$/i
+  for (const line of stdout.split(/\r?\n/)) {
+    const match = pattern.exec(line)
+    if (!match) continue
+    const raw = match[1].trim()
+    if (!raw) continue
+    if (kind === 'dir') {
+      const expanded = stripQuotesAndTrailingSlashes(expandWindowsEnv(raw, env))
+      if (expanded) dirs.push(expanded)
+    } else {
+      const iconPath = expandWindowsEnv(splitIconLocation(raw).path, env)
+      const cleaned = stripQuotesAndTrailingSlashes(iconPath)
+      if (/\.exe$/i.test(cleaned)) {
+        const parent = win32Path.dirname(cleaned)
+        if (parent && parent !== '.') dirs.push(parent)
+      }
+    }
+  }
+  return dirs
+}
+
+/**
+ * Extracts candidate installation directories from Windows `PATH`.
+ * When an entry ends in `\bin`, also includes its parent directory (VS Code forks keep CLI shims there).
+ */
+export function dirsFromWindowsPath(
+  pathEnv: string | undefined,
+  env: NodeJS.ProcessEnv = process.env
+): string[] {
+  if (!pathEnv) return []
+  const dirs: string[] = []
+  for (const entry of pathEnv.split(';')) {
+    const cleaned = stripQuotesAndTrailingSlashes(expandWindowsEnv(entry, env))
+    if (!cleaned) continue
+    dirs.push(cleaned)
+    if (win32Path.basename(cleaned).toLowerCase() === 'bin') {
+      const parent = win32Path.dirname(cleaned)
+      if (parent && parent !== '.' && parent !== cleaned) dirs.push(parent)
+    }
+  }
+  return dirs
+}
+
+async function walkLnkFiles(dir: string, out: string[] = []): Promise<string[]> {
+  try {
+    const entries = await readdir(dir, { withFileTypes: true })
+    for (const entry of entries) {
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) await walkLnkFiles(full, out)
+      else if (/\.lnk$/i.test(entry.name)) out.push(full)
+    }
+  } catch {
+    // Missing or unreadable Start Menu directory.
+  }
+  return out
+}
+
+/**
+ * Reads Start Menu `.lnk` files without spawning external processes and collects
+ * parent directories of their targets.
+ */
+export async function shortcutTargetDirs(
+  startMenuDirs: string[],
+  env: NodeJS.ProcessEnv = process.env
+): Promise<string[]> {
+  const lnkFiles = (await Promise.all(startMenuDirs.map((dir) => walkLnkFiles(dir)))).flat()
+  const dirs: string[] = []
+  for (const file of lnkFiles) {
+    try {
+      const info = await stat(file)
+      if (!info.isFile() || info.size > MAX_SHORTCUT_BYTES) continue
+      const raw = await readFile(file)
+      const shortcut = parseShellLink(raw)
+      if (!shortcut?.target) continue
+      const target = stripQuotesAndTrailingSlashes(expandWindowsEnv(shortcut.target, env))
+      if (!target) continue
+      const parent = win32Path.dirname(target)
+      if (parent && parent !== '.') dirs.push(parent)
+    } catch {
+      // Skip broken or inaccessible shortcuts.
+    }
+  }
+  return dirs
+}
+
+async function queryUninstallDirs(env: NodeJS.ProcessEnv): Promise<string[]> {
+  if (process.platform !== 'win32') return []
+  const queries: Array<{ key: string; value: 'InstallLocation' | 'DisplayIcon'; kind: 'dir' | 'icon' }> = []
+  for (const key of WIN_UNINSTALL_KEYS) {
+    queries.push({ key, value: 'InstallLocation', kind: 'dir' })
+    queries.push({ key, value: 'DisplayIcon', kind: 'icon' })
+  }
+  const results = await Promise.all(
+    queries.map(async ({ key, value, kind }) => {
+      try {
+        const { stdout } = await execFileAsync('reg.exe', ['query', key, '/s', '/v', value], {
+          timeout: WIN_REG_TIMEOUT_MS,
+          windowsHide: true,
+          maxBuffer: 4 * 1024 * 1024
+        })
+        return parseRegInstallDirs(stdout, kind, env)
+      } catch {
+        return []
+      }
+    })
+  )
+  return results.flat()
+}
+
+function dedupeWindowsDirs(dirs: string[]): string[] {
+  const seen = new Set<string>()
+  const unique: string[] = []
+  for (const dir of dirs) {
+    const cleaned = stripQuotesAndTrailingSlashes(dir)
+    if (!cleaned) continue
+    const key = cleaned.replace(/\//g, '\\').toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(cleaned)
+  }
+  return unique
+}
+
+async function collectWindowsHintDirs(env: NodeJS.ProcessEnv): Promise<string[]> {
+  const startMenuDirs = [
+    env.APPDATA ? join(env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs') : '',
+    env.ProgramData ? join(env.ProgramData, 'Microsoft', 'Windows', 'Start Menu', 'Programs') : ''
+  ].filter(Boolean)
+
+  const [fromShortcuts, fromRegistry] = await Promise.all([
+    shortcutTargetDirs(startMenuDirs, env),
+    queryUninstallDirs(env)
+  ])
+  const fromPath = dirsFromWindowsPath(env.PATH ?? env.Path, env)
+  return dedupeWindowsDirs([...fromShortcuts, ...fromRegistry, ...fromPath])
 }
 
 async function findAppCandidates(
@@ -170,6 +349,7 @@ function dataDirCandidates(
   } else if (platform === 'win32') {
     const roaming = env.APPDATA ?? join(home, 'AppData', 'Roaming')
     candidates.push(join(roaming, name))
+    if (info.nameLong && info.nameLong !== name) candidates.push(join(roaming, info.nameLong))
     if (env.LOCALAPPDATA) candidates.push(join(env.LOCALAPPDATA, name))
   } else {
     const config = env.XDG_CONFIG_HOME ?? join(home, '.config')
@@ -288,7 +468,7 @@ async function toRecord(candidate: AppCandidate, platform: PlatformId, home: str
   return {
     id: applicationName,
     name: nameShort,
-    version: String(info.version ?? pkg.version ?? ''),
+    version: String(info.appVersion ?? info.version ?? pkg.version ?? ''),
     dataDir,
     installed: true,
     error: null,
@@ -333,25 +513,39 @@ export async function detectVariants(options: DetectOptions = {}): Promise<Varia
   const seen = new Set<string>()
   const records: VariantRecord[] = []
 
+  const addCandidate = async (candidate: AppCandidate): Promise<void> => {
+    const record = await toRecord(candidate, platform, home, env)
+    if (!record) return
+    const existingIndex = records.findIndex((entry) => entry.id === record.id)
+    if (existingIndex >= 0) {
+      const existing = records[existingIndex]
+      const better =
+        (record.hasUserData && !existing.hasUserData) ||
+        (record.hasUserData === existing.hasUserData &&
+          compareVersions(record.version, existing.version) > 0)
+      if (better) records[existingIndex] = record
+      return
+    }
+    if (seen.has(record.id)) return
+    seen.add(record.id)
+    records.push(record)
+  }
+
   for (const root of roots) {
     if (!root || !has(root)) continue
     const candidates = await findAppCandidates(root, platform)
     for (const candidate of candidates) {
-      const record = await toRecord(candidate, platform, home, env)
-      if (!record) continue
-      const existingIndex = records.findIndex((entry) => entry.id === record.id)
-      if (existingIndex >= 0) {
-        const existing = records[existingIndex]
-        const better =
-          (record.hasUserData && !existing.hasUserData) ||
-          (record.hasUserData === existing.hasUserData &&
-            compareVersions(record.version, existing.version) > 0)
-        if (better) records[existingIndex] = record
-        continue
-      }
-      if (seen.has(record.id)) continue
-      seen.add(record.id)
-      records.push(record)
+      await addCandidate(candidate)
+    }
+  }
+
+  if (platform === 'win32' && (options.winHints || options.roots === undefined)) {
+    const hintDirs = dedupeWindowsDirs(
+      options.winHints ? await options.winHints() : await collectWindowsHintDirs(env)
+    )
+    for (const dir of hintDirs) {
+      const candidate = directCandidate(dir)
+      if (candidate) await addCandidate(candidate)
     }
   }
 
