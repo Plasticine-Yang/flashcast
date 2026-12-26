@@ -3,7 +3,7 @@
 [![CI](https://github.com/Plasticine-Yang/flashcast/actions/workflows/ci.yml/badge.svg)](https://github.com/Plasticine-Yang/flashcast/actions/workflows/ci.yml)
 [![Release](https://github.com/Plasticine-Yang/flashcast/actions/workflows/release.yml/badge.svg)](https://github.com/Plasticine-Yang/flashcast/releases)
 
-[官网](https://plasticine-yang.github.io/flashcast/) · [DESIGN.md 收藏](https://plasticine-yang.github.io/flashcast/designs/)
+[官网](https://plasticine-yang.github.io/flashcast/)
 
 像一道闪电一样打开工作流。Flashcast 是一个键盘优先、插件驱动、主题可换、动画流畅的跨平台启动器，设计目标对齐 Raycast：输入即搜、`Ctrl + J/K` 在列表内移动选中、`Ctrl + H/L` 在设置页切换焦点、流体式的窗口与插件切换、可版本化的工作区，以及可安装的工作区主题包。
 
@@ -22,12 +22,12 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/vscode-workspace.jpg" alt="VSCode-like Workspace 插件" /></td>
-    <td><img src="docs/screenshots/settings.jpg" alt="设置窗口外观页" /></td>
+    <td><img src="docs/screenshots/snippets.jpg" alt="快速片段插件与右侧预览" /></td>
+    <td><img src="docs/screenshots/settings.jpg" alt="设置窗口工作区页" /></td>
   </tr>
   <tr>
-    <td align="center">VSCode-like Workspace · 编辑器内工作区</td>
-    <td align="center">设置 · 外观与内置主题</td>
+    <td align="center">快速片段 · 关键字回车即输入</td>
+    <td align="center">设置 · Git 工作区</td>
   </tr>
 </table>
 

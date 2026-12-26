@@ -6,12 +6,12 @@
     <title>Flashcast — 像一道闪电一样打开工作流</title>
     <meta
       name="description"
-      content="Flashcast 是一个键盘优先、插件驱动、主题可换的跨平台启动器，支持 macOS、Windows 与 Linux。"
+      content="Flashcast 是一个键盘优先、插件驱动的跨平台启动器，支持 macOS、Windows 与 Linux。"
     />
     <meta property="og:title" content="Flashcast — open anything, in a flash." />
     <meta
       property="og:description"
-      content="键盘优先、插件驱动、主题可换的跨平台启动器，免费开源（MIT）。"
+      content="键盘优先、插件驱动的跨平台启动器，免费开源（MIT）。"
     />
     <link rel="icon" type="image/svg+xml" href="../build/icon.svg" />
     <script type="module" src="./src/main.ts"></script>
@@ -26,7 +26,6 @@
         </svg>
       </a>
       <nav class="header-nav" aria-label="主导航">
-        <a class="nav-link" href="designs/">DESIGN.md 收藏</a>
         <a
           class="nav-link nav-link-github"
           href="https://github.com/Plasticine-Yang/flashcast"
@@ -51,7 +50,7 @@
             <span lang="en">open anything,<br />in a <em class="marker-word">flash<svg class="marker-underline" viewBox="0 0 180 18" fill="none" aria-hidden="true"><path d="M3 12C34 5 72 15 110 8C136 4 158 10 177 7" stroke="currentColor" stroke-width="4" stroke-linecap="round" /></svg></em>.</span>
           </h1>
           <p class="hero-lead hero-enter-2">
-            像一道闪电一样打开工作流。键盘优先、插件驱动、主题可换的跨平台启动器。
+            像一道闪电一样打开工作流。键盘优先、插件驱动的跨平台启动器。
           </p>
           <div class="hero-actions hero-enter-3">
             <a
@@ -118,10 +117,10 @@
 
           <figure class="shot-frame hero-shot">
             <img
-              src="../docs/screenshots/launcher-light.jpg"
-              alt="Flashcast 浅色启动器界面，显示搜索框、插件与应用列表"
-              width="1200"
-              height="826"
+              src="../docs/screenshots/launcher.jpg"
+              alt="Flashcast 启动器界面，显示搜索框、插件与应用列表"
+              width="960"
+              height="660"
             />
           </figure>
 
@@ -187,8 +186,8 @@
                 <img
                   src="../docs/screenshots/clipboard.jpg"
                   alt="Flashcast 剪切板插件界面，右侧常驻内容预览"
-                  width="1200"
-                  height="826"
+                  width="960"
+                  height="660"
                 />
               </figure>
             </div>
@@ -210,10 +209,35 @@
             <div class="feature-media">
               <figure class="shot-frame feature-shot-right">
                 <img
+                  src="../docs/screenshots/snippets.jpg"
+                  alt="Flashcast 快速片段插件界面，右侧预览片段内容与操作按钮"
+                  width="960"
+                  height="660"
+                />
+              </figure>
+            </div>
+            <div class="feature-copy">
+              <div class="feature-note">
+                <span class="annotation" lang="en">one keyword away</span>
+              </div>
+              <h3 class="feature-title">快速片段</h3>
+              <p class="feature-body">
+                记录常用文本或代码片段，在启动台输入关键字、回车即输入。
+              </p>
+              <p class="feature-hint">
+                <kbd>↵</kbd> 输入并关闭，<kbd>Alt+↵</kbd> 仅复制，<kbd>Ctrl+N</kbd> 新建，<kbd>Ctrl+E</kbd> 编辑。
+              </p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-media">
+              <figure class="shot-frame feature-shot-left">
+                <img
                   src="../docs/screenshots/bookmarks.jpg"
                   alt="Flashcast Chrome 书签插件界面，支持模糊匹配与文件夹筛选"
-                  width="1200"
-                  height="826"
+                  width="960"
+                  height="660"
                 />
               </figure>
             </div>
@@ -232,12 +256,12 @@
             </div>
           </article>
 
-          <article class="feature-row">
+          <article class="feature-row reverse">
             <div class="feature-media">
-              <figure class="shot-frame feature-shot-left">
+              <figure class="shot-frame feature-shot-right">
                 <img
-                  src="../docs/screenshots/vscode-workspace.jpg"
-                  alt="Flashcast 工作区插件界面，显示编辑器工作区列表"
+                  src="../docs/screenshots/settings.jpg"
+                  alt="Flashcast 设置窗口工作区页，显示 Git 仓库状态与自动提交选项"
                   width="1200"
                   height="826"
                 />
@@ -249,32 +273,9 @@
               </div>
               <h3 class="feature-title">工作区</h3>
               <p class="feature-body">
-                关联一个 Git 仓库，集中保存配置、插件设置、主题包与外部插件，支持自动提交与推送。
+                关联一个 Git 仓库，集中保存 Flashcast 配置、插件设置与外部插件，可选自动提交并推送。
               </p>
-              <p class="feature-hint">切换工作区即可切换整套环境与主题。</p>
-            </div>
-          </article>
-
-          <article class="feature-row reverse">
-            <div class="feature-media">
-              <figure class="shot-frame feature-shot-right">
-                <img
-                  src="../docs/screenshots/settings.jpg"
-                  alt="Flashcast 设置窗口外观页，展示内置主题切换"
-                  width="1200"
-                  height="834"
-                />
-              </figure>
-            </div>
-            <div class="feature-copy">
-              <div class="feature-note">
-                <span class="annotation" lang="en">six themes, your call</span>
-              </div>
-              <h3 class="feature-title">主题</h3>
-              <p class="feature-body">
-                内置 Blue Glass、Dracula、Tokyo Night、Kanagawa、Atelier、Everforest 六套主题，提供深浅变体（Dracula、Tokyo Night 仅深色）。
-              </p>
-              <p class="feature-hint">也支持从 Git 仓库或本地目录安装工作区主题包。</p>
+              <p class="feature-hint">在设置里查看分支、最近提交与未提交改动。</p>
             </div>
           </article>
         </div>
@@ -301,8 +302,8 @@
             <dd>类 Cordis 的上下文与生命周期模型，可从 Git 仓库或本地目录安装、启停、更新与卸载。</dd>
           </div>
           <div class="more-item">
-            <dt>流体动画</dt>
-            <dd>先出现输入框再展开列表，无全屏压暗遮罩，遵循系统减弱动效设置。</dd>
+            <dt>VSCode-like Workspace</dt>
+            <dd>按编辑器（VS Code、Trae CN、Cursor）列出最近工作区，支持触发词与清理历史。</dd>
           </div>
           <div class="more-item">
             <dt>跨平台</dt>
@@ -313,25 +314,6 @@
             <dd>源码与三端安装包都在 GitHub 公开，可自由查看、修改与构建。</dd>
           </div>
         </dl>
-      </section>
-
-      <section class="section" aria-labelledby="promo-heading">
-        <div class="promo-band">
-          <svg class="sticker sticker-promo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path
-              d="M32 6L38 26L58 32L38 38L32 58L26 38L6 32L26 26L32 6Z"
-              fill="var(--sticker-sprout)"
-              stroke="var(--pd-color-ink)"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <div class="promo-copy">
-            <h2 id="promo-heading">这一页的样子来自一份 DESIGN.md（Superr）</h2>
-            <p>我把收藏夹里 12 份 Refero Styles 风格参考按气质分好了类，并附上原始链接。</p>
-          </div>
-          <a class="pill" href="designs/">看看我收藏的 12 份 DESIGN.md</a>
-        </div>
       </section>
     </main>
 
@@ -351,7 +333,6 @@
             rel="noopener noreferrer"
             >Releases</a
           >
-          <a href="designs/">DESIGN.md 收藏</a>
           <a
             href="https://github.com/Plasticine-Yang/flashcast/blob/main/LICENSE"
             target="_blank"

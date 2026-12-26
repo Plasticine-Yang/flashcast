@@ -9,8 +9,7 @@ export default defineConfig({
     emptyOutDir: true,
     rolldownOptions: {
       input: {
-        main: resolve(__dirname, 'site/index.html'),
-        designs: resolve(__dirname, 'site/designs/index.html')
+        main: resolve(__dirname, 'site/index.html')
       }
     }
   },
