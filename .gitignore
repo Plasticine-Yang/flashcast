@@ -1,6 +1,7 @@
 node_modules/
 out/
 dist/
+site-dist/
 .cache/
 .dev-data/
 .tmp/

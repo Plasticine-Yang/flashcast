@@ -3,6 +3,8 @@
 [![CI](https://github.com/Plasticine-Yang/flashcast/actions/workflows/ci.yml/badge.svg)](https://github.com/Plasticine-Yang/flashcast/actions/workflows/ci.yml)
 [![Release](https://github.com/Plasticine-Yang/flashcast/actions/workflows/release.yml/badge.svg)](https://github.com/Plasticine-Yang/flashcast/releases)
 
+[官网](https://plasticine-yang.github.io/flashcast/) · [DESIGN.md 收藏](https://plasticine-yang.github.io/flashcast/designs/)
+
 像一道闪电一样打开工作流。Flashcast 是一个键盘优先、插件驱动、主题可换、动画流畅的跨平台启动器，设计目标对齐 Raycast：输入即搜、`Ctrl + J/K` 在列表内移动选中、`Ctrl + H/L` 在设置页切换焦点、流体式的窗口与插件切换、可版本化的工作区，以及可安装的工作区主题包。
 
 ![Flashcast 启动器](docs/screenshots/launcher.jpg)
